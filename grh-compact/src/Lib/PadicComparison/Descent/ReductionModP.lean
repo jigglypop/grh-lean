@@ -113,11 +113,6 @@ abbrev TiltRing := PreTilt c.ProdRing p
 
 instance : Algebra OFlat c.TiltRing := (tiltMap c.structureMap).toAlgebra
 
-/-- For g in G_p, the endofunctor of p-adic tests that keeps the ring S and precomposes its
-structure map O_C → S with the action of g. -/
-def twist (g : Gp p) : PadicTest ⥤ PadicTest :=
-  .mk (⟨_, _, ·.structureMap.comp (MulSemiringAction.toRingHom _ _ g)⟩) (⟨_, ·.2 ∘' _⟩)
-
 /-- The functor from p-adic tests to commutative O_C-algebras sending a test to its product ring
 S with its structure map. -/
 def algFunctor : PadicTest ⥤ CommAlg OC := .mk _ ofHom
@@ -235,10 +230,6 @@ lemma not_isUnit_pFlat : ¬IsUnit pFlat :=
 lemma IsReductionMod.lTensor (h : IsReductionMod m f) : IsReductionMod m (f.lTensor L) :=
   ⟨lTensor_surjective _ h.1,
   congr(Exact $(map_natCast (End.lTensorAlgHom ..) m) _).mp (lTensor_exact L h.2 h.1)⟩
-
-lemma IsReductionMod.bijective_rTensor (h : IsReductionMod m f) (z : ∀ y : L, m • y = 0) : Bijective
-  (f.rTensor L) := ⟨(injective_iff_eq_zero_of_exact (rTensor_exact L (f := m.cast) h.2 h.1)).2
-  (ext' (by simp_all [smul_tmul])), rTensor_surjective L h.1⟩
 
 lemma tmul_ext {P F} [AddCommGroup P] [FunLike F (M ⊗[S] L) P] [AddMonoidHomClass F ..] {f g : F}
     (h : ∀ m x, f (m ⊗ₜ x) = g (m ⊗ₜ x) := by tauto) : f = g :=

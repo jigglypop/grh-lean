@@ -75,8 +75,3 @@ lemma exists_chiFin_pow_eq_prod : ∃ n > 0, ∃ y,
   upsilon_eq_prod_mul_of_v_eq (x := y.map _) (principalIdele y), ideleAbs, finprod_nonneg, field,
   h, @starRingEnd_apply E, prod_pow, ← prod_mul_distrib, conj_mul', prod_nonneg]
                rw [div_mul_cancel_right₀]; simp [prod_eq_zero_iff]⟩
-
-lemma norm_map_chiFin : ‖ι (chiFin x)‖ = ∏ v, ‖adeleExtension (weightEmbedding ι v)
-  x.1‖ := have ⟨_, n, _, h, e⟩ := exists_chiFin_pow_eq_prod x
-  (pow_left_inj₀ (by simp) (by positivity) n.ne').1 (by simp [*, ← prod_pow, ← norm_pow,
-    ← map_pow, ← Units.val_pow_eq_pow_val, (norm_adeleExtension_eq_iff ..).2 (h _)])

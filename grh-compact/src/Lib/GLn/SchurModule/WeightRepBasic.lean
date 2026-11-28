@@ -83,11 +83,6 @@ def weylGauge (g : Gf E n) ξ := ‖weylRep κ e (fun τ ↦
 
 variable (n p)
 
-/-- The subgroup of finite adelic unitary points whose components at all primes above p are
-integral invertible matrices. -/
-abbrev integralAbove {E : Type} (n : Type) [Field E] [NumberField E] [IsCMField E] [Fintype n]
-    (p : ℕ) := localLevel n {w : FinPlace E | ↑p ∈ w.1}
-
 variable {E n : Type} [Field E] [CMType E] [Fintype n] {T R S : Type} [CommRing R] [CommRing S]
   [Fintype T] {κ e : _} (σ : ℂ →+* ℂ) (γ : ↥(U (stdSpace E n).J)) (u : WeylIndex n κ → ℂ)
   (v : WeylIndex n κ → ℂ)
@@ -95,9 +90,6 @@ variable {E n : Type} [Field E] [CMType E] [Fintype n] {T R S : Type} [CommRing 
 lemma weylRep_map (f : R →+* S) (g : T → GL n R) : weylRep κ e (.map f <| g ·) =
   (weylRep κ e g).map f :=
   Matrix.ext (by simp [weylRep, schur_map, ← map_zpow, Units.smul_def, f.map_det, -coe_units_zpow])
-
-lemma weylRep_entry_mem A {g : T → GL n R} (h : ∀ τ, g τ ∈ intGL n A) i j :
-    weylRep κ e g i j ∈ A := funext (h · |>.choose_spec) ▸ by simp [weylRep_map]
 
 lemma stdSpace_ratEmbed_apply w : (((stdSpace E n).ratEmbed γ).1 w).1.1 =
   (PlaceEmbedding.Φ w).mapMatrix γ := by erw [Subtype.coe_mk]; aesop

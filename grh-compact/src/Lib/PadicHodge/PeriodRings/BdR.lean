@@ -22,41 +22,6 @@ open WittVector Ideal RingHom Algebra algebraMap Valued IsLocalRing IsLocalizati
   MonoidWithZeroHom.ValueGroup₀ Witt NeZero Metric Perfection OC nonZeroDivisors
 variable {p} [ThePrime p]
 
-/-- The ideal W(𝔪^♭) of A_inf: the kernel of the map from A_inf to the Witt vectors of the
-residue field of O^♭. -/
-def wittMaxIdeal := ker toWittResidue
-
-lemma mem_wittMaxIdeal {a} : a ∈ wittMaxIdeal ↔ ∀ n,
-  ¬IsUnit (a.coeff n) := by simp [wittMaxIdeal, toWittResidue, WittVector.ext_iff]
-
-lemma teichmuller_mem_wittMaxIdeal {x} (h : ¬IsUnit x) : teichmuller p x ∈ wittMaxIdeal :=
-  mem_wittMaxIdeal.2 (·.rec h (by simp))
-
-/-- For a, d in W(C^♭) and m ≥ 0: for all g near 1 in G_p, (ga − a)d lies in W(𝔪^♭) + p^m
-W(C^♭). -/
-lemma WittCFlat.eventually_smul_sub_mem (a d : WittCFlat) m : ∀ᶠ g : Gp p in nhds 1,
-  ∃ b ∈ wittMaxIdeal, p.cast ^ m ∣ (g • a - a) * d - b := by
-  delta WittCFlat at *; let := mk' (ValuationRing.valuation OFlat CFlat)
-  have A (x : OFlat) : Continuous (· • x : Gp p → CFlat) := .of_at fun g s t ↦ (mem_nhds.1 t).rec
-    fun γ h ↦ ((restrict₀_surjective _).comp (mk'_surjective OFlat⁰) γ.1).elim fun (c, e) k ↦
-    (not_forall.1 ((γ.ne_zero <| k ▸ by simp [·] : c ≠ 0) ∘ ext)).elim fun n H ↦
-    (tendsto_nhds.1 (continuousAt_id.smul_const (x.untiltRoot n).1) ‖(p : OC)‖ (by simp [ne])).mono
-    fun a b ↦ h (k ▸ v.restrict_lt_iff.2 (not_le.1 fun ⟨s, i⟩ ↦ H (by
-    simp [eq_div_iff, smul_def, ← map_mul, ← map_sub, dist_eq_norm] at *
-    erw [← i, map_mul, map_mul, map_sub, map_pow, map_pow, map_zero]
-    simp [← coeff_tiltMap _ (x.mk_untiltRoot n), ← map_sub, (Quotient.eq_zero_iff_dvd ..).2,
-      dvd_iff_norm_le, b.le, -map_smul])))
-  let Z :=
-    (mk p (fun i ↦ (⟨(· • a.1 i), (mk'_surjective OFlat⁰ (a.1 i)).rec fun (c, e) ↦ (· ▸ by simpa
-    [smul_div₀'] using! ((A c).div (A e) (by simp [smul_eq_zero_iff_eq])))⟩ : C(Gp p, _))) - a) * d
-  have E g : Z.map (ContinuousMap.evalAlgHom ℤ _ g).1 = (g • a - a) * d := by aesop
-  filter_upwards [(Finset.range m).eventually_all.2 fun i _ ↦ (Z.1 i).2.tendsto 1 (mem_nhds.2
-    ⟨1, fun y h ↦ ((v.restrict_lt_one_iff.1 h).rec fun ⟨c, e⟩ h ↦ ⟨⟨c, (h ⟨·.unit.inv,
-    e ▸ by simp [smul_smul]⟩)⟩, e⟩ : ∃ c : maximalIdeal OFlat, c.1 • 1 = y - _)⟩)] with g h
-  choose! c _ using h; use ⟨(c ·)⟩, mem_wittMaxIdeal.2 (c · |>.2)
-  simp_all [pow_dvd_sub_iff_coeff_eq, algebraMap_toAlgebra, WittVector.ext_iff, Algebra.cast,
-    smul_def]
-
 end Lift
 
 variable {p} [ThePrime p]
@@ -201,22 +166,3 @@ of g(x). -/
 @[simp] lemma BdR.smul_algebraMap_qpBar : g • (x : BdR) = g x := by simp [← by
   simpa using congrArg thetaBdR (coe_inj.1 (.trans (((toAlgHom _ _ g).extendScalarsOfIsLocalization
   ℚ_[p] ℤ_[p]⁰).restrictNormal_commutes _ x) (smul_algebraMap_eq_algebraMap_smul (R := BdR) ..)))]
-
-/-- Surjectivity in the fundamental exact sequence: for a in B and β in B_dR there is y in B
-with φ(y) − y = a and y − β in B_dR^+.
-
-Known result: Fontaine's period rings and the fundamental exact sequence. -/
-lemma Bcris.fundamental_sequence_surjective a β : ∃ y : Bcris, ∃ x : BdRPlus, frobEnd y - y = a ∧
-  (x : BdR) = y - β := by
-  obtain ⟨⟨U, V⟩, x, z, Z, E⟩ := (by simpa [-isUnit_map_iff] using isUnit_smul_of_dvd_mu 1 dvd_rfl),
-    div_surjective BdRPlus β; obtain ⟨k, u, rfl⟩ := exists_associated_xi_pow (ne_zero Z)
-  obtain ⟨⟨r, R⟩, y, x₀, X⟩ := U.pow k, (x * u.2).exists_xi_pow_dvd_sub k
-  let ⟨m, b, hb⟩ := surj (mu : BPlus) (a - frobEnd (y • ↑r⁻¹) + y • ↑r⁻¹)
-  let ⟨n, e, _, ⟨w, rfl⟩, h⟩ := b.exists_Ainf_approx 0 m.succ
-  obtain ⟨⟨c, rfl⟩, ⟨s, S⟩, ⟨d, rfl⟩, t, T⟩ := e.exists_frobEnd_sub_xi_pow_mul_eq m,
-    (V.pow m).smul (isUnit_p.pow n).unit, exists_sub_mul_frobEnd_eq associated_p_frobEnd_xi.dvd w,
-    (by simp [ne] : IsUnit (tau ^ m * p ^ n : BdRPlus))
-  use y • r⁻¹ + c • s⁻¹ - mu * d, c • t⁻¹ - mu * d - x₀, (s * U.unit ^ m).mul_right_inj.1 ?_
-  linear_combination (norm := (simp [smul_def, Ainf.prime_xi.1, *]; ring)) -congr($E - r.2 * $X)
-  linear_combination (norm := (simp [smul_def, S]; ring))
-    congr(frobEnd (c • $(s.3)) - xi ^ m • c • $(s.3) - p ^ n * $hb - $h)

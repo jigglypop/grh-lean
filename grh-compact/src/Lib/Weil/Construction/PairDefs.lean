@@ -219,11 +219,6 @@ lemma θ_ϱ : V.θ (V.ϱ y f) = f y := by simp
 
 lemma norm_apply_le : ‖f x‖ ≤ ‖V.θ‖ * ‖f‖ := by simpa using V.θ.le_opNorm (V.ϱ x f)
 
-/-- For f, f' in 𝒮(V), the family ⟨f', ϱ(γ)f⟩, γ running over the rational vectors of V, is
-summable with sum θ(f) times the complex conjugate of θ(f'). -/
-lemma hasSum_dataInner : HasSum (fun γ ↦ V.dataInner f' (V.ϱ (V.vecAtPoint γ) f)) (V.θ f * conj
-  (V.θ f')) := by simpa [θ] using! V.isThetaFunctional_rawTheta.elim (·.hasSum_modelInner ‹_›) _ f
-
 lemma ext_of_vacElem {Y} [NormedAddCommGroup Y] [NormedSpace ℂ Y] [CompleteSpace Y] {T T' :
   _ →L[ℂ] Y} (h : ∀ y, T (V.ω g (V.ϱ y V.vacElem)) = T' (V.ω g (V.ϱ y V.vacElem))) : T = T' :=
   (ContinuousLinearEquiv.arrowCongr (.ofUnit (V.ω.toHomUnits g⁻¹)) 1).injective (hom_ext h)

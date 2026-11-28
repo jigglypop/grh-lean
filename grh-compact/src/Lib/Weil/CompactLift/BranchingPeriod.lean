@@ -94,11 +94,6 @@ lemma dotProduct_schurJet_mulVec F : A ⬝ᵥ schurJet κ F *ᵥ ξ = jet ℂ (s
 include hκ
 
 omit [WeilData E] in
-lemma map_schurJet {R S} [CommRing R] [CommRing S] (i' : WeylIndex n' κ) (i : WeylIndex n κ) (φ :
-  R →+* S) F :
-  φ (schurJet κ F i' i) = schurJet κ (F.map φ) i' i := by simp [schurJet, map_jet, map_schur hκ.1]
-
-omit [WeilData E] in
 lemma eval_schurCoeffPoly z (A : WeylIndex n' κ → ℂ) (ξ : WeylIndex n κ → ℂ) :
   eval z (schurCoeffPoly A ξ) = A ⬝ᵥ schur κ (fun τ ↦
   of (z ⟨τ, ·, ·⟩)) *ᵥ ξ := by simp [schurCoeffPoly, entrywise, map_schur hκ.1]
@@ -144,29 +139,3 @@ omit hκ
 
 open MeasureTheory
 variable {E ι'' X : Type} [Field E] [CMType E] [Fintype ι''] [Fintype X]
-
-/-- Let V be standard and A satisfy `SpansBranchingMaps`. For t, c there is C such that, for smooth
-ψ, automorphic Φ(x,g) = L_g(x·c) and open K ≤ K₀, ∫ Φ(h) ψ_t(diag(h,u)) dh is C/[K₀:K] times
-the integral, for vol K = 1, of L_h(Aψ(diag(h,u))). -/
-lemma integral_algFormCoeff_blockEmb {κ e κ₀ e₀ s} (V : Space E ι'' s) [i : V.IsStd] {σ} hσ {A}
-  (hA : SpansBranchingMaps (fun _ ↦ σ) e₀ e A) t c : let j := G.blockEmb (s₂ := 1) (e := σ) hσ; ∃ C,
-    ∀ (ψ : AlgForm X κ e) Φ u (L : _ → _ →ₗ[ℂ] ℂ) K [IsLevel K], V.IsAutomorphic Φ → (∀ x g, Φ (x,
-    g) = L g (conjWeylRep κ₀ e₀ x c)) → ∫ h, Φ h * algFormCoeff 1 t ψ (j (h, 1, u)) ∂V.quotMeasure =
-    C / K.relIndex (Kf ..) * classIntegral (stdSpace ..).embFin.range K fun h ↦
-    L h (A *ᵥ ψ.1 (j ((1, h), 1, u)).2) := by
-  induction i; intro j
-  have ⟨B, hB, hI⟩ := exists_intertwining_mean volume (conjWeylMatrix κ₀ e₀)
-    ((conjWeylMatrix κ e).comp (.comp (.fst ..)
-    (j.comp (.prod (.inl ..) 1)))) (t.smulRight c).toMatrix' (by simp [weylRep]; fun_prop)
-  peel hA B fun g hg ↦ ⟨_, by simp [← Matrix.ext_iff, ← G.mat_fst, j, G.blockEmb,
-    PolyRep.blockScalar, reindex_equiv σ]; simp, (hB fun w ↦ ⟨(g
-    w).map (starRingEnd _), by simpa [U] using! congr($(hg w)ᵀᴴ)⟩).trans (by simp; congr; bound)⟩
-  introv h0 hΦ H
-  rw [integral_eq_classIntegral_of_isLevel
-    (hΦ.map₂ (have ⟨a, r, K', l⟩ := (stdSpace ..).isAutomorphic_algFormCoeff ψ
-    ⟨by fun_prop, fun γ h g ↦ .trans (by simp [← map_mul]) (r (j (γ, 1)) (by simpa [j])
-      _), K'.comap ((U.block σ).comp (.inl ..)) (by fun_prop : Continuous (j ⟨⟨1, ·⟩, 1⟩ |>.2)),
-      fun k hk g ↦ .trans (by erw [← (Prod.mk.inj j.map_one).1, ← j.map_mul _ (k, 1)]; simp)
-      (l _ hk _)⟩) (· * ·)) h0, eq_comm, div_eq_inv_mul, mul_assoc, ← classIntegral_const_mul]
-  congr!
-  simpa [*, mul_comm] using! (hI (L _ ∘ₗ Matrix.toLin'.1.flip _)).symm

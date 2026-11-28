@@ -81,24 +81,8 @@ lemma IsPlaceOver.exists_isCompletionEmb (h : IsPlaceOver A v) :
 
 variable {G R M} [Group G] [AddCommGroup M] {a : G → R} {x : G → M}
 
-/-- For a homomorphism a : G → R, R acting on M, and x : G → M with x(gk) = x(g) + a(g)x(k): the
-subgroup where x vanishes. -/
-def cocycleKer [Monoid R] [DistribMulAction R M] (a : G →* R) (c : ∀ g k, x (g * k) =
-  x g + a g • x k) :=
-  Subgroup.ofDiv (x ⁻¹' {0}) ⟨1, by simpa using c 1 1⟩ (by grind [inv_mul_cancel_right, smul_zero])
-
 variable [Ring R] [Module R M] (c : ∀ g k, x (g * k) = x g + a g • x k)
 include c
-
-/-- Sah's lemma: let x : G → M satisfy x(gk) = x(g) + a(g)x(k), with scalars a(g) in R. If x
-vanishes at (γg)⁻¹gγ, then (a(γ) − 1)x(g) = (a(g) − 1)x(γ). -/
-lemma sah γ g : x ((γ * g)⁻¹ * (g * γ)) = 0 → (a γ - 1) • x g = (a g - 1) • x γ := by
-  grind [mul_inv_cancel_left, smul_zero, sub_smul, one_smul]
-
-/-- Let x : G → M satisfy x(gk) = x(g) + a(g)x(k), with scalars a(g) in R. If a(g) fixes x(γ⁻¹),
-then x(γgγ⁻¹) = a(γ)x(g). -/
-lemma cocycle_conj_eq_smul {g γ} : a g • x γ⁻¹ = x γ⁻¹ → x (γ * g * γ⁻¹) = a γ • x g := by
-  grind [smul_add, mul_assoc, mul_inv_cancel, c 1 g, c 1 γ⁻¹]
 
 omit c
 
@@ -143,32 +127,12 @@ lemma ordRat_fixedFieldOf_decompGroup : ordRat (fixedFieldOf (decompGroup Γ A))
 lemma exists_isFrob : ∃ φ : Γ, IsFrob A v.q φ :=
   (h.decompGroup_spec Γ).rec fun L e ↦ L.frobenius_spec.1.rec (⟨·, e.1 ▸ ·⟩)
 
-lemma ordRat_eq_zero_iff {x} : ordRat K A x = 0 ↔ A x.toMul = 1 :=
-  h.ordRat_fixedFieldOf_decompGroup Gal(Ω/K) ▸ (h.decompGroup_spec _).1.ordRat_eq_zero
-
-lemma ordRat_nonneg_iff x : 0 ≤ ordRat K A x ↔ ↑x.toMul ∈ A :=
-  (h.exists_uniformiser Gal(Ω/K)).rec fun _ H ↦ by simpa [h.ordRat_fixedFieldOf_decompGroup _,
-  pow_le_one_iff] using ((H.2.val_pow_eq_iff_mul_ordRat (h.decompGroup_spec _).1 ..).2
-  (den_mul_eq_num _) ▸ zpow_le_one_iff_right_of_lt_one₀ (by simp [pos_iff]) H.2.val_lt_one :).symm
-
 variable {Γ}
 
 lemma ordRat_ofBase (x : Kˣ) : ordRat K A (ofBase Γ Ω (.ofMul x)) = -(v.valuation K x).log :=
   (h.exists_uniformiser Γ).rec fun π H ↦ by simpa [h.ordRat_fixedFieldOf_decompGroup Γ] using
   ((H.2.val_pow_eq_iff_mul_ordRat (h.decompGroup_spec Γ).1 1
   (-_)).1 (by simpa using! h.isEquiv.eq_iff (s := π ^ (-_ :)).2 (by aesop)))
-
-/-- For A lying over v, g ∈ Γ and x ∈ Ω^×, the additive valuation (normalised on K) of gx at gA
-equals that of x at A. -/
-lemma ordRat_smul (g : Γ) x : ordRat K (g • A) (unitsRep g x) = ordRat K A x :=
-  (h.exists_uniformiser Γ).rec fun π _ ↦ eq_of_forall_le_iff
-  fun q ↦ by simpa [(ofBase Γ Ω _).2 g, ordRat_ofBase (v := v), smul, *, pos, ← den_mul_eq_num]
-  using ((h.smul g).ordRat_nonneg_iff (unitsRep g _)).trans (.trans A.smul_mem_pointwise_smul_iff
-  (h.ordRat_nonneg_iff (q.den • x - q.num • ofBase Γ Ω (.ofMul π))).symm)
-
-lemma ordRat_int_of_inertia_fixed {x} (hx : ∀ g ∈ inertiaGroup Γ A, unitsRep g x = x) : ∃ n : ℤ,
-  ordRat K A x = n :=
-  h.ordRat_fixedFieldOf_decompGroup Γ ▸ (h.decompGroup_spec Γ).1.exists_ordRat_eq_intCast (hx ·)
 
 /-- Let U ≤ Γ be open, with field L, and A lie over v and w, of ramification index e, residue
 degree f. Then [Dec(A) : U ∩ Dec(A)] = ef; Ine(A) ≤ U gives e = 1; Dec(A) ≤ U gives q_w =
@@ -189,8 +153,3 @@ lemma ramification_in_tower (U : Subgroup Γ) [O :
     v.3] using (congrArg _ (ext (u := (ofBase Γ Ω (.ofMul π)).1)
       (IsScalarTower.algebraMap_apply ..))).trans (h'.ordRat_ofBase (Γ := U) (π.map _))
   exact ⟨(by simp_all [U.subgroupOf_eq_top.2 ·]), q ▸ by tauto⟩
-
-lemma decompGroup_le {φ} (hφ : IsFrob A v.q φ) {U} (hU : U.IsOpen) (hI : inertiaGroup Γ A ≤ U)
-    (m : φ ∈ U) : decompGroup Γ A ≤ U :=
-  (isClosed_property (@(h.decompGroup_spec Γ).1.frobenius_spec.2.1 ⟨_, hφ.1⟩
-  (by simpa [h.decompGroup_spec Γ])) (U.isClosed_of_isOpen hU).preimage_val (by aesop) ⟨·, ·⟩)

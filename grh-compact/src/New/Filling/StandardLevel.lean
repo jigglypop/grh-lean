@@ -24,41 +24,8 @@ noncomputable def tailVector {A : Type} {𝔰} [CommRing A] [StarRing A] (π : A
 variable {A ι : Type} {𝔰 : Shape} [CommRing A] [StarRing A] [TopologicalSpace A] [MeasureSpace A]
   [Fintype ι] {m : ℕ} {π : Aˣ} {N : A} [P : Place A] {t : A} {x : 𝔰.κ → A}
 
-omit [TopologicalSpace A] [MeasureSpace A] [Place A] in
-lemma form_tailVector (hN : π * star ↑π = N) : let J :=
-    (latMiddleGram 𝔰 N).splitGram; let e := tailVector π t x; star e ⬝ᵥ
-      J *ᵥ e = star x ⬝ᵥ x - (π * star π)⁻¹.1 * t * star t ∧ (J *ᵥ e) 𝔰.z = t := by
-  simp [← gram_besselLatticeBasis π N hN, ← mulVec_mulVec, ← star_mulVec_dotProduct, tailVector]
-  simp [besselLatticeBasis, splitGram, middleGram, entrywise]; grind [π.mul_inv, star_mul, star_one]
-
 @[fun_prop] lemma continuous_tailVector : Continuous fun z : A × (𝔰.κ → A) ↦
   tailVector π z.1 z.2 := by simp [tailVector, mulVec_eq_sum]; fun_prop
-
-/-- Slabs near the quadric h(e, e) = −N, N = ππ̄: for Φ ≥ 0 continuous of compact support and c
-> ∫Φ dδ_{−N}, all small measurable S have ∬_{y*y − ττ̄/N + N ∈ S} Φ(y − τz/N) dy dτ ≤
-md(π)·ν(δS)·c, ν on skew elements. -/
-lemma HyperbolicBasis.eventually_mass_near_quadric_le [IsHermUnit (latMiddleGram 𝔰 N).splitGram]
-  (F : HyperbolicBasis ι (latMiddleGram 𝔰 N) m) (hN : π * star ↑π = N) {Φ : _ → ℝ≥0} (hΦ :
-  Continuous Φ) (cΦ : HasCompactSupport Φ) {c} (hc : ∫⁻ e, Φ e ∂F.floorQuadric 𝔰.top < c) : ∀ᶠ S in
-  (𝓝 0).smallSets, MeasurableSet S → ∫⁻ τ, ∫⁻ y in {y | star y ⬝ᵥ y - ((π * star π)⁻¹ * τ * star τ -
-  N) ∈ S}, Φ (tailVector π τ y) ≤ P.md π * P.skewMeasure {Γ | P.skewUnit⁻¹.1 * Γ ∈ S} * c := by
-  filter_upwards [eventually_smallSets_forall.2
-    (((continuous_sub_right N).const_mul skewUnit.1).tendsto' 0 _ (by simp [splitGram,
-    latMiddleGram]) (eventually_comap.1 ((nhds_subtype ..).ge (((F.isDisintegration_floorVolume _
-    rfl).continuousOn_lintegral hΦ cΦ).1.upperSemicontinuous _ _ hc))))] with S k mS
-  grw [mul_right_comm, mul_assoc, ← measure_preimage_add_right _ (P.skewUnitMul _
-    (star_mul_star π.1 π)), ← lintegral_indicator_const_le, ← lintegral_mono fun Γ ↦ ?_,
-    ← (F.isDisintegration_floorVolume 𝔰.top (map_inclMatrix_eq_floorVolume (inr ∘
-    inl))).lintegral_eq fun p ↦ S.indicator 1 (p.1 + N) * Φ p.2, lintegral_map,
-    lintegral_eq_mul_lintegral_map ((P.map_mulVec_volume _ ((middleBaseChange 𝔰
-    π).fromCols (fromRows 0 (-(π * star π)⁻¹.1 • 1))) _).trans _), lintegral_map,
-    ENNReal.mul_inv_cancel_left, ← measurePreserving_sumElim.lintegral_comp, volume_eq_prod,
-    lintegral_prod_symm, ← (volume_preserving_funUnique ..).symm.lintegral_comp] <;> try fun_prop
-  simp (disch := measurability) only [← lintegral_indicator]
-  gcongr with τ y; rw [(?_ : _ *ᵥ _ *ᵥ _ = tailVector π τ y)]
-  any_goals simp +contextual [↓form_tailVector, tailVector, besselLatticeBasis, middleBaseChange,
-    entrywise, apply_ite, ← mul_assoc, ENNReal.mul_inv_cancel, Set.indicator, sub_add, *]
-  grind [skewUnit.mul_inv]
 
 attribute [-simp] splitGram_eq_ite_oppositeIndex
 
@@ -233,24 +200,6 @@ lemma groupMeasure_boxSet_le : F.groupMeasure F.boxSet ≤ .ofReal (1 + 2⁻¹ ^
   (h.gauge.floorMassLe_one · (Gauge.hasFibreBound_floorQuadric_of_le
   (quadricMeasure_cone_le (le_two_of_pow_le_ofReal h.zeta_rank.1) (by simp) (1 ^ _))) ·
   |>.trans_eq (by simp [volume_O])) 0 1))
-
-/-- For a standard level at a finite place with integers R and l + i = ϱ, the measure
-`Level.stackMeasure` l (i+2) of U(V_l) gives the group K of integral isometries mass at least
-vol(R^×)^(i+1). -/
-lemma le_stackMeasure_boxSet i l (c : l + i = 𝔰.ϱ) : volume P.intUnits ^ (i + 1) ≤
-  F.stackMeasure l (i + 2) F.boxSet := h.box_eq.elim fun v ⟨B, n, _⟩ ↦ by
-  have k σ θ [SFinite θ] : σ F.boxSet * θ F.boxSet ≤ (σ ∗ₘ θ) F.boxSet := (prod_prod ..).ge.trans
-    ((measure_mono fun _ ↦ by simp_all).trans (le_map_apply (by fun_prop) _))
-  induction' i with i ih generalizing l
-  simpa [descConv, floorMeasure, ← c] using (mul_le_mul' n.ge v).trans (k ..)
-  have := by simpa [floorModulus, ← B] using
-    h.heisenbergMeasure_eq_floorModulus (g := 1) (by simp) ⟨l, by lia⟩ bot_le
-  grw [pow_succ, stackMeasure, descConv, ← k, ← ih _ (by lia), ← k, floorMeasure,
-    ite_eq_left (by lia), ← k, this, one_mul, mul_one, ← le_map_apply (by fun_prop), B,
-    ← withDensity_apply_le, ← meas_le_lintegral₀ (by fun_prop), restrict_eq_self] <;> rintro _ ⟨d,
-      c, b, rfl⟩
-  exacts [inv_mem (h.integral_data.1.mem_unitaryLevel R.one_mem (by simp [floorWeyl, weylOn, *])),
-    one_le_pow₀ (by simpa using md_le_one _ b)]
 
 instance isHaarMeasure_groupMeasure : F.groupMeasure.IsHaarMeasure := h.unimodular.elim fun ν ⟨_,
   _⟩ ↦ (exists_eq_smul_haar ν F.isMulRightInvariant_groupMeasure).elim fun d e ↦ e ▸ .smul _ (by

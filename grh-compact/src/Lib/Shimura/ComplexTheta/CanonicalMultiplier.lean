@@ -47,11 +47,3 @@ lemma isAppellHumbert_canonicalMultiplier (re : ∀ u w, (B u w).re = (B w u).re
   simp [isAppellHumbert_iff, ← exp_add, exp_eq_exp_iff_exists_int]
   norm_cast
   grind [riemannForm_swap]
-
-/-- The Heisenberg law: if b + b* = 1 for the Riemann form E of Appell–Humbert data, the
-normalised translations Ũ (`normalizedShift`) satisfy Ũ_x Ũ_y f = exp(2πi E(bx, y))·Ũ_{x+y} f for
-every function f. -/
-lemma IsAppellHumbert.normalizedShift_normalizedShift {χ} (h : IsAppellHumbert B χ) :
-  normalizedShift B b x (normalizedShift B b y f) =
-  B.riemannPhase (b x) y • normalizedShift B b (x + y) f := by simp [riemannForm_swap y, adj y x,
-  h.thetaShift_thetaShift, mul_add, sub_eq_add_neg, two_mul, add_mul]

@@ -50,9 +50,6 @@ lemma Space.integral_quotMeasure_eq_classSum {F f} (hi : V.Γ.FixesLeft F) (hx :
 
 instance : IsMulCommutative (Gf E Unit) := ⟨⟨by aesop (add simp [Matrix.mul_apply, mul_comm])⟩⟩
 
-lemma measureReal_pos_of_isLevel (K : Subgroup (Gf E n)) [o : IsLevel K] : 0 < volume.real
-  (SetLike.coe K) := ENNReal.toReal_pos (o.2.measure_ne_zero _ (by simp)) o.isCompact.measure_ne_top
-
 open Finset Matrix.Norms.L2Operator CompactlySupported Asymptotics
 
 attribute [local simp] realConv mul_assoc Prod.mul_def typeKernel U.one_le_norm

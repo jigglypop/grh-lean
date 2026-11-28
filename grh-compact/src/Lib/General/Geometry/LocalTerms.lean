@@ -55,9 +55,6 @@ lemma eq_C_of_toLaurent_eq {k : Type} [CommRing k] (P Q : k[X]) (h : toLaurent P
 variable {k M : Type} [CommRing k] [AddCommGroup M] [Module k M] [Module kᵐᵒᵖ M] [IsCentralScalar k
   M] {R : CommRingCat} [Algebra R k] {Z W : Over (Spec R)} {A B : CommAlg k} (c : W ⟶ Z)
 
-lemma fst_surjective_and_kerIdeal_sq : (@fst k M).Surjective ∧ kerIdeal k M ^ 2 = ⊥ :=
-  ⟨fst_surjective, by simp⟩
-
 /-- The k-algebra homomorphism k ⊕ M → k from the trivial square-zero extension, sending (a, m)
 to a. -/
 def SqZeroExt.fst := ofHom (fstHom k k M)
@@ -78,14 +75,6 @@ def IsTangentPoly {W Z : CommAlg k ⥤ Type 1} d (c u : W ⟶ Z) y P := ∃ᵉ (
   (A : End k T), let f x := W.map (ofHom (TrivSqZeroExt.map (Dual.eval k T x))) v
   finrank k T = d ∧ W.map SqZeroExt.fst v = y ∧ (c _ ∘ f).Injective ∧
     (∀ φ, u _ (f φ) = c _ (f (A φ))) ∧ ∀ t, Polynomial.eval t P = P.eval 0 * (1 - t • A).det
-
-/-- ∑ a_i[u_i] is h-null: for all c, P, if each coincidence c(y) = u_i(y), y ∈ W(k), a_i ≠ 0,
-has d-dimensional tangent polynomial P (`IsTangentPoly`), P(1) ≠ 0, they are finitely
-many and ∑ a_i[z^h]P/P(1) = 0. -/
-def IsNullFamily {k I : Type} [Field k] [Algebra R k] (u : I → (W ⟶ Z)) (a : I →₀ k) d h := ∀ c,
-  let S := {y : Σ _ : a.support, PointsIn .. | y.2.1 ≫ c = y.2.1 ≫ u y.1}; ∀ P : _ → _, (∀ y ∈ S,
-    IsTangentPoly d ((algPoints k R).map c) ((algPoints ..).map (u y.1)) y.2 (P y) ∧
-    (P y).eval 1 ≠ 0) → S.Finite ∧ ∑ᶠ y ∈ S, a y.1 * (P y).coeff h / (P y).eval 1 = 0
 
 /-- Congruence relation: ∑ mᵢ [Frob_p^(aᵢ) uᵢ(x)] = 0 as a formal sum, for every field k of
 characteristic p and every k-point x of W killing 𝔭. -/

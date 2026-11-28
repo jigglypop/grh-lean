@@ -56,11 +56,6 @@ omit [Fintype b] in
 lemma isPrimitiveMatrix_firstCols {k} (hk : k ∈ intGL n O) :
   IsPrimitiveMatrix O (firstCols e k) := by use ?_, invFirstRows e k <;> aesop_cat
 
-omit [Fintype b] in
-lemma exists_invLastRows_iff_transpose {x} : (∃ k ∈ intGL n O, x = invLastRows e k) ↔
-  ∃ k ∈ intGL n O, xᵀ = firstCols (.trans (.sumComm ..) e) k :=
-  invTransposeGL.exists_congr' (invTransposeGL_mem_intGL · |>.and transpose_inj)
-
 lemma det_fromRows_invLastRows [Fintype a] s :
   ((fromRows s (invLastRows e k)).submatrix e.symm id).det * k.1.det = (s * firstCols e k).det := by
   rw [← det_mul, ← det_submatrix_equiv_self e]
@@ -90,26 +85,7 @@ attribute [scoped grind] IsPartner Units.val_one det_one coe_units_inv isUnits_d
 
 attribute [scoped grind =_] det_fromRows_invLastRows isPrimitiveMatrix_iff_mem_intGL
 
-/-- If the subring O of R satisfies `IsValuationPair`, an n × b matrix y is the block of b-columns
-of an element of GL_n(O) exactly when y has entries in O and a left inverse over O. -/
-lemma _root_.IsValuationPair.exists_firstCols_iff (val : IsValuationPair O) : (∃ k ∈ intGL n O, y =
-  firstCols e k) ↔ IsPrimitiveMatrix O y := by grind [val.hermite ⟨e ∘ .inl, by aesop_cat⟩ y,
-  Embedding.coeFn_mk, IsPrimitiveMatrix.mul_iff, exists_firstCols_eq_mul e (f := 1)]
-
 variable {e χ Φ Ψ F} [CommRing F] (h : IsPartner O e χ Φ Ψ)
-
-lemma lift_of_reduction {O : Subring F} (π : O →+* R) (_ : IsLocalHom π) (hπ : Surjective π) {χ'}
-  (hχ : ∀ u, IsUnit u → χ' u = χ (π u)) (h : IsPartner ⊤ e χ Φ Ψ) :
-  IsPartner O e χ' (liftIntegralFn π Φ) (liftIntegralFn π Ψ) :=
-  have L {a b y} {e : b ⊕ a ≃ n} : (∃ k ∈ intGL n ⊤, map y π = firstCols e k) → ∃ m ∈ intGL n O,
-    y.map (↑) = firstCols e m | ⟨k, _⟩ => ⟨_, ⟨(isUnit_of_mapMatrix π (M := of fun i ↦ extend
-    (e ∘ .inl) (y i) (surjInv hπ ∘ k i))
-    (by convert k.isUnit; aesop (add simp surjInv_eq))).unit, rfl⟩, by simp⟩
-  ⟨by simpa [↓exists_invLastRows_iff_transpose] using! fun _ _ ↦
-    L ∘ (exists_invLastRows_iff_transpose e).1 ∘ h.1 _, by simpa using! fun _ _ ↦ L ∘ h.2 _,
-    fun | _, ⟨k, rfl⟩ => by
-          simpa [hχ,
-            ↓← GeneralLinearGroup.val_det_apply, k.map_det, -coe_units_inv] using! h.3 (k.map π)⟩
 
 include h
 

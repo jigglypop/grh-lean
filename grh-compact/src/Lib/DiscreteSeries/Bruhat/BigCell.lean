@@ -30,10 +30,6 @@ lemma lintegral_pi_prod {ι} [Fintype ι] {X : ι → _} [∀ i, MeasurableSpace
 lemma enorm_toReal_smul_le x (v : V) : ‖x.toReal • v‖ₑ ≤ x * ‖v‖ₑ := by
   cases x <;> simp [enorm_smul]
 
-lemma integrable_toReal_smul {φ} {F : _ → V} : Measurable φ → AEStronglyMeasurable F μ →
-    ∫⁻ y, φ y * ‖F y‖ₑ ∂μ < ⊤ → Integrable (fun y ↦ (φ y).toReal • F y) μ := (⟨·.ennreal_toReal
-  |>.aestronglyMeasurable.smul ·, by grw [HasFiniteIntegral, enorm_toReal_smul_le, ·]⟩)
-
 @[fun_prop] lemma measurable_integral [SFinite μ] [MeasurableSpace V] [BorelSpace V]
     [SecondCountableTopology V] {f : X → Y → V} : Measurable ↿f → Measurable (∫ y, f · y ∂μ) :=
     (·.stronglyMeasurable.integral_prod_right.measurable)
@@ -75,29 +71,12 @@ def unitOrOne (c : A) := if h : IsUnit c then h.unit else 1
 
 @[simp] lemma unitOrOne_val : unitOrOne ↑c = c := by simp [unitOrOne]
 
-lemma continuousAt_unitOrOne [TopologicalSpace A] [h : IsOpenUnits A] :
-  ContinuousAt unitOrOne c.1 := h.1.continuousAt_iff.1 (by convert continuousAt_id; aesop)
-
 namespace Filling
 
 open Matrix Finset
 variable {A : _} {𝔰 : Shape} [CommRing A] (T : 𝔰.Form A)
 
-/-- The chain matrix C of T: the matrix for which tr(Cu) = σ(u) + conj σ(u⁻¹) on isometries u,
-where σ(u) = ∑ u_{j,j+1} on the frame. -/
-def besselCharMatrix := of fun y x ↦ ∑ a, (ite (.inl a = x) (ite (𝔰.besselFrame a.succ = y) 1 0) 0 +
-  ite (eStar a = y) (T.splitGram (𝔰.besselFrame a.succ) x) 0)
-
 variable {T} [StarRing A] (u : T.G)
-
-lemma trace_besselCharMatrix_mul : (besselCharMatrix T * u.1.1).trace =
-  simpleRootSum u + star (simpleRootSum u⁻¹) := by
-  have := congrFun₂ (U.form_mul_inv_eq u⁻¹)
-  simp_all [mul_apply, sum_mul, add_mul, simpleRootSum, @Finset.sum_comm (Fin _), -Sum.forall,
-    besselCharMatrix, trace]
-
-lemma simpleRootSum_inv : u ∈ besselS → simpleRootSum u⁻¹ = -simpleRootSum u := by simp_all
-  [eq_neg_iff_add_eq_zero, ← simpleRootSum_mul, simpleRootSum_eq_zero_of_mem_besselH]
 
 end Filling
 
@@ -211,15 +190,6 @@ lemma exists_eq_heisenbergElem_of_mem (h : g ∈ floorUnipotent a) : ∃ p, g = 
 lemma heisenbergElem_inv : (heisenbergElem (T := T) a p)⁻¹ = heisenbergElem a (-p.1,
   skewPart (τ * star (inclMatrix A (↑) *ᵥ p.1) ⬝ᵥ T.splitGram *ᵥ inclMatrix A (↑) *ᵥ p.1) - p.2) :=
   inv_eq_of_mul_eq_one_right (by ext; simp [↓heisenbergElem_mul, heisenbergElem])
-
-/-- For s in H_{a+1} and v in V_{a+1}, the sum of the entries just above the diagonal of the
-frame block of sν(v, β)s⁻¹ equals −h(v, s⁻¹f_{a+2}). -/
-lemma simpleRootSum_conj_heisenbergElem (k : s ∈ GT (a + 1)) : simpleRootSum (s * heisenbergElem a
-  p * s⁻¹) = -(star (inclMatrix A (↑) *ᵥ p.1) ⬝ᵥ T.splitGram *ᵥ orbitPoint a.succ s) := by
-  rw [← form_mulVec_mulVec s, mul_heisenbergElem k, mul_inv_cancel_right,
-    ← inclMatrix_mulVec_floor_block a.2 k, orbitPoint_eq_iff.1 rfl, simpleRootSum, sum_eq_single a
-    (floorUnipotent_superdiag_eq_zero · (heisenbergElem_mem_floorUnipotent ..) ∘ by lia)]
-  simp [heisenbergElem, ↓dotProduct_mulVec, neg_vecMul]; grind [floorOf, floorOf_besselFrame]
 
 end
 
@@ -389,10 +359,6 @@ lemma lintegral_mconv_dirac f : lintegral (μ ∗ₘ dirac s) f = ∫⁻ x, f (x
 lemma lintegral_dirac_mconv f s : lintegral (dirac s ∗ₘ μ) f = ∫⁻ x, f (s * x) ∂μ :=
   by simpa using lintegral_map_equiv f (.mulLeft s)
 
-lemma lintegral_eq_of_dirac_mconv_eq {t} (h : dirac s ∗ₘ μ = μ ∗ₘ dirac t) : lintegral μ f = ∫⁻ x,
-  f (s⁻¹ * x * t) ∂μ := by simpa [↓lintegral_dirac_mconv, ↓lintegral_mconv_dirac,
-  mul_assoc] using congr(∫⁻ x, f (s⁻¹ * x) ∂$h)
-
 lemma lintegral_mconv_symm (hf : Measurable f) : lintegral (μ ∗ₘ ν) f = ∫⁻ y, ∫⁻ x,
   f (x * y) ∂μ ∂ν := (lintegral_mconv hf).trans (lintegral_lintegral_swap (by fun_prop))
 
@@ -414,10 +380,6 @@ lemma descConv_add i j a : descConv σ a (i + j) = descConv σ (a + i) j ∗ₘ 
 
 lemma descConv_succ i : descConv σ 0 (i + 1) =
   σ i ∗ₘ descConv σ 0 i := by simp [↓descConv_add, descConv]
-
-omit [TopologicalSpace A] [Place A] [SFinite μ] in
-lemma exists_ne_zero_of_ae {p : _ → _} (h : ∀ᵐ x ∂μ, p x) (k : lintegral μ f ≠ 0) : ∃ x, p x ∧
-  f x ≠ 0 := by contrapose! k; simp [lintegral_congr_of_ae_imp h k]
 
 /-- The measure δ^(b) on the quadric h(v, v) = h(f_{b+1}, f_{b+1}) in V_b: the flat chart
 measure `Place.quadricMeasure` carried over by the basis of V_b. -/
@@ -461,39 +423,6 @@ lemma ae_ascConv_mem_unipotentBelow : ∀ᵐ x ∂ascConv heisenbergMeasure j, x
   j.rec (by simp [ascConv]) fun _ h ↦ ae_mem_mconv (h.mono (by grind)) (ae_mem_floorUnipotent.mono
   fun _ ↦ (·.2)) (isClosed_of_entries_eq_one mem_unipotentBelow).measurableSet
 
-/-- Plancherel's inequality at a place: for a unit η and f measurable and integrable on A^ι, ∫
-|∫ ψ(η v*w) f(w) dw|² dv ≤ (c/md η)^{|ι|} ∫ |f|². -/
-lemma Place.plancherel_inequality (η : Aˣ) {f : (ι → A) → ℂ} (hf : Integrable f) (k :
-  Measurable f) : ∫⁻ v, ‖∫ w, P.ψ
-  (η * star v ⬝ᵥ w) * f w‖ₑ ^ 2 ≤ (P.c / P.md η) ^ card ι * ∫⁻ w, ‖f w‖ₑ ^ 2 := by
-  obtain ⟨G, m, i, p, o, b⟩ := P.exists_plancherel_kernel
-  grw [lintegral_mono fun v ↦ ((by fun_prop : Continuous fun x ↦ ‖(‖∫ w, P.ψ (η * star v ⬝ᵥ w) *
-    f w‖ ^ 2 * ∏ i, G (star x * v i) : ℂ)‖ₑ).tendsto' 0 _ (by simp [enorm, o])).liminf_eq.ge,
-    lintegral_liminf_le, liminf_le_of_frequently_le' ((mem_closure_iff_frequently.1
-    (dense_of_ae ae_isUnit 0)).mono _)]; rintro _ ⟨u, rfl⟩; let g v (x : _ × _) :=
-         (∏ i, G (v i)) * ψ (η * u⁻¹ * star v ⬝ᵥ (x.2 - x.1)) * (star (f x.1) * f x.2)
-  have J : Integrable g.uncurry := .mono (.smul_prod (.fintype_prod fun _ ↦ i) (hf.mul_prod
-    hf)) (Measurable.aestronglyMeasurable (by fun_prop)) (by simp [g, uncurry])
-  have e v : ‖∫ w, P.ψ (η * u⁻¹ * star v ⬝ᵥ w) * f w‖ ^ 2 * ∏ i, ↑(G (v i)) = ∫ x, g v x := by
-    simp [← Complex.conj_mul', ← integral_conj, ← integral_prod_mul, mul_assoc,
-      g, mul_sub, ψ.map_sub_eq_div, division_def, Complex.inv_eq_conj]; ac_rfl
-  grw [lintegral_eq_mul_lintegral_map (map_mulVec_volume _ (star u⁻¹.1 • 1) _), lintegral_map, ← b,
-    lintegral_eq_mul_lintegral_map (map_mul_volume (η * u⁻¹)) (md_ne_zero_and_ne_top
-    _), lintegral_map] <;> try simp [← mul_assoc, mul_pow,
-    ENNReal.mul_div_right_comm, ENNReal.div_self, ← star_mul, e, IsUnit.pow]
-  grw [← ofReal_integral_norm_eq_lintegral_enorm (by exact J.integral_prod_left), mul_assoc, card,
-    Real.ofReal_le_enorm, show ‖_‖ₑ = ‖∫ (v) (x), g v x‖ₑ by
-    simp [← e, abs_of_nonneg (p _), enorm]; norm_cast,
-    integral_integral_swap J, enorm_integral_le_lintegral_enorm, volume_eq_prod,
-    ← (measurePreserving_prod_add_swap ..).lintegral_comp, lintegral_prod_le,
-    ← Finset.prod_const (lintegral ..), ← lintegral_pi_prod, ← lintegral_mul_const]
-  gcongr _ * ∫⁻ z, ?_; any_goals fun_prop
-  simpa [g, lintegral_add_right_eq_self (‖f ·‖ₑ ^ 2), lintegral_const_mul',
-    ← sq, ← rpow_mul_natCast] using mul_le_mul' (by simp [enorm, ← ofNNReal_finsetProd, dotProduct,
-    ← nnnorm_prod, ← integral_fintype_prod_volume_eq_prod, -AddChar.toMonoidHom_apply, mul_assoc,
-    Finset.mul_sum, mul_left_comm, show ⇑ψ = ψ.toMonoidHom ∘ .ofAdd from
-    rfl]) (lintegral_mul_le_Lp_mul_Lq _ .two_two hf.1.enorm (hf.comp_add_right z).1.enorm)
-
 /-- For ζ s-finite, the regrouping (((t, x), w), (y, z)) ↦ ((t, (x, w, y)), z), with t in A, x, y in
 A^n, w in A^ι, preserves the products of volumes and ζ. -/
 lemma measurePreserving_shuffle_coords [SFinite ζ] : MeasurePreserving (fun (((t, x), w), y, z) ↦
@@ -508,30 +437,6 @@ variable {A : _} [Field A] [StarRing A] {𝔰 : Shape} {T : 𝔰.Form A} {γ σ 
 
 attribute [local simp] entrywise weylOn FI.level frameGram diagonal toBlocks₂₂ toBlocks₁₁ mul_assoc
 
-/-- Bruhat's big cell: over a field with involution and an element of trace 1, if all leading
-minors of Z(γ) are nonzero, then γ = u⁻¹w_pσu' with u, u' in 𝖴, w_p a Weyl element of length
-ϱ and σ in U(X₀ ⊕ Az).
-
-Known result: Isotropic flags in unitary groups: Heisenberg radicals, big Bruhat cell, Haar
-measure. -/
-lemma exists_big_cell_decomp [IsHermUnit T.splitGram]
-    [TraceOne A] (h : ∀ l, leadingMinor (T.frameGram γ) l ≠ 0) (j :
-  Fin 𝔰.n := ⟨_, .refl⟩) : ∃ᵉ (u ∈ besselU) (u' ∈ besselU) (p) (σ ∈ GT j), γ =
-  u⁻¹ * (weylElem j p * σ) * u' := j.induction ⟨1, by simp, 1, by simp⟩ (by
-  rintro j ⟨u, a, u', a', p, σ, s, rfl⟩
-  let x := Units.mk0 (σ.1 (eStar j) (inl j)) fun z ↦ h ⟨_, by lia⟩
-    ((leadingMinor_frameGram_besselU_mul a a' _).trans (det_eq_zero_of_column_eq_zero ⊤ ((show ∀ c ≤
-    j, T.frameGram _ c.castSucc j.castSucc = 0 by simp_all [le_iff_eq_or_lt, ↓(commute_weylElem
-    s).eq, weylElem, floorGroup_apply s]) ⟨_, by lia⟩ ·.is_le)))
-  have ⟨v, e⟩ := exists_col_eq_heisenbergElem _ _ s rfl x.3
-  have ⟨q, k⟩ := exists_heisenbergElem_mem_floorGroup (inv_mul_mem_of_orbitPoint_eq s
-    (mul_mem (heisenbergElem_mem_floorUnipotent j v).1 (floorWeyl_mem_floorGroup (c := ↑x)))
-    (by simp_all [orbitPoint, floorWeyl, funext_iff, field]) :)
-  exact ⟨_, mul_mem (inv_mem (unipotentBelow_le_besselU (heisenbergElem_mem_floorUnipotent j v).2))
-    a, _, mul_mem (inv_mem (unipotentBelow_le_besselU (heisenbergElem_mem_floorUnipotent j
-    q).2)) a', update p j x, _, k, by simp [weylElem_succ, weylElem_mul_left_comm,
-    Subgroup.mem_inf.1 (heisenbergElem_mem_floorUnipotent ..)]⟩)
-
 include hσ
 
 lemma coe_weylElem_mul : (weylElem 𝔰.ϱ p * σ).1.1 =
@@ -541,14 +446,3 @@ lemma coe_weylElem_mul : (weylElem 𝔰.ϱ p * σ).1.1 =
 lemma frameGram_weylElem_mul : T.frameGram (weylElem 𝔰.ϱ p * σ).1 = diagonal (n :=
   Fin (𝔰.ϱ + 1)) (snoc (p · |>.1)
   (T.frameGram σ 𝔰.top 𝔰.top)) := by simp [↓coe_weylElem_mul hσ, ↓forall_fin_succ', eq_comm]
-
-lemma big_cell_unique {v w : besselU × besselU} (e : v.1.1 * (weylElem 𝔰.ϱ p * σ) * v.2.1⁻¹ =
-    w.1.1 * (weylElem 𝔰.ϱ q * σ) * w.2.1⁻¹) : (∀ a : Fin 𝔰.ϱ, p a = q a) ∧ v = w := by
-  obtain ⟨⟨⟨u, hu⟩, u', hu'⟩, rfl⟩ := mul_left_surjective v w
-  simp [↓eq_mul_inv_iff_mul_eq] at e
-  have k b : (∀ i, u.1 i (eStar b) = ite (i = eStar b) 1 0) ∧ p b = q b := by
-    replace e i := congr($e.1 i (inl b))
-    simp [weylElem, Units.ext_iff, floorGroup_apply hσ, mem_besselU] at *
-    simp [*] at e; grind [Units.ne_zero]
-  cases eq_one_of_mem_besselU_of_fix hu (B := fromRows 0 (fromRows 0 1)) (by simp [k]) rfl
-  simp_all [show weylElem 𝔰.ϱ q * σ = weylElem 𝔰.ϱ p * σ by ext; simp [weylElem, *]]

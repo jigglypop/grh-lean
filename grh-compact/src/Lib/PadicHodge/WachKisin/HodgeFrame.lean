@@ -197,8 +197,6 @@ lemma z_dvd_E_sub_p : c.z ∣ c.E - p := by simp
 
 @[simp] lemma seriesEquiv_symm_z : c.seriesEquiv.symm c.z = X := c.seriesEquiv.left_inv X
 
-lemma z_pow_mem_span : c.z ^ c.e ∈ span {c.E, ↑p} := by simp [span_insert (_ * _), mem_sup_left]
-
 lemma exists_z_dvd_sub_const s : ∃ a t, s = algebraMap (WittFq c.f) _ a + c.z * t := by
   simp [← sub_eq_iff_eq_add', ← dvd_def, ← map_dvd_iff c.seriesEquiv.symm, X_dvd_iff]
 

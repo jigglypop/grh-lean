@@ -1,5 +1,6 @@
-import Lib.Cyclotomic.Stickelberger.GaussSums
-import Lib.ClassField.GreenbergWiles.SelmerRelations
+import Lib.Cyclotomic.Voronoi.StickelbergerInteger
+import Lib.Cyclotomic.Kolyvagin.Components
+import Lib.ClassField.GreenbergWiles.SelmerBasic
 
 /-! Part of: Greenberg–Wiles formula, as a lower bound for the dual side (known result; see
 Lib.ClassField.GreenbergWiles.GreenbergWilesBound).
@@ -17,9 +18,3 @@ variable {E : Type} {Λ n B} [Field E] [EmbeddedNumberField E] [CommRing Λ] [Fi
 lemma mem_selmerModule_iff : c ∈ selmerModule ρ S L B ↔ (∀ g h, c (g * h) = c g + ρ g • c h) ∧
   (∀ g ∈ inertiaAbove Sᶜ, c g = 0) ∧ c ∈ obeying L B ∧ IsLocallyConstant
   c := by simp [selmerModule, obeying, ↓iInf_union, ← mem_obeying_cocycleRels]; tauto
-
-/-- A member c of the Selmer module for (S, L) lies in that for (T, K) if K ⊆ L and c vanishes
-on inertia at all places of S outside T. -/
-lemma selmerModule_mono (k : c ∈ selmerModule ρ S L B) (l : K ⊆ L) (h : ∀ v ∈ S \ T,
-  ∀ g ∈ inertiaAbove {v}, c g = 0 := by simp) :
-  c ∈ selmerModule ρ T K B := by simp_all [mem_selmerModule_iff, obeying, inertiaAbove]; grind

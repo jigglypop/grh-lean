@@ -13,10 +13,6 @@ variable {E} [Field E] [CMType E] {n} [Fintype n] {s} {P : Finset _} {μ}
 @[simp] lemma upsilonU1_det_of_mem_Kf [WeilData E] : k ∈ Kf .. → upsilonU1.1 (detFin s k) = 1 :=
   upsilonU1_hasWeight.apply_det_eq_one
 
-lemma spaceChar_rankTwist [WeilData E]
-    {ν : AutChar E} : 2 ∣ card n → (rankTwist ν n).spaceChar (card n) =
-  ν.baseChange := by simp_all [dvd_def, AutChar.spaceChar, rankTwist, pow_mul]
-
 lemma atPlaces_of_mem_trivialOn : k ∈ Gf.trivialOn n P → atPlaces P k = 1 := by
   simp [GeneralLinearGroup.ext_iff, atPlace, atPlaces]; aesop
 
@@ -28,10 +24,6 @@ of g equals ξ(d)|d|^{k/2}, d the idele that is det g at P and 1 elsewhere. -/
     ← Circle.coeHom_apply]
   simp [g.1.map_det, atPlaces, atPlace, Real.sqrt_prod, ideleAbs_locFullIdele, prod_zpow]
   tauto
-
-lemma SplitTameChar.exists_atPlaces_eq g : ∃ k ∈ supportedOn n 𝔠.S, atPlaces 𝔠.S k = g :=
-  ⟨_, atSplits_mem_supportedOn 𝔠.star_notMem
-  (g.map <| Pi.evalRingHom _ ·), by ext : 3; apply congr($(atPlace_atSplits ..) _ _)⟩
 
 lemma SplitTameChar.nu_det_of_mem_Kf (h : k ∈ Kf ..) : 𝔠.ν.1 (detFin s k) =
   𝔠.χ (atPlaces _ k).1.det := by

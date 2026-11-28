@@ -156,39 +156,6 @@ lemma injective_freeEntries_besselU : Injective fun u : (𝔰.middleGram 1).bess
     @besselHaar₀_spec.1 ⟨_, mem_besselU0_iff_apply.2 fun i j c ↦ by_cases
     (mem_besselU.1 (u * v⁻¹).2 i j) (by revert i j; simp_all; lia)⟩ 1 (by aesop)
 
-/-- For T ≥ 8r, r the rank, there are a compact B ⊂ {‖y‖ ≤ T^{20(ϱ+1)}} in G₁ and a measurable
-Ω ⊂ 𝖴⁰ with 0 < ν(Ω) < ∞, Ω·{‖y‖ ≤ T} ⊂ B, and ν{u : uy ∈ B} ≤ T·ν(Ω) for all y;
-ν = `Shape.besselHaar₀`. -/
-lemma exists_tube (hM : 8 * 𝔰.r ≤ T) : ∃ B Ω, IsCompact B ∧ MeasurableSet Ω ∧ 𝔰.besselHaar₀ Ω ≠ 0 ∧
-  𝔰.besselHaar₀ Ω ≠ ∞ ∧ (∀ y ∈ B, ‖y.1.1‖ ≤ (T ^ 𝔰.n) ^ 20) ∧
-  (∀ u ∈ Ω, ∀ y, ‖y.1.1‖ ≤ T → u.1 * y ∈ B) ∧ ∀ y, ∫⁻ u, B.indicator 1 (u * y) ∂𝔰.besselHaar₀ ≤
-  .ofReal T * 𝔰.besselHaar₀ Ω := have m : 8 ≤ T := by simp at hM; bound
-  (@exists_dilation 𝔰 (T ^ 6) (by bound)).elim fun d ⟨hd, _, e⟩ ↦ by
-    let N := 5 * (2 * 𝔰.r ^ 2)
-    have r : N + 2 ≤ T ^ 2 := by push_cast [N]; nlinarith
-    let j := (MulAut.conj d⁻¹).toMonoidHom.domRestrict besselU0
-    let A (i : ℕ) := {u | ‖(j u).1.1‖ ≤ i + 2}
-    obtain ⟨i, n, h⟩ := by simpa using (mul_right_mono (a := .ofReal T).seq_pos_lt_seq_of_le_of_lt
-      (n := N) (x := (.ofReal T ^ · * 𝔰.besselHaar₀ (A 0))) (y :=
-      (𝔰.besselHaar₀ <| A ·)) (by bound) (by simp) (by simp [pow_succ']) · |>.not_ge
-      (.trans (by simpa [← pow_mul, -card_sum, m.trans'] using
-      measure_ball_le_covering _ j 1 le_rfl (by bound) (by grw [r]; nlinarith : _ ≤ T ^ 5)) (by
-      gcongr; exact fun u h ↦ (norm_le_insert' _ 1).trans (by simp at h ⊢; grind))))
-    grw [← n] at r; have k : IsCompact (A i) := ((isCompact_U_norm_le _).preimage_smul
-      (ConjAct.toConjAct d⁻¹)).preimage_val (isClosed_of_entries_eq_one mem_besselU0_iff_apply)
-    refine ⟨_, _, k.smul_set (isCompact_U_norm_le T), k.measurableSet,
-      measure_sublevel_ne_zero _ (by simp; bound) (by
-      simp [j]; fun_prop), k.measure_ne_top, fun y ⟨u, h, z, c, f⟩ ↦ f ▸ (norm_mul_le ..).trans (by
-      grw [(by simp [j] : u.1.1.1 = d * j u * d⁻¹), norm_mul₃_le, U.norm_inv, hd, hd, h.out, r,
-        c.out]
-      ring_nf; bound), fun u a ↦ (⟨u, a, ·, ·, rfl⟩), fun y ↦ (lintegral_indicator_one_le _).trans
-      (h.trans' (measure_le_of_div_mem fun u ⟨s, _, z, c, f⟩ ↦
-      ⟨s⁻¹ * u, fun v ⟨q, h, w, k, l⟩ ↦ le_trans
-      (by simp [j, division_def]) ((norm_mul_le_of_le h (e _ (q⁻¹ * v * u⁻¹ * s).2.1)).trans ?_)⟩))⟩
-    grw [(le_div_iff₀' _).2 hM, (_ : Units.val _ = w.1.1 * z⁻¹), norm_mul_le, U.norm_inv,
-      c.out, k.out] <;> simp [field, eq_inv_mul_of_mul_eq f, eq_inv_mul_of_mul_eq l]
-    nlinarith
-
 /-- The free entries (`freeEntries` at `IsFreeEntry`) carry the measure `Shape.besselHaar` on 𝖴 to
 Lebesgue measure.
 

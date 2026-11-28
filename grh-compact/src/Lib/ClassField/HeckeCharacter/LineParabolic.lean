@@ -58,12 +58,6 @@ variable {μ : NumberField.InfinitePlace E → ℤ} {P} {A} {π} (𝔠 : SplitTa
   (v : Heisenberg.IsVacuum.Model (realHeis (realSigns E (homSigns s s')))) (Ψ : _ → ℂ) (i : P)
 
 omit [WeilData E] in
-lemma ReadsAt.star : ReadsAt A π →
-  ReadsAt (Star.star ⁻¹' A) (π.comp (starRingEnd _)) | ⟨d, m, c, σ, c', k⟩ => ⟨by
-  grind, by grind [idem_mul_mem_Ô, v_star_apply, star_star, starRingEnd_apply, π.comp_apply], c.comp
-  continuous_star, .comp (starRingEnd (𝔸f E)) σ, c'.star, by simp [k, star_idem, starRingEnd_apply]⟩
-
-omit [WeilData E] in
 lemma SplitTameChar.readsAt : ReadsAt 𝔠.S (evalPlaces 𝔠.S) :=
   ⟨by grind [star_notMem], by simp [mem_O_locProd, idem_mul_mem_Ô], by fun_prop, adeleOfLocal 𝔠.S,
   continuous_adeleOfLocal _, evalPlaces_adeleOfLocal _, adeleOfLocal_evalPlaces _⟩
@@ -88,8 +82,6 @@ abbrev localDatum (r : ReadsAt A π) := integrated _ v (delta% namedVector S T �
 def thetaIntegral g := ∫ h, pairTheta S T a b f (g, h) ∂T.quotMeasure
 
 omit [WeilData E]
-
-lemma evalPlaces_mem_O : ∀ x ∈ Ô E, evalPlaces P x ∈ O := by aesop
 
 @[simp] lemma isUnit_iff_residueAt_ne_zero {u} : IsUnit u ↔ ∀ i : P, residueAt i u ≠ 0 := by
   simp [residueAt, ResField, Subtype.ext_iff, isUnit_iff_exists_inv, skolem]; rfl
@@ -136,9 +128,6 @@ variable {E : Type} [Field E] [CMType E] {n b m : Type}
   [Fintype n] [Fintype m] {s : n → ℤˣ} {r : m → _} {μ : NumberField.InfinitePlace E → ℤ}
   (𝔠 : SplitTameChar E μ) (x : Matrix n b (𝔸 E))
 
-/-- The ring map sending an adele to its components at the ramified places S of 𝔠. -/
-def componentsAt := (evalPlaces 𝔠.S).comp (.snd .. : 𝔸 E →+* _)
-
 /-- The homomorphism G_f → GL_n(∏_{w∈P} E_w) sending an element to its components at P. -/
 def atPlaces {E : Type} [Field E] [NumberField E] [IsCMField E] {n : Type} [Fintype n]
     P : Gf E n →* GL n (@LocProd E _ _ P) :=
@@ -159,25 +148,10 @@ section
 
 variable {E : Type} [Field E] [NumberField E] {n b : Type} [Fintype b] (x : Matrix n b (𝔸 E))
 
-/-- The complex matrix of components of the adelic matrix x at the infinite place v. -/
-abbrev atRealPlace v := x.map (·.1 v)
-
-/-- At every infinite place, the component of T has the form c* diag(t) c for some complex
-square matrix c. -/
-def RepresentedBy t (T : Matrix b b (𝔸 E)) := ∀ v, ∃ c, cᴴ * signMatrix t * c = atRealPlace T v
-
 end
-
-lemma gram_map_real v : (atRealPlace x v)ᴴ * signMatrix s * atRealPlace x v = atRealPlace
-  (xᴴ * stdForm E s * x) v := by simp [atRealPlace, ← funext (evalInf_apply _), stdForm]; rfl
 
 variable {E n m : Type} [Field E] [CMType E] [WeilData E] [Fintype n] [Fintype m] {s : n → ℤˣ}
   {t : m → ℤˣ} {V' : Space E m t} {V : Space E n s} (D : V'.Splitting V Unit)
-
-/-- The element n(x⁻¹c, b + b*) of the radical of the stabiliser of the line, for q = (c,b) and
-x the adelic frame of V. -/
-abbrev lineRadical (q : Matrix n _ (𝔸 E) × _) :=
-  D.radicalElt (V.x⁻¹.1 * q.1) (toAdele (2 : E) • q.2)
 
 /-- The homomorphism from ideles × U(V)(𝔸) to the Levi subgroup sending (a,g) to the element
 acting by a⁻¹ on the line k and by g on V. -/

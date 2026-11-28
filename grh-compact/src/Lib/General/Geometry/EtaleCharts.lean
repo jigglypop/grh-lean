@@ -23,8 +23,6 @@ abbrev CommAlg.toAway (g : A) := ofHom (IsScalarTower.toAlgHom k A (Localization
 lemma CommAlg.exists_toAway_comp_iff g (φ : A ⟶ B) : (∃ χ, toAway g ≫ χ = φ) ↔ IsUnit (φ g) :=
   ⟨fun ⟨χ, e⟩ ↦ e ▸ (algebraMap_isUnit g).map χ.1, (⟨ofHom <| liftAlgHom _ ·, by aesop⟩)⟩
 
-lemma EtaleChart.point_mem_locus : a.point ∈ a.locus _ := ⟨_, X.map_id_apply ..⟩
-
 /-- Let a be a chart of a functor X on algebras over a commutative ring k. A subfunctor V of X that
 is contained in the image of a and open in that image is open in X. -/
 lemma EtaleChart.isOpenSub_of_le_locus {V} (h : V ≤ a.locus) (o : IsOpenSub (V.preimage
@@ -68,10 +66,6 @@ lemma etale_polyEval_iff [FiniteType k R] : (polyEval x).Etale ↔ ∀ ⦃A B⦄
     (E · ▸ (ζ.2 _).symm)).elim fun s ⟨c, _⟩ H ↦ ⟨⟨_, AlgHom.congr_fun (by aesop : s.1.comp (aeval x)
     = algHom ..)⟩, congr(⟨$c.1, _⟩), fun t _ ↦ congr(⟨$(H (ofHom (.restrictScalars ..)) ⟨by
     bound, (E · ▸ t.2 _)⟩).1, _⟩)⟩, .of_finiteType.1 (.of_restrictScalars_finiteType k ..)⟩⟩
-
-lemma EtaleChart.lift_unique {π : B ⟶ A} (h : IsSquareZero π) {s t} (e : s ≫ π = t ≫ π) (H : ∀ i,
-  s (a.coordinate i) = t (a.coordinate i)) :
-  s = t := (etale_polyEval_iff.1 a.etale _ h _ _ (by simp)).unique ⟨e, H⟩ (by simp)
 
 /-- For a chart a and φ from its ring to a finite-type algebra R, the chart on R with
 transported point and coordinates, provided Spec R embeds as an open subfunctor. -/
@@ -138,36 +132,6 @@ instance IsChartCovered.prod [IsChartCovered d X] [IsChartCovered n Y] :
   IsChartCovered (d + n) (X ⊗ Y) := ⟨fun _ k _ ↦ ⟨.prod .., (range_pointMap_prod ..).ge _
   ⟨(exists_chart _ k _).choose_spec, (exists_chart _ k _).choose_spec⟩⟩⟩
 
-lemma EtaleChart.exists_locus_eq_inf [IsSepFunctor X] (b : EtaleChart n X) : ∃ c : EtaleChart n X,
-  c.locus = a.locus ⊓ b.locus := (IsSepFunctor.exists_ideal (a.prod b).R ..).rec fun J
-  h ↦ have e {B} χ := ((X ⊗ X).map_comp_apply ..).trans (congr(
-    (X ⊗ X).map (Y := B) χ ($((h _ (ofHom (mkₐ k J))).2 mk_ker.ge), _)))
-  suffices _ = _ from ⟨b.restrict (map_comp_apply ..) (fun _ _ _ H ↦ hom_ext
-    (algHom_ext _ congr($(injective _ _ ((e _).trans ((Prod.ext H H).trans (e _).symm))).1)))
-    (this.symm.subst (a.isOpenSub.inf b.isOpenSub)), this⟩
-  by ext B x; exact .trans ⟨(·.choose_spec ▸ ⟨_, e _⟩), fun ⟨_, H⟩ ↦ ⟨⟨ofHom (liftₐ J _ ((h ..).1 (H
-    ▸ mem_diagonal x)))⟩, X.map_comp_apply .. ▸ congr($H.2)⟩⟩ congr((x,
-    x) ∈ $(range_pointMap_prod ..).1 _)
-
-omit [IsNoetherianRing k] in
-lemma EtaleChart.nonempty_basis_kaehler :
-  Nonempty (Module.Basis (Fin d) a.R Ω[a.R⁄k]) := have := a.etale.1
-  ⟨(isBaseChange_of_formallyEtale ..).basis (mvPolynomialBasis ..)⟩
-
-/-- For a chart a with ring R there are finitely many pairs (s_j, t_j) in R such that points p,
-q of the chart agree in X exactly when ∑ q(s_j)p(t_j) is a unit and p, q have equal
-coordinates. -/
-lemma EtaleChart.exists_eq_iff_coordinate_eq : ∃ e, ∀ C (χ : a.R ⊗ a.R ⟶ C),
-  X.map χ (a.prod a).point.1 = X.map χ (a.prod a).point.2 ↔
-  IsUnit (χ e) ∧ ∀ i, χ (a.coordinate i ⊗ₜ 1 - 1 ⊗ₜ a.coordinate i) = 0 := have := a.etale.toAlgebra
-  (elem (MvPolynomial (Fin d) k) _).exists_finset.rec fun T e ↦ ⟨∑ j ∈ T, j.1 ⊗ₜ j.2, fun C χ ↦ by
-    have ⟨⟨⟨p, q⟩, _⟩, h⟩ := liftEquiv.surjective χ.hom
-    algebraize [polyEval (p ∘ a.coordinate)]; simp [← h, prod, ← map_comp_apply, -Functor.map_comp,
-      (injective ..).eq_iff, CommAlgCat.hom_ext_iff]
-    use (· ▸ by simpa [lmul_elem] using congr(IsUnit (p (lmul' _ $e)))), fun ⟨u, E⟩ ↦
-      ext fun s ↦ u.mul_right_cancel (by simpa [e] using (congr(productMap ⟨_, comp_aeval_apply
-      _ _⟩ ⟨_, (funext E ▸ comp_aeval_apply _ q :)⟩ $(one_tmul_mul_elem s))).symm)⟩
-
 omit [IsNoetherianRing k] in
 lemma EtaleChart.locus_comap {y} (h : u _ y = a.point) : .range (pointMap y) =
   a.locus.preimage u := by ext; simp [← h, (injective_of_mono _).eq_iff, ← pointMap_comp]
@@ -189,17 +153,3 @@ containing ℤ[h_R] for all charts Spec R of X whose étale coordinates are unit
 def IsCharting (V : Subfunctor X) := IsLocallyEverything (forget₂ ..) V ∧ ∀ P, IsClosedClass P →
   (∀ {d} (b : EtaleChart d X), (∀ j,
   IsUnit (b.coordinate j)) → P (freeAb (reprBy b.R))) → P (freeAb V.toFunctor)
-
-/-- If X has an atlas of dimension d, there is a subfunctor V of X satisfying `IsCharting`. -/
-lemma HasAtlas.exists_isCharting : HasAtlas d X → ∃ V, @IsCharting k _ X V
-  := fun ⟨_, a, ha⟩ ↦ let x i j := (a i.1).coordinate j + ite (j ∈ i.2) 1 0
-  let u i := away {a _ with coordinate := x i, etale := etale_polyEval_iff.2 fun _ _ π h _ _ _ ↦ by
-                              simpa [x, eq_sub_iff_add_eq] using (etale_polyEval_iff.1
-                                (EtaleChart.etale _) π h _ (_ - _) (by aesop))} (∏ j, x i j)
-  ⟨_, isLocallyEverything_of_open_cover (Θ := 𝟭 _) (ha · · · |>.rec fun i ⟨⟨φ⟩, l⟩ ↦
-    ⟨_, isOpenSub _, l ▸ (mem_locus_away ..).2 (by simp; let := IsField.toField ‹_›; aesop),
-    le_iSup (locus ∘ u) (i, φ.hom ∘ (a i).coordinate ⁻¹' {0})⟩), fun _ p h ↦ p.freeAb_iSup (locus ''
-    {b | ∃ i, b.locus ≤ (u i).locus}) (fun | _, ⟨b, ⟨_, e⟩, rfl⟩ => ((e _ b.point_mem_locus).rec
-    fun ⟨φ⟩ l ↦ ⟨(p.iff_of_isIso (freeAb.map (Subfunctor.toRange _))).1 (h (EtaleChart.restrict _ l
-    b.injective b.isOpenSub) (by simpa using! (CommAlg.exists_toAway_comp_iff ..).1 ⟨φ, rfl⟩)),
-    fun _ ⟨c, _⟩ ↦ by grind [b.exists_locus_eq_inf c, inf_le_left]⟩)) (⟨_, ⟨·, le_rfl⟩, rfl⟩)⟩

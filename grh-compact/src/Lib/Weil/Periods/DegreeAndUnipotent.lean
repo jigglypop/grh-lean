@@ -107,10 +107,6 @@ grade(k). -/
   HasDegreeGe Y.gradeOf Y.gradeOf 1 (V.ratCoordMatrix g - 1) := forall₂_congr (by simp)
 
 omit [Fintype X] in
-lemma hasDegreeGe_two_of_odd : Odd s → g ∈ Y.unipotent → HasDegreeGe Y.gradeOf Y.gradeOf 2
-  (V.ratCoordMatrix g - 1) := by simp [reindex_equiv Y.indexEquiv]; grind
-
-omit [Fintype X] in
 /-- g lies in `Grading.besselGroup` if and only if it fixes each string vector of grade ≥ 0 up to
 higher grades: for such an index k, the entry (i, k) of its matrix minus 1 vanishes whenever
 grade(i) ≤ grade(k). -/
@@ -119,9 +115,6 @@ grade(i) ≤ grade(k). -/
   Y.gradeOf k → (V.ratCoordMatrix g - 1) i k = 0 := forall₂_congr (by simp)
 
 lemma inclX_mem_besselGroup a : Y.inclX a ∈ Y.besselGroup := by simp [reindex_equiv Y.indexEquiv]
-
-omit [Fintype X] in
-lemma unipotent_le_besselGroup : Y.unipotent ≤ Y.besselGroup := by aesop_cat
 
 instance instIsClosedGCoeSubgroupRg : IsClosed (SetLike.coe Y.besselGroup) :=
   isClosed_of_closure_subset fun _ h i k e ↦ closure_singleton.le

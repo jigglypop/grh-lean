@@ -177,13 +177,6 @@ lemma finMultiplier_eq_one_of_mem {k} : k ∈ Kf E ι →
 
 lemma finMultiplier_ne_zero : finMultiplier g ≠ 0 := (chiFin.toHomUnits _).ne_zero
 
-/-- For g in the finite adelic unitary group, |Δ_f(g)|² equals the index of Ô^ι ∩ g⁻¹Ô^ι in Ô^ι. -/
-lemma norm_finMultiplier_sq : ‖finMultiplier g‖ ^ 2 =
-  ((stdLattice E ι).comap g.1.1.mulVecLin).relIndex (stdLattice E ι) :=
-  inv_injective (flip .trans ((congrArg _ (measure_inter_eq_inv_relIndex_add isCompact_stdLattice
-  (isOpen_stdLattice.preimage_of_continuous (f := (g • ·))) _ latticeMeasure_stdLattice)).trans
-  (ENNReal.toReal_inv _)) (latticeMeasure_inter_eq_glMultiplier _).symm)
-
 /-- For g in G_f, υ(det g)·Δ_f(g) is the complex conjugate of Δ_f(g), where det g is read as an
 idele with component 1 at the infinite places. -/
 lemma upsilon_mul_finMultiplier : υ.1 (finIdeleIncl g.1.det) * finMultiplier g = conj

@@ -1,4 +1,4 @@
-import Lib.Adelic.CuspForms.HeckePolyEval
+import Lib.Weil.Unramified.SphericalHecke
 import Lib.Adelic.CuspForms.WeightParameter
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
@@ -93,16 +93,3 @@ lemma ofAlgForm_toAlgForm y : ofAlgForm l s (V.toAlgForm h y) = y := congr($((V.
   ((funext (algFormCoeff_algFormRep _ _)).trans congr($(ofAlgForm_toAlgForm h y) ∘ _)).symm)
 
 variable (V)
-
-/-- For V standard, l twice the Harish-Chandra parameter of (κ, e) and K a subgroup of G_f, the
-isomorphism φ ↦ F_φ from K-fixed algebraic forms to K-fixed forms of type e_l. -/
-noncomputable def algFormEquiv K : levelSpace (algFormRep κ e) K ≃ₗ[ℂ] levelSpace (V.formRep
-  (typeKernel l s)) K := (V.toAlgForm h).symm.ofSubmodules _ _ (by ext; simp [↓← toAlgForm_formRep])
-
-/-- For V standard and l twice the Harish-Chandra parameter of (κ, e), a form y of type e_l is
-spherical at w with Hecke polynomial p if and only if its algebraic form, as a function on
-G_f, is. -/
-lemma _root_.isSphericalWith_toAlgForm_iff [WeilData E] {y w p} {u : _ ≠ w} : IsSphericalWith
-  (rightRegular ..) u p (V.toAlgForm h y).1 ↔ IsSphericalWith (V.formRep _) u p y := by
-  simp [IsSphericalWith, ← (V.toAlgForm h).apply_eq_iff_eq, Subtype.ext_iff]; congr!
-  exact (map_heckePolyOp ((AlgForm ..).subtype ∘ₗ (V.toAlgForm h).1) _ (by simp)).symm

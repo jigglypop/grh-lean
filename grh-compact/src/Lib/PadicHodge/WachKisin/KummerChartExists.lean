@@ -27,13 +27,6 @@ lemma IsWeilPair.mul : IsWeilPair (j t) m' → IsWeilPair (j (s * t)) (m + m') :
 lemma IsWeilPair.pow n :
   IsWeilPair (j (s ^ n)) (n * m) := by simpa [← pow_mul'] using! IsFrob.pow h n
 
-/-- If (s, m) is a Weil pair and s⁻¹ acts as x ↦ x^q modulo the maximal ideal of the valuation
-ring of Q̄_p, then q = p^m; in particular m = 0 if q = 1. -/
-lemma IsWeilPair.eq_pow_of_isFrob {q} (b : IsFrob (intQpBar p) q (j s)⁻¹) : q = p ^ m := by
-  let ⟨l, _, P⟩ := p.succ.exists_infinite_primes; have := Fact.mk P
-  refine mod_cast (b.cycChar_eq l ?v).symm.trans (h.cycChar_eq l ?v)
-  grind [Nat.prime_def, ι.out, valuation_natCast_eq_one]
-
 omit h
 
 namespace Lift
@@ -88,10 +81,6 @@ lemma phi_smul_oFlat (x : OFlat) : FrobGroup.φ • x = frobEnd x :=
   x.frobEnd_apply ▸ congr($(one_smul (FrobGroup Γ) x) ^ p)
 
 lemma frobGroup_phi_smul (x : Ainf) : FrobGroup.φ • x = frobEnd x := ext fun _ ↦ phi_smul_oFlat _
-
-lemma phi_smul_wittCFlat (x : WittCFlat) : FrobGroup.φ • x = frobenius x :=
-  frobenius_eq_map_frobenius p (R := CFlat) ▸ congr(x.map $(IsFractionRing.ringHom_ext (A :=
-  OFlat) (by simp [frobenius_def, phi_smul_oFlat, frobEnd_apply])))
 
 lemma FrobGroup.phi_pow_smul n (x : Ainf) : φ ^ n • x =
   frobEnd^[n] x := by simp [← funext frobGroup_phi_smul]

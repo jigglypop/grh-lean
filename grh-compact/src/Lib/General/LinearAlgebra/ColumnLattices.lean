@@ -62,11 +62,6 @@ variable {u} [StarRing A] {J : Matrix n n A} {T : 𝔰.Form A} {x}
 lemma IsIntMatrix.isInt_conjTranspose [i : IsStarStable R] : IsIntMatrix R M → IsIntMatrix R Mᴴ :=
   i.rec (by tauto)
 
-/-- The integral points of U(J) normalise the principal congruence subgroup of U(J) of level u. -/
-lemma unitaryLevel_one_le_normalizer {y} : y ∈ unitaryLevel R 1 J → x ∈ unitaryLevel R u J →
-  y * x * y⁻¹ ∈ unitaryLevel R u J
-  | ⟨h, _⟩ => .imp (by aesop) (by simpa using h.isIntMatrix.mul · |>.mul h.isIntMatrix_inv)
-
 lemma mem_besselU : x ∈ T.besselU ↔ ∀ i j, FI.level j ≤ FI.level i → x.1 i j =
   (1 : Matrix ..) i j := .rfl
 
@@ -125,35 +120,7 @@ variable {A W W' F} [CommSemiring A] [AddCommMonoid W] [Module A W] [AddCommMono
   (B : W →ₛₗ[σ] W' →ₗ[A] Z) {v'} (h1 : v ∈ levelSpace (A := A) π (intGL n O.1))
 include h1 hb
 
-/-- Let O be a valuation subring of a field F, K = GL_n(O), f K-bi-invariant on finitely many
-cosets, B a GL_n(F)-invariant pairing, σ-semilinear in the first variable. For K-fixed v,
-v', f*(g) = σ(f(g⁻¹)) has the same property and B(fv, v') = B(v, f*v'). -/
-lemma IsBiInvariant.heckeFun_adjoint (hB : ∀ g x y, B (π g x) (π' g y) =
-  B x y) : letI K := intGL n O.1; v' ∈ levelSpace π' K → IsBiInvariant K (σ <| f ·⁻¹) ∧
-    B (heckeFun π K f v) v' = B v (heckeFun π' K (σ <| f ·⁻¹) v') := fun h ↦ by
-  choose b _ using fun q : _ ⧸ intGL n O.1 ↦
-    exists_invTransposeGL_inv_eq (isValuationPair_valuationSubring O) q.out⁻¹
-  simp_all [heckeFun_eq_sum_pullback _ h hb.1.toFinset invTransposeGL (fun _ ↦
-    ⟨invTransposeGL⁻¹ ·, _⟩) (by grind [=_ invTransposeGL_mem_intGL]),
-    ← fun g y ↦ hB g⁻¹ v (π' g y), IsBiInvariant, heckeFun_sum]
-
 include h'
-
-/-- Gelfand's trick: for a valuation subring O of a field F and K = GL_n(O), K-bi-invariant
-functions f, f' on GL_n(F), supported on finitely many cosets, commute in their action `heckeFun` on
-a K-fixed vector v.
-
-Known result: Commutativity of the spherical Hecke algebra of GL_n. -/
-lemma IsBiInvariant.heckeFun_comm : letI T := heckeFun π (intGL n O.1); T f (T f' v) =
-    T f' (T f v) := by
-  choose b _ using exists_invTransposeGL_inv_eq (n := n) (isValuationPair_valuationSubring O)
-  simp_all [↓heckeFun_heckeFun, ← finsum_eq_sum_of_support_subset, not_imp_not]; congr with x
-  convert! finsum_comp_equiv (Quotient.congr (invTransposeGL.1.trans (.mulLeft (x * b x))) _) with
-    _ q
-  erw [← q.out_eq, (mk_out_eq_mul (intGL ..) (_ * _)).choose_spec,
-    (_ : ∀ g, f' g = f' (invTransposeGL g⁻¹))]
-  all_goals simp_all [leftRel_apply,
-    ← mul_assoc] <;> simp_all [mul_assoc] <;> grind [=_ invTransposeGL_mem_intGL]
 
 end
 
@@ -168,9 +135,6 @@ noncomputable def liftIntegralFn {B} (π : R → B) [Fintype m] :=
 lemma isOpen_intVectors [TopologicalSpace A] (h : @IsOpen A _ R := by tauto) :
   IsOpen (intVectors R n).carrier := isOpen_pi_iff'.2 (by tauto)
 
-lemma colLattice_le {L} (h : ∀ j, M.col j ∈ L) : colLattice R M ≤ L
-  | _, ⟨_, y, rfl⟩ => by simpa [mulVec_eq_sum] using! L.sum_smul_mem (⟨_, y ·⟩) (by tauto)
-
 /-- For π : R → B, a ∈ GL_n(R), b ∈ GL_m(R) and an m × n matrix M over A, the value of
 `liftIntegralFn` π f at bMa equals the value at M of the lift of X ↦ f(π(b)Xπ(a)). -/
 lemma liftIntegralFn_mul {B} [CommRing B] (π : R →+* B) [Fintype m] f (a : GL n R)
@@ -184,5 +148,3 @@ lemma liftIntegralFn_mul {B} [CommRing B] (π : R →+* B) [Fintype m] f (a : GL
 
 omit [Fintype n] in
 lemma single_mem_intVectors j : Pi.single j 1 ∈ intVectors R n := by aesop_cat
-
-lemma col_mem_colLattice j : M.col j ∈ colLattice R M := ⟨_, single_mem_intVectors j, by simp⟩

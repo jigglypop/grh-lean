@@ -57,9 +57,6 @@ lemma chiK_eq_one_of_dvd {s} (hp : p.Prime) (h : p ∣ P.N₁ s) : chiK P.d p = 
     ← one_left (4 * p - 1), ← mod_left' (Int.add_emod_right 1 _)] <;>
     grind [hp.pos, Nat.mul_dvd_of_dvd_div, dvd_norm_c₀, =_ div_four_left, PrimeSevenModEight]
 
-lemma thirteen_le_of_chiK_ne_one (hp : p.Prime) : chiK P.d p ≠ 1 → 13 ≤ p := Not.imp_symm fun _ ↦
-  P.chiK_eq_one_of_dvd hp (.trans (by interval_cases p <;> trivial) (P.3.mul_right (towerDeg 0)))
-
 /-- The imaginary quadratic field K = ℚ(i√d), as a subfield of ℂ. -/
 abbrev K := QuadField P.d
 

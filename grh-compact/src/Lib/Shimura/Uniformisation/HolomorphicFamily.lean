@@ -186,91 +186,11 @@ namespace IsJet
 variable (h : IsJet (M := M) φ w₀ ℓ τ)
 include h
 
-lemma unique : IsJet φ w₀ ℓ τ' → τ = τ' := have ⟨U', a⟩ := exists_isAffineOpen_landsIn (φ w₀)
-  (by apply point_eq_of_ofSection_eq a.1 <;> simp_all [h U' 0, · U' 0])
-
 lemma comp_hom (p : X ⟶ Y) : IsJet (φ · ≫ p) w₀ ℓ (τ ≫ p) := (h _ <| p.app · ·)
-
-lemma congr (e : φ =ᶠ[𝓝 w₀] ψ) : IsJet ψ w₀ ℓ τ :=
-  (by erw [← (e.fun_comp _).fderiv_eq, ← e.eq_of_nhds]; apply h · ·)
-
-lemma fst_comp : specMap (fstHom ℂ ℂ M).1 ≫ τ =
-  φ w₀ := have ⟨U', a⟩ := exists_isAffineOpen_landsIn (φ w₀)
-  by apply point_eq_of_ofSection_eq a.1 <;> simp_all [isRegularOn_ofSection _ _, h U' 0]
-
-lemma comp_base_eq (e : ∀ w, φ w ≫ s = b) : τ ≫ s = specMap (algebraMap ..) ≫ b :=
-  (h.comp_hom s).unique (by simp_all [isRegularOn_ofSection _ _])
 
 end IsJet
 
 lemma HolomorphicAt.comp (h : HolomorphicAt φ (g v₀)) (hg : AnalyticAt ℂ g v₀) :
   HolomorphicAt (φ <| g ·) v₀ := (.imp (hg.continuousAt ·) (·.comp hg) ∘ @h · · ·)
 
-/-- A family φ of complex points holomorphic at w₀ has a first-order jet τ at w₀ read through ℓ,
-for every ℂ-linear map ℓ from the continuous dual of the parameter space P to M. -/
-lemma HolomorphicAt.exists_isJet (h : HolomorphicAt φ w₀) ℓ : ∃ τ, IsJet (M := M) φ w₀ ℓ τ :=
-  have H {U} a s := @h U _ (isRegularOn_ofSection s) (landsIn_iff_mem.2 a)
-  have C {f g} (e : f =ᶠ[𝓝 w₀] g) := congr(inl $e.eq_of_nhds + inr (ℓ $e.fderiv_eq.1))
-  let j {U} (a : _ ∈ U) : Γ(X, U) →+* _ := by
-    use! fun s ↦ inl (PointFn.ofSection s _ (φ w₀)) + inr (ℓ (fderiv ℂ (PointFn.ofSection s _ <|
-      φ ·) w₀)) <;> simp [C ((H a 0).1.mono fun _ ↦ (ofSection_eq · 1 ▸ map_one _)), fderiv_fun_add,
-      (H a _).2.differentiableAt]
-  ⟨map (colimit.desc _ ⟨_, by use (ofHom <| j ·.1.2), fun _ V _ ↦ by ext; exact C ((H V.1.2
-    0).1.mono fun _ ↦ ofSection_map _ _)⟩) ≫ X.fromSpecStalk _, fun _ _ b ↦ have a :=
-      (landsIn_fromSpecStalk (landsIn_iff_mem.1 b)); ⟨a.comp _, by erw [isRegularOn_ofSection,
-      ofSection_fromSpecStalk, colimit.ι_desc_apply] <;> tauto⟩⟩
-
-lemma isJet_comp_iff (hg : HasFDerivAt (𝕜 := ℂ) g g' v₀) (h : HolomorphicAt φ (g v₀)) :
-  IsJet (φ <| g ·) v₀ (.applyₗ v) τ ↔ IsJet φ (g v₀) (.applyₗ (g' v)) τ := forall₃_congr fun _ _ ↦
-  (h (isRegularOn_ofSection _) · |>.2.differentiableAt.hasFDerivAt.comp _ hg |>.fderiv ▸ .rfl)
-
-lemma isFirstOrderConst_iff : IsFirstOrderConst φ w₀ v ↔ ∀ U s, LandsIn (φ w₀) U →
-  fderiv ℂ (@PointFn.ofSection X U s _ <| φ ·) w₀ v = 0 := by simp_all [isRegularOn_ofSection _ _]
-
 attribute [local simp ←] map_comp_assoc ofHom_comp
-
-lemma Uniformisation.immersive_of_isPullback {p c} (H : IsPullback p A.hom s c) z :
-  IsHolImmersionAt (atGeneric u.expMap · ≫ p) z :=
-  (u.immersive z).imp (·.comp_hom p) fun i v k ↦ have ⟨_, h⟩ := (u.immersive z).1.exists_isJet _
-  i v ((H.hom_ext ((h.comp_hom p).unique k :) (by simp [h.comp_base_eq])).subst h)
-
-/-- Let 𝒜 be a commutative group scheme over X, smooth of relative dimension d, φ a family of
-complex points of 𝒜 holomorphic at w₀, and n ≠ 0. If nφ is constant to first order in the
-direction v, so is φ. -/
-lemma HolomorphicAt.isFirstOrderConst_of_nsmul {𝒜 : Over X} [AddObj 𝒜] {φ d n} (h :
-  HolomorphicAt φ w₀) (hd : SmoothOfRelativeDimension d 𝒜.hom) (hn : n ≠ 0) (k : IsFirstOrderConst
-  (φ · ≫ (n • 𝟙 𝒜).left) w₀ v) : IsFirstOrderConst φ w₀ v := (h.exists_isJet _).elim fun τ t ↦
-  (by simpa using! (congr($(sub_eq_zero.1 ((IsInfinitesimal.nsmul_injective_and_eq_zero (y :=
-  homMk _ ((t.comp_hom _).unique (by simpa using k.comp_hom 𝒜.hom)) ≫ 𝟙 _ - homMk _ ≫ 𝟙 _)
-  (by erw [IsInfinitesimal, AddGrpObj.comp_sub, sub_eq_zero]; ext; exact t.fst_comp.trans (by simp))
-  hd (𝟙 _) n).1 (by simpa [isUnit_iff_isUnit_fst]) (by
-            simp_rw [smul_sub, sub_eq_zero, ← comp_nsmul]
-            ext; exact (t.comp_hom _).unique k))).1)) : τ = _).subst t
-
-/-- Let O act on A = V/L by linear F_a on V and by matrices m_a in dim V coordinates at 0. Some
-ρ-eigenline of m contains the image of m_b − ρ(c) iff some ρ-eigenline of F contains that of
-F_b − ρ(c). -/
-lemma Uniformisation.hasSignature_iff {O g} [CommRing O] [ModuleObj O A] {F : O → V →L[ℂ] V} (hF :
-  ∀ a w, u.expMap (F a w) = a • u.expMap w) {𝒜} [AddObj 𝒜] [ModuleObj O 𝒜] {s U z m p} (J :
-  IsLieChart (ι := Fin g) 𝒜 s U z m) (h : @IsGroupBaseChange S
-  _ s 𝒜 _ O _ _ A _ _ p) (hd : Module.finrank ℂ V = g) {ρ b c} : HasSignature ρ b c m ↔ ∃ Y ≠ 0,
-  (∀ a, F a Y = ρ a • Y) ∧ ∃ ξ : V →ₗ[ℂ] ℂ, ∀ w, F b w - ρ c • w = ξ w • Y := by
-  choose τ k using ((u.immersive 0).1.exists_isJet <| .applyₗ ·)
-  let τ v : specOver .. ⟶ A := homMk _ (by simpa using (k v).comp_base_eq (u.expMap · |>.w))
-  have Z := by simpa [↓map_zero] using h.pullSection_comp 0
-  have N v : IsInfinitesimal _ (h.pointEquiv (τ v)) :=
-    OverMorphism.ext (((k v).fst_comp =≫ _).trans (by simp [Z]))
-  let D := LinearMap.pi fun j ↦ (fderiv ℂ (PointFn.ofSection (z j) _ <|
-    atGeneric u.expMap · ≫ p.1) 0).1
-  have d v : tangentCoords z (h.pointEquiv (τ v)) =
-    inr ∘ D v := by simp [isRegularOn_ofSection _ _, tangentCoords, τ, Z, D, (k v).comp_hom _ U,
-    IsGroupBaseChange.pointEquiv, by simpa using (J.2 (map_id _ =≫ s)).1]
-  let D := D.linearEquivOfInjective (.of_ker _ fun v _ ↦
-    (u.immersive_of_isPullback h.1 0).2 v ((congr($(J.1.eq_zero_of_tangentCoords
-    (J.2 rfl).1 (N v) (by simp [*])).1).trans (by simp [Z])).subst ((k v).comp_hom _))) (by simpa)
-  have M a v : D (F a v) = m a *ᵥ D v := by simpa [d, mulVec_eq_sum, snd_sum, ← map_smul,
-    ← (by ext; exact ((isJet_comp_iff (by fun_prop) (u.immersive _).1).2 ((F a).map_zero ▸
-    k _)).unique (by simpa [hF, ← comp_left] using (k v).comp_hom (τ := (τ v).1) (a • 𝟙 A).1) :
-    τ (F a v) = a • τ v)] using! congr(snd ∘ $(((J.2 rfl).2 (N v)).1 a))
-  simp [HasSignature, ↓reindex_equiv D.symm, ← D.apply_eq_iff_eq, M, ext_iff_mulVec,
-    reindex_equiv (D.symm.dualMap ≪≫ₗ (dotProductEquiv ..).symm).symm, vecMulVec_mulVec]

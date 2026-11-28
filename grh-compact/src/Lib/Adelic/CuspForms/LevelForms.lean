@@ -2,7 +2,7 @@ import Lib.GLn.Dual.ClassSum
 import Lib.Adelic.CuspForms.ClassReps
 import Lib.Adelic.CuspForms.SmoothFormPairing
 import Lib.Weil.Unramified.UniformiserScalar
-import Lib.DiscreteSeries.Holomorphic.HolomorphicChamber
+import Lib.DiscreteSeries.Holomorphic.HolomorphicMinor
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms
 (known result; see Lib.Adelic.CuspForms.Petersson).
@@ -144,17 +144,6 @@ instance : Fact (χ.comp (levelOf.reduction _ H) =ᶠ[nhds 1] 1) := ⟨.mono ((i
   S.placeAt) (H := ⊥)).preimage continuous_subtype_val |>.mem_nhds (by simp)) fun k h ↦ by
   simp [show levelOf.reduction _ _ k = 1 from Subtype.ext (mem_levelOf.1 h).2]⟩
 
-/-- Let φ, B be forms, σ ∈ Aut ℂ, p a permutation of the infinite places carrying the weight of φ to
-that of B. If always σ(φ(g)_i) = c·a(g)·B(g)_{p i}, conj σ(conj φ(g)_i) = c'·a'(g)·B(g)_{p i},
-a(g)·conj a'(g) = 1, then σ⟨φ,φ⟩ = conj(c')·c·⟨B,B⟩. -/
-lemma map_inner_self_eq {χ' l p c c'} {B : S.LevelForm H χ' _ l} {a a' : _ → ℂ} (h : ∀ g i,
-  σ (φ g i) = c * a g * B g (Equiv.piCongrLeft' _ p i)) (h' : ∀ g i, star (σ (star (φ g i))) =
-  c' * a' g * B g (p.piCongrLeft' _ i)) (hc : ∀ g, a g * star (a' g) = 1) :
-  σ (inner ℂ φ φ) = star c' * c * inner ℂ B B := by
-  set f := p.piCongrLeft' _
-  simp_all [inner, ↓star_involutive.eq_iff, reindex_equiv f, weylGram_eq_submatrix κ p]
-  grind
-
 namespace LevelForm
 
 variable (σ : ℂ ≃+* ℂ) {l : ℕ} [Fact l.Prime] (j : PadicPlace l)
@@ -163,36 +152,11 @@ variable (σ : ℂ ≃+* ℂ) {l : ℕ} [Fact l.Prime] (j : PadicPlace l)
 σ(φ(g)). -/
 def normSqAt := classSum stdRatPoints (levelOf _ H) fun g ↦ weylNormSq (σ ∘ φ g)
 
-/-- Cauchy–Schwarz for conjugates: for algebraic forms x, y and σ ∈ Aut ℂ, |σ⟨y, x⟩| ≤
-‖x‖_σ·‖y‖_{σ′}, where σ′ is σ conjugated by complex conjugation. -/
-lemma norm_map_inner_le : ‖σ
-  (inner ℂ φ' φ)‖ ≤ √(φ.normSqAt σ) * √(φ'.normSqAt ((starRingAut.trans σ).trans starRingAut)) := by
-  simp_rw [inner, innerAt_eq_stdClassSum, normSqAt, classSum, finsum_eq_sum_of_fintype, map_sum]
-  grw [norm_sum_le, ← sum_sqrt_mul_sqrt_le]; gcongr
-  grw [← sqrt_mul, smul_mul_smul, weylNormSq, weylNormSq, ← posDef_cauchy_schwarz weylGram_posDef]
-  repeat simp [-mul_sum]
-
-/-- If u has gauge at most 1 for Weyl's lattice at g under j∘conj, and v has gauge at most 1
-under j, then the Gram pairing u*Gv is integral with respect to j: ℂ → ℂ_l. -/
-lemma _root_.gramForm_mem_embValRing {g u v} (hu :
-  weylGauge (ι := ⟨j.ιₚ.comp conj⟩) κ e g u ≤ 1) (hv : weylGauge (ι := j) κ e g v ≤ 1) :
-  gramForm (n := n) u v ∈ embValRing (ι := j) := let ⟨γ, h, _⟩ := exists_mul_mem_integralAbove l g 1
-  by erw [← @weylGauge_embFin (γ := γ), @weylGauge_le_one_iff (hk := h),
-       ← gramForm_map_weightRep 1] at *
-     exact sum_mem fun _ _ ↦ mul_mem (hu _) (sum_mem fun _ _ ↦ mul_mem (by simp) (hv _))
-
 /-- The module, over the valuation ring of j: ℂ → ℂ_l, of forms φ with every value φ(g) of gauge
 at most 1 for Weyl's lattice at g under j. -/
 def integralForms : Submodule embValRing (S.LevelForm H χ κ e) :=
   .copy ((integralFormsAt ⊤ 1).comap (toSmoothForm.restrictScalars _)) {φ | ∀ g,
   weylGauge κ e g (φ g) ≤ 1} (by unfold integralFormsAt GaugeLe; aesop (add simp top_inf_eq))
-
-/-- If x is integral at j∘conj, y is integral at j, and A is divisible by the orders of all
-stabilisers at the level, then |j(A·⟨x, y⟩)| ≤ 1. -/
-lemma norm_inner_le_one {A} (hA : ∀ g, Nat.card (classAut stdRatPoints (levelOf _ H) g) ∣ A)
-    (a : φ ∈ integralForms ⟨j.ιₚ.comp conj⟩) (b : φ' ∈ integralForms j) : ‖j.ιₚ (A • inner ℂ φ
-  φ')‖ ≤ 1 := by simpa only [inner, innerAt_eq_stdClassSum] using!
-  smul_classSum_mem _ hA (gramForm_mem_embValRing j (a _) <| b ·)
 
 variable {J : Type} [Fintype J] (y : J → S.LevelForm H χ κ e) {V β : ℝ}
 
@@ -207,33 +171,4 @@ def covolumeSq σ := ‖(pairingMatrix y fun _ ↦ σ).det‖
 
 variable {y} {σ} {k : ℕ} {z : Fin k → S.LevelForm H χ κ e} (hz : ∀ a, (z a).normSqAt σ ≤ exp β)
 
-open MatrixOrder in
-lemma posSemidef_pairingMatrix {σ} : (pairingMatrix y σ).PosSemidef := Eq.subst (a := stdClassSum
-  (levelOf _ H) fun g ↦ let T := of fun a i ↦ σ i (y i g a); Tᴴ * weylGramOver * T) (by
-    simp [pairingMatrix, classSum, Matrix.mul_assoc, Matrix.sum_apply, entrywise]) (finsum_nonneg
-  fun _ ↦
-  ((weylGram_posDef.posSemidef.conjTranspose_mul_mul_same _).smul (by simp)).nonneg).posSemidef
-
-/-- If the squared covolume of y is at most e^V at every automorphism of ℂ, then |σ(det G)| ≤
-e^V for the Gram matrix G of y. -/
-lemma norm_map_det_gram_le (h : ∀ σ, covolumeSq y σ ≤ exp V) : ‖σ (Matrix.gram ℂ y).det‖ ≤
-  exp V := by simpa [σ.map_det, pairingMatrix, inner, toBlocks₁₂, Matrix.map] using
-  le_of_sq_le_sq ((norm_det_sq_le_of_posSemidef ((fromBlocks_toBlocks
-  (pairingMatrix (y ⊕ᵥ y) (cond ·.isLeft ((starRingAut.trans σ).trans starRingAut)
-  σ))).substr posSemidef_pairingMatrix)).trans (by rw [sq]; gcongr <;> apply h)) V.exp_nonneg
-
 include hz
-
-/-- Hadamard's inequality: k forms of squared norm at most e^β at σ have squared covolume at
-most e^(kβ) at σ. -/
-lemma covolumeSq_le : covolumeSq z σ ≤ exp (k * β) := by
-  grw [covolumeSq, hadamard_det_inequality posSemidef_pairingMatrix, exp_nat_mul,
-    ← Fin.prod_const]; gcongr
-  simpa [↓← Complex.re_eq_norm.2 posSemidef_pairingMatrix.diag_nonneg, pairingMatrix, normSqAt,
-    weylNormSq, ← Complex.reLm_coe] using hz _
-
-/-- Adjoining k forms of squared norm at most e^β at σ to a family of squared covolume at most
-e^V gives squared covolume at most e^(V + kβ). -/
-lemma covolumeSq_elim_le (h : covolumeSq y σ ≤ exp V) : covolumeSq (y ⊕ᵥ z) σ ≤
-  exp (V + k * β) := by grw [exp_add, ← h, ← covolumeSq_le hz]; exacts
-  [fischer_det_inequality posSemidef_pairingMatrix, norm_nonneg _]

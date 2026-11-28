@@ -121,18 +121,6 @@ and vectors Q_b⁻¹(z_i) + P_i, Q_b the period map. -/
   ModuliPoint.mk _ _ ((f.torus p.1).Q.symm ∘ p.2 + P) ⟨_,
   (f.torus p.1).isSignedFrameFor⟩ (f.torus _).reflection
 
-/-- The Hecke translate of an analytic family by γ: frame gγ, same domain, complex structures
-and period maps, forms B scaled by the c > 0 with c·γᴴγ in Ẑ^×. -/
-def AnalyticFamily.heckeTranslate (f : AnalyticFamily D) (γ : GUPlus E D.Index) :
-  AnalyticFamily D := by
-  choose c h k using γ.2.1
-  exact ⟨_, f.isConnected, f.frame * γ, _, fun b ↦ let x := f.torus b
-    ⟨⟨_, _, c • x.B, x.isFrameFor.mul_iff.2 k,
-      x.isPeriodMap, by simp [x.re_symm], by simp [map_rat_smul, x.riemannForm_eq, Rat.smul_def,
-      mul_left_comm], isPosRiemann_of_re_pos (by simpa [h] using f.re_pos b)⟩,
-      x.reflection, by simpa [h.ne'] using x.adjoint, x.exists_std_equiv⟩, f.analyticAt,
-    f.eq_zero_of_linear, by simp [f.form_const 0], by simpa [h] using f.re_pos⟩
-
 /-- Some analytic family, parametrising points A(q) with A(0) = o, meets every point with frame o.x.
 If z : o·(g,α) ≅ o at level K(𝔑), z separable, o.reflection = `eigenReflection` True z μ, then z :
 A(q)·(g,α) ≅ A(Kq) near 0, K linear, `localTerm`(t) = `localTerm`(0)·det(1 − tK). -/

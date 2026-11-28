@@ -123,26 +123,6 @@ lemma hasGap_gridParam z i j (o := 0) (H : o = 0 ∨ i = 0 := by simp) : (D.grid
   le_abs, reindex_equiv D.gridBlockEquiv.symm, Sum.forall,
   Int.even_iff] <;> grind -ring (splits := 60) [D.card_gridIndex_mod_two z i j, D.w_add_gap_le τ 0]
 
-/-- At the node (m, m) the negated parameter of one grid and the parameter of the other interlace:
-for each x the numbers of entries above x differ by 0 or 1. -/
-lemma gridParam_interlace x : (#{j | x < -D.gridParam true 0 D.m D.m τ j} - #{i | x < D.gridParam
-  false 0 D.m D.m τ i} : ℤ) ∈ Icc 0 1 := by
-  let φ y : ℤ := ite (x < y) 1 0; let g n y := max 0 (min n ((y - x) / 2))
-  have C A n : ∑ i ∈ range n, φ (A - 2 * i) = g n (A + 1) ∧ ∑ i ∈ range n, φ (-1 + -(A - 2 * i)) =
-      g n (2 * n - A - 2) := by induction n <;> grind -funext
-  apply (by grind : ∀ s, Icc (φ s) (φ (-1 + -s)) ⊆ _) (2 * D.rowParameter τ D.r)
-  push_cast [card_filter]; show ∑ _, φ _ - ∑ _, φ _ ∈ _
-  simp [reindex_equiv D.gridBlockEquiv.symm, gridParam, sum_prod_type,
-    sum_fin_eq_sum_range, ↓← mem_range, sum_range_succ, -neg_sub, ← two_mul, C]
-  rw [(by grind : D.r = D.k - 1 + D.m)]; induction D.m
-  · simp +contextual [rowParameter, ↓← Nat.lt_sub_iff_add_lt, ← mem_range, mul_sub, -neg_sub,
-      C]; grind
-  grind -ring -funext (splits := 40)
-
-lemma abs_gridParam_le : i ≤ D.m → j ≤ D.m → ∀ x, |D.gridParam z 0 i j τ x| ≤ ⌈20 * D.b⌉₊ := by
-  have : 10 * D.w (2 * D.m) τ ≤ ⌈20 * D.b⌉₊ := by rify; grind [Nat.le_ceil, w_le_two_mul_b]
-  simp [gridParam, reindex_equiv D.gridBlockEquiv.symm]; grind
-
 lemma card_gridIndex_le (h : i ≤ D.m ∧ j ≤ D.m) : card (D.GridIndex z i j) ≤ 2 * D.n D.m := by
   grw [card_gridIndex, h.1, h.2, n]; grind [mul_tsub]
 

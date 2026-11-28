@@ -46,13 +46,6 @@ abbrev chosenLevel := levelOf (n := n) D.chosen ⊥
 lemma isChosen_star_iff {i} : ↑(D.g i) ∈ w.1 → (D.IsChosen (star w) ↔ ¬D.IsChosen w) :=
     (Parameters.star_mem_iff (g_modEq_one ..) · D.exists_cofactor)
 
-/-- For a finite index set n with at most rt elements, the order of ∏_w GL_n(𝔽_w), over the
-chosen places w above g₀ and g₁, divides `Data.chosenGroupOrder`. -/
-lemma card_GL_dvd_chosenGroupOrder (h : Fintype.card n ≤ D.r * D.t) :
-  .card (∀ x, GL n (ResField (D.chosen x))) ∣ D.chosenGroupOrder :=
-  Subgroup.card_dvd_of_injective (.piMap fun _ ↦ extendGL (Function.Embedding.nonempty_of_card_le
-  (by simpa)).some) (by simp [Function.Injective, funext_iff]; grind [extendGL_spec, Units.ext])
-
 instance isConjApart_chosen : IsConjApart D.chosen := ⟨by grind [g_injective, q_eq_g, chosen,
   Function.Injective], fun i ↦ by grind [D.isChosen_star_iff i.2.2.2, chosen, IsChosen]⟩
 
@@ -68,15 +61,6 @@ lemma classAut_eq_bot_of_le_chosenLevel (hK : K ≤ chosenLevel) (h : Fintype.ca
   ∀ g, classAut stdRatPoints K g = ⊥ := classAut_eq_bot D.isConjApart_chosen.1
   (by grw [prod_q_chosenPlace, h, finrank_eq_two_mul_card_infinitePlace,
   pow_mul]; gcongr; use D.nat_lt_of_hasLogBound) hK
-
-/-- Minkowski's lemma: for the standard definite hermitian space of rank at most 2n_m, a
-subgroup K of the stabiliser of the standard lattice and any finite adelic g, the stabiliser
-of gK in the rational unitary group has order dividing `Data.chosenGroupOrder`. -/
-lemma card_classAut_dvd_chosenGroupOrder (hn : Fintype.card n ≤ 2 * D.n D.m) (hK : K ≤ Kf _ n) g :
-    .card (classAut stdRatPoints K g) ∣ D.chosenGroupOrder := .trans (Subgroup.card_dvd_of_injective
-  ((Kf.reduceFamily _).comp (.comp (.subgroupComap ..) (Subgroup.inclusion fun _ ↦ (hK ·.2))))
-  ((injective_iff_map_eq_one _).2 (Subtype.ext <| (D.classAut_eq_bot_of_le_chosenLevel le_rfl hn
-  _).le ⟨·.2.1, _, ·, rfl⟩))) (D.card_GL_dvd_chosenGroupOrder (hn.trans D.nat_le_of_hasLogBound))
 
 lemma IsChosen.not_star : D.IsChosen w →
   ¬D.IsChosen (star w) := by grind [isChosen_iff, isChosen_star_iff]

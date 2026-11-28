@@ -74,16 +74,3 @@ lemma IsThetaStructure.pull_eq_of_picClass_eq (ho : Odd (Nat.card H)) f [IsAddit
     ∀ v, T (U' 1 s (U' (-1) 0 v)) = U 1 (s + s) (T (U' (-1) 0 (U' 1 s v)))) (coordSection hN' (-s)))
 
 omit h'
-
-/-- Over a ring R, let global functions on A be constant and (N, c) a theta structure indexed by
-finite H, with N a projective embedding whose coordinates span H⁰(N). Then |H| kills every section y
-whose translation lifts to N (via Ψ); over a local ring R these are exactly the sections y in the
-kernel K([N]). -/
-lemma IsThetaStructure.card_nsmul_eq_zero_of_lift (hE : N.IsProjEmbedding A.hom) {y Ψ} (P :
-  IsTranslationLift N y Ψ) : Nat.card H • y = 0 := by
-  choose U hU eU using by simpa using h.theta_law 1
-  simpa using y ≫= OverMorphism.ext (g := 𝟙 A) (hE.ext
-    (h.pull_eq_of_intertwines r h eU (P.pow _) fun s ↦ P.injective (((P.pow _).exists_eq_smul r.1
-    (by simpa [← map_nsmul] using (P.mul (hU s)).pow (Nat.card H))).elim fun a e ↦ by
-    simpa [eU, ← LinearMap.ext (g := a • _) e, pow_mul_comm', ← mul_assoc] using
-      congr($((Commute.pow_self (Ψ * U s) (Nat.card H)).smul_left a) (coordSection _ 0)))) (w _))

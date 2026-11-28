@@ -33,10 +33,6 @@ def radicalCentre := AddChar.mk (H.radicalElt 0 <| -toAdele (j * 2 : E) • ·)
 @[simp] lemma mat_radicalCentre M : (H.radicalCentre M).mat = 1 + H.kAdelic * (M - Mᴴ) *
   H.lCoord := by simp [radicalCentre, radicalElt, smul_smul, ← map_mul]; abel
 
-lemma mul_radicalCentre {g c} (h : H.ActsOnFrame g c) M : g * H.radicalCentre M = H.radicalCentre
-  (c * M * cᴴ) * g := ext_mat (have := congr(($g.mat_preserves_stdForm * H.kAdelic)ᴴ); by simp_all
-    [← g.mat.mul_assoc, lCoord, -coord_mul_frame_mul])
-
 @[simp] lemma radicalCentre_mem : ∀ M ∈ ratMatrices .., H.radicalCentre M ∈ W.Γ
   | _, ⟨a, rfl⟩ => by simpa using! H.radicalElt_mem_Gamma 0 ⟨-(j * 2 : E) • a, by aesop⟩
 
@@ -100,27 +96,6 @@ seal stdAddChar
   (hD.rec (by simp [(isContPeriodic_mul (H.isContPeriodic_radicalCentre hD _)
   T).apply_out_mk]; fun_prop))) isCompact_univ) fun _ ↦ setIntegral_univ
 
-lemma centreCoeff_radicalCentre_mul M g : stdAddChar E (T.map toAdele * M).trace * H.centreCoeff T D
-  (H.radicalCentre M * g) = H.centreCoeff T D g := by
-  simp [← mul_quotMean_translate (H.isContPeriodic_radicalCentre hD g) T M]
-
-lemma centreCoeff_rat_mul T {γ} (hγ : γ ∈ W.Γ) c (h : H.ActsOnFrame γ (c.map toAdele)) g :
-  H.centreCoeff T D (γ * g) =
-  H.centreCoeff (cᴴ * T * c) D g := h.isUnit.rec fun a e ↦ .trans (quotMean_comp _
-  (.comp (.mulLeft ↑a) (.mulRight aᴴ)) (isContPeriodic_mul (H.isContPeriodic_radicalCentre hD _) T)
-  (by simp_all [ratMatrices, ← Matrix.map_mul]) (⟨a.2 * · * aᴴ⁻¹, by simp⟩)).symm (congrArg _ (by
-  simp [← hD.2 _ hγ (_ * g), ← mul_assoc γ, H.mul_radicalCentre h, (_ᴴ.map _).trace_mul_comm, e]))
-
-/-- For automorphic D, D' on the group of W, F(g) = D(gY) − c·D'(g) is automorphic, and along
-every splitting H its Fourier coefficient at T and g is that of D at gY minus c times that
-of D' at g. -/
-lemma centreCoeff_sub {D'} (h' : IsAutFunction W D') c Y : let F := (D <| · * Y) - c •
-    D'; IsAutFunction W F ∧ ∀ (H : W.Splitting W₀ p) T g, H.centreCoeff T F g = H.centreCoeff T D
-    (g * Y) - c * H.centreCoeff T D' g := ⟨⟨hD.rec (h'.rec (by fun_prop)), by simp_all [hD.2,
-  h'.2]⟩, by simp_intro .. [mul_sub, ← quotMean_const_mul, mul_left_comm _ c]; refine
-  integral_sub ?_ (.const_mul ?_ _) <;> exact (isDualFamily_ratMatrices.isContPeriodic_mul
-  (isContPeriodic_radicalCentre _ ‹_› _) _).integrable_out⟩
-
 end Space.Splitting
 
 open MeasureTheory Measure WeilData MatMul Matrix Kronecker Space Splitting Equiv
@@ -128,27 +103,6 @@ variable {E} [Field E] [CMType E] [WeilData E] {n m} [Fintype n] [Fintype m] {s 
   {V' : Space E m t} {V : Space E n s} (D : V'.Splitting V Unit)
 
 instance : CompactSpace (maxCompact E t) := isCompact_maxCompact.compactSpace
-
-lemma map_conjugate_selfAdjoint {a : GL Unit (𝔸 E)} μ [IsAddHaarMeasure μ] :
-  μ.map (β := selfAdjoint _) (⟨_, .conjugate ·.2 a.1⟩) = ENNReal.ofReal (ideleAbs a.det)⁻¹ • μ := by
-  have := prod.instIsAddHaarMeasure μ μ; ext
-  rw [← (ENNReal.pow_right_strictMono two_ne_zero).injective.eq_iff, sq, ← prod_prod, map_prod_map,
-    map_haar_eq_smul_of_semiconj (μ.prod μ) (.mk ⟨⟨fun (p, q) ↦
-    toAdele (2⁻¹ : E) • (toAdele (j⁻¹ : E) • q + p), fun z ↦ (⟨_, .add_star_self z⟩,
-    ⟨_, .add_star_self (toAdele (j : E) • z)⟩), ?_, ?_⟩, ?_⟩) ?_ (volume_map_mul_mul_adele
-    _ (star a))] <;> first | fun_prop | (repeat intro); simp [Subtype.ext_iff, sq, mul_mul_mul_comm
-    _ (μ _), Prod.ext_iff] <;> and_intros <;> match_scalars <;> grind
-
-/-- For a splitting of V' over V along an isotropic line, the radical is cocompact modulo its
-rational points: some compact set K has n(y,z)·n(c,b) ∈ K for every n(c,b) and a suitable
-rational n(y,z), with n = `Space.Splitting.radicalElt`. -/
-lemma exists_isCompact_rat_mul_radicalElt_mem : ∃ K, IsCompact K ∧ ∀ c b, ∃ y z,
-  D.radicalElt y z ∈ V'.Γ ∧ D.radicalElt y z * D.radicalElt c b ∈ K := by
-  obtain ⟨⟨_, c, H⟩, _, d, K⟩ := IsCovolOneLattice.exists_compact_cover (ratMatrices E n Unit),
-    IsCovolOneLattice.exists_compact_cover (ratMatrices E Unit Unit)
-  simpa [D.radicalElt_mul, add_assoc] using ⟨_, (c.prod d).image_auto ↿(D.radicalElt <|
-    V.x⁻¹.1 * ·), fun x _ ↦ let ⟨_, ⟨y, rfl⟩, h⟩ := H (V.x.1 * x); ⟨_, (K _).imp fun _ ↦ .imp
-    (D.radicalElt_mem_Gamma y) (⟨(_, _), ⟨h, ·⟩, congr(D.radicalElt $(by simp) _)⟩)⟩⟩
 
 variable {E : _} [Field E] [CMType E] {n : _} {n' r} (p) [Fintype n] [Fintype n']
   [Fintype r] [Fintype p] {s : _} {s'} {t : _} {W : Space E n s} {W' : Space E n' s'} (A :
@@ -165,20 +119,7 @@ attribute [local simp] adaptedHomBasis kroneckerGL star_eq_conjTranspose stdForm
 
 attribute [local simp ←] conjTranspose_mul
 
-lemma frameAt_homSource : (A.homSource T).frameAt 1 (adaptedHomBasis p T) =
-  ((1 ⊗ₖ A.kCoordᵀ).fromCols (stdForm E t ⊗ₖ A.lCoordᵀ)).fromCols
-  (1 ⊗ₖ A.iCoordᵀ) := by simp [Splitting.frameAt, homSource_iAdelic, mul_assoc, dualFrame]
-
-lemma sourceTerm_eq_adapted_mixedTerm [WeilData E] x : A.sourceTerm T x =
-  (A.homSource T).mixedTerm ((adaptedHomBasis p T)⁻¹.1ᴴ *ᵥ matToVec x) := by
-  simp [mixedTerm, sourceTerm, kronecker_mulVec_eq_matToVec]
-
 omit [Fintype n] [Fintype p] in
 lemma IsOrthoIntegral.kronecker {B : Matrix r p _} : IsOrthoIntegral M → IsOrthoIntegral B →
   IsOrthoIntegral (M ⊗ₖ Bᴴᵀ) := by
   simp_all [mul_mem, map_kronecker, B.conjTranspose_map (evalInf _) (by tauto), star_mem_Ô]
-
-lemma isAdapted_homSource [h : IsBaseAdapted A] : (A.homSource T).IsAdapted 1
-  (adaptedHomBasis p T) := .of_eq_submatrix_mul (.mul (.of_stdForm (s' ·.2)) (.kronecker .one h.1))
-  ((prodSumDistrib ..).2 ∘ .map (prodSumDistrib ..).2 id) (.of_stdForm (1 ⊕ᵥ (t ·.1) ⊕ᵥ (s ·.2)))
-  (Matrix.ext (by simp [↓frameAt_homSource, kCoord, lCoord, iCoord, ← Pi.one_def]; grind))

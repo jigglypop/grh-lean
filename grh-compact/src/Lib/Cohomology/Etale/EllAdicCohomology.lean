@@ -1,4 +1,4 @@
-import Lib.PadicComparison.Crystalline.PeriodLifting
+import Lib.PadicComparison.Crystalline.TestGenericFibre
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -42,29 +42,6 @@ to ℚ_ℓ-vector spaces, computed on test rings. -/
 def ellAdicCohom n := (geomPoints R Ω).op ⋙ .mk _ fun u ↦
   ModuleCat.ofHom (ellAdicPull n (freeAb.map (mapOnTests u.unop)))
 
-/-- The representation of Γ on V^n(X), Γ acting on Ω over R, in which g acts by pull-back along
-(ω, x) ↦ (ω∘g, x) on X_Ω. -/
-def ellAdicCohom.galoisAction X n : Representation ℚ_[ℓ] Γ (ellAdicCohom R Ω n ⟨X⟩) :=
-  .comp ⟨⟨fun g : Ω ≃ₐ[R] Ω ↦ ellAdicPull n (freeAb.map (mapOnTests
-  (baseChangeTransition _ (ofHom g) (by aesop)))), congr($((ellAdicCohom ..).map_id _).1)⟩,
-  by intros; ext; erw [ellAdicPull.comp, ← freeAb.4]; rfl⟩ (MulSemiringAction.toAlgAut ..)
-
-lemma ellAdicCohom.map_galoisAction {X Y} (f : X ⟶ Y) (g : Γ) x :
-  (ellAdicCohom R Ω n).map f.op ((galoisAction ..) g x) = (galoisAction ..) g ((ellAdicCohom
-  ..).map f.op x) := by (repeat erw [ellAdicPull.comp, ← freeAb.4]); rfl
-
-/-- For every k there is a map q from the coefficient functor ℤ_ℓ on test rings to the locally
-constant functions with values in W_k(𝔽_ℓ) making 0 → ℤ_ℓ → ℤ_ℓ → W_k(𝔽_ℓ) → 0 exact, the
-first map being multiplication by ℓ^k. -/
-lemma exists_ellAdicCoeff_modShortExact_pow k : ∃ q :
-  ellAdicCoeff ⟶ locConstCoeff ⟨TruncatedWittVector ℓ k (ZMod ℓ)⟩, ModShortExact ↑(ℓ ^ k) q :=
-  ⟨_, modShortExact_of_isReductionMod (q := {app _ := ofHom (.mk' _ (LocallyConstant.ext fun a ↦
-  ((truncate k).comp (map (evalRingHom a))).map_add · ·))}) fun A ↦
-  (witt_reduction_spec (ZMod ℓ) (locConstAlg _)).2.imp
-  (·.1.pow _) fun v ↦ ⟨(truncate_surjective _ _ _ ·.flip |>.imp fun _ ↦ congrArg unflip), fun x ↦
-  .trans (by erw [← mem_ker_truncate, ← sub_zero x, map_sub, sub_eq_zero, sub_zero]; exact
-  (LeftInverse.injective flip_unflip).eq_iff) (v.2 ..)⟩⟩
-
 /-- On test rings there is q: ℤ_ℓ → 𝔽_ℓ (Witt vectors of locally constant 𝔽_ℓ-valued functions,
 to these functions) making 0 → ℤ_ℓ → ℤ_ℓ → 𝔽_ℓ → 0 exact, the first map being ℓ; and every
 Ext^n(N, ℤ_ℓ) is ℓ-complete (`IsDerivedComplete`). -/
@@ -84,11 +61,3 @@ lemma finite_H_ellAdicCoeff {N} (_ : Finite (H N (locConstCoeff ⟨ZMod ℓ⟩) 
     ((d ..).exists_eq_of_approx (.of_isAdicComplete (PadicInt.maximalIdeal_eq_span_p.rec {})) _ _
     fun x ↦ ⟨(basisFun ..) (q x), (k.exists_smul_eq_of_push_eq_zero _
     (q.sub_mem_ker_iff.2 (invFun_eq ⟨x, rfl⟩).symm)).imp (by simp_all [-basisFun_apply])⟩)
-
-/-- If α: M → N induces bijections on all Ext groups with coefficients the locally constant
-𝔽_ℓ-valued functions on test rings, then the pull-back ℚ_ℓ ⊗ Ext^n(N, ℤ_ℓ) → ℚ_ℓ ⊗ Ext^n(M,
-ℤ_ℓ) is bijective for every n. -/
-lemma IsCohomEquiv.bijective_ellAdicPull {M N α} (h : IsCohomEquiv (locConstCoeff ⟨ZMod ℓ⟩) α) :
-  Bijective (@ellAdicPull ℓ _ n M N α) := exists_ellAdicCoeff_modShortExact.elim fun _
-  ⟨e, d⟩ ↦ map_bijective (f := 1) bijective_id ((h.bij.of_mod
-  (β := 𝟙 (𝟭 _ ⋙ _)) e e rfl (by tauto) (d _)).eqv _)

@@ -196,8 +196,6 @@ lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k := D.nat_le_of_hasLogBound
 
 @[simp] lemma k_pos : 0 < D.k := D.nat_le_of_hasLogBound
 
-lemma n_mono : Monotone D.n := mul_left_mono.const_add _
-
 lemma k_even : Even D.k := by grind
 
 attribute [grind] t h w

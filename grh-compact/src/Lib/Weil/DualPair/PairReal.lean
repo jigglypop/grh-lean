@@ -103,9 +103,6 @@ lemma pairWeil_integrated [HasWeight a γ ψ] [HasWeight b γ' ψ'] x y v f :
 
 variable {S T}
 
-lemma pairWeil_integrated_right {f} [ha : HasWeight a γ ψ] h v : pairWeil S T a b (1, h, 1)
-  (integrated _ v f) = integrated _ (realPairWeil γ 0 (1, h) v) f := by simp [← Submonoid.one_def]
-
 lemma pairWeil_integrated_all {a b} [HasWeight a γ ψ] [HasWeight b γ' ψ'] x k y k' v f :
   pairWeil S T a b ((x, k), y, k')
   (integrated _ v f) = integrated _ (realPairWeil γ γ' (x, y) v) (pairWeil S T a b (k, k') f) := by

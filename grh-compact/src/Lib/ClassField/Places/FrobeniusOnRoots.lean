@@ -16,8 +16,3 @@ lemma valuation_natCast_eq_one : ¬ℓ ∣ M → intQpBar ℓ M = 1 := by
 
 lemma apply_eq_pow_of_isFrob (hφ : IsFrob (intQpBar ℓ) q φ) (hM : ¬ℓ ∣ M) : z ^ M = 1 → φ z = z ^
   q := by cases M; aesop; apply cycCharMod_eq_iff.1 (hφ.cycCharMod_eq (valuation_natCast_eq_one hM))
-
-lemma exists_apply_eq_pow (hM : ¬ℓ ∣ M) (hz : z ^ M = 1) (g : Gp ℓ) : ∃ n, g z = z ^ ℓ ^ n :=
-  isLocalGalois_padic.frobenius_spec.rec fun ⟨_, h⟩ H ↦
-  (H.1 h).induction_on g (isClosed_setOf_smul z (∃ n, · = z ^ ℓ ^ n))
-  fun ⟨n, i⟩ ↦ ⟨n, by grind [apply_eq_pow_of_isFrob ((h.pow n).mul_iff.2 i.2), residueCard_padic]⟩

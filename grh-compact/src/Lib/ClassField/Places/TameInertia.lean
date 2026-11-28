@@ -36,11 +36,6 @@ lemma smul_root_eq_ratio_mul {b} (hb : b ^ n = algebraMap k Ω π) : s • b = s
   grind [inertia_fixes_root_of_unit hs hn (div_pow y b n), smul_mul', → ne_zero_of_tame_root,
     smul_one, pow_ne_zero]
 
-lemma inertia_pow_smul_div [SMulCommClass Γ k Ω]
-    i : s ^ i • y / y = (s • y / y) ^ i := by induction i <;> simp [*,
-          ne_zero_of_tame_root hn hy, pow_succ', mul_smul, ← smul_pow', ← mul_div,
-  smul_root_eq_ratio_mul (b := _ • y) hs hn hy]
-
 end
 
 include hπ
@@ -69,38 +64,3 @@ lemma IsLocalGalois.exists_inertia_smul_eq_of_pow_eq {x y n} (hn : 0 < n) (hx : 
   (card_nthRoots n (x ^ n))) <;> simp_all [← smul_pow', ← map_pow]
 
 include hn hy
-
-/-- Let n be a unit of A, yⁿ a uniformiser of k, f on inertia with open kernel and fⁿ = 1. Then
-f kills the stabiliser of y, f(s) generates the image if sy/y has order n, and f(φsφ⁻¹) =
-f(s)^q for a q-Frobenius φ.
-
-Known result: Hilbert ramification theory for infinite Galois extensions; ideles and ideal
-classes. -/
-lemma IsLocalGalois.tame_inertia {P} [Monoid P] (f : inertiaGroup Γ A →* P) (hf : f.ker.IsOpen)
-  (hP : ∀ g, f g ^ n = 1) : stabilizer _ y ≤ f.ker ∧ ∀ s, (IsPrimitiveRoot (s • y / y) n → ∀ g, ∃ i,
-  f g = f s ^ i) ∧ ∀ q φ, IsFrob A q φ → ∃ h, f ⟨φ * s * φ⁻¹, h⟩ = f s ^ q := by
-  obtain ⟨⟨⟩, ⟨M, l⟩⟩ := ne_zero_of_tame_root hn hy, @IsPGroup.exists_card_dvd_pow n _ _
-    (quotient_finite_of_isOpen _ hf) (⟨1, ·.ind' (by simp [← mk_pow, *])⟩), Fact.mk hf
-  use ?K, fun s ↦ have E g i (e : g.1 • y / y = (s.1 • y / y) ^ i) : f g = f s ^ i := (f.eq_iff.2
-    (?K (by simp_all [mul_smul, ← inertia_pow_smul_div _ hn hy,
-      Subgroup.smul_def]))).trans (map_pow ..)
-    ⟨fun h g ↦ (h.eq_pow_of_pow_eq_one (by simp [div_pow, ← smul_pow', *])).imp (E g · ·.2.symm),
-    fun q φ h ↦ ⟨(h.1 ▸ s.2.conj φ :), E _ _ (by simp [smul_root_eq_ratio_mul (b := _ • y) _ hn hy,
-      ← smul_pow', *, mul_smul, div_pow, ← cycCharMod_eq_iff.1 (h.cycCharMod_eq hn)])⟩⟩
-  obtain ⟨y, rfl⟩ := exists_pow_nat_eq y (n ^ M)
-  intro r h
-  rw [← pow_mul] at hy
-  obtain ⟨⟨ξ⟩, _, ⟨⟩⟩ := exists_pow_nat_eq (r • y / y) n,
-    ne_zero_of_tame_root (A := A) (by aesop) hy
-  exact (G.exists_inertia_smul_eq_of_pow_eq hπ (y :=
-    ξ * y) Fin.pos' hy (by simp_all [mul_pow, pow_mul', div_pow])).rec fun t ⟨a, _⟩ ↦
-    .trans (f.eq_iff.2 ((fun r h ↦ (fixingSubgroup_fixedFieldOf _).le fun ⟨x, hx⟩ ↦ by_contra
-    (((index_dvd_of_le (K := stabilizer ..) (sub_mem (smul_mem_fixedPoints_of_normal r hx) hx ⟨·,
-    ·⟩)).trans (l.mul_right n)).rec (fun m _ ⟨d, _⟩ ↦ (A.valuation.map_sum_lt' (s := range n)
-    one_pos fun i _ ↦ valuation_smul_div_sub_one_lt_one (r ^ i).2 (w := (r • x - x) / y ^ (m * d))
-    (by simp_all [← hy, zpow_mul, zpow_comm, zpow_left_inj₀, zpow_ne_zero, valuationVia,
-    ← zpow_natCast])).ne (by simp_all [smul_eq_self_of_mem_zpowers _ h, smul_div₀', ← pow_succ,
-    ← sum_div, smul_sub, smul_smul, ↓← Subgroup.smul_def, sum_range_sub (r ^ · • x),
-    (f.ker.mk_smul · · x ▸ hx _)])) ∘ G.exists_valuation_pow_inertia_index
-    hπ ∘ sub_ne_zero.2) : stabilizer _ y ≤ _) _ (by simpa [inv_smul_eq_iff, *, mul_smul] using!
-    (inertia_pow_smul_div a (by aesop) hy n).symm))) (f.map_pow .. ▸ hP ⟨t, a⟩)

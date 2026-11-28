@@ -118,15 +118,6 @@ lemma PolyRep.schur_eq_of_expansion {z} (h : ∀ i, ∑ j, M i j • (nablaBasis
   ∏ j, ∏ s, x τ ((i τ).1 h j s) :=
   schur_eq_of_expansion (by simp [diagonal, nablaBasis, rowSubst, ← prod_mul_distrib])
 
-/-- Weyl's character formula over ℂ: for diagonal matrices with entries x_τ, the trace of
-S_κ(diag x) times ∏_τ of the Vandermonde determinants of x_τ equals ∏_τ
-det(x_{τ,i}^{λ_τ(|n_τ|−1−j)+j}), with λ the partition `diagramWeight` of κ, indexed from 0. -/
-lemma weyl_character {a : Φ → ℕ} (e : ∀ τ, Fin (a τ) ≃ n τ) (x : ∀ _, _ → ℂ) : (schur κ (diagonal <|
-    x ·)).trace * ∏ τ, (vandermonde (x τ ∘ e τ)).det = ∏ τ, det (of fun i j ↦ x τ (e τ i) ^
-    (diagramWeight (rankAt n) κ (τ, j.rev) +
-  j)) := by simpa [← card_congr (e _), ← sum_coe_sort (epsilon _), alternant, -univ_eq_attach]
-  using! congr(∏ τ, $(isStdTableauSet_epsilon (M := rankAt n τ).2 _ (e τ) _))
-
 @[simp] lemma schur_one (h : ∀ τ, g τ = 1) : schur κ g = 1 :=
   schur_eq_of_expansion (by simp [h, rowSubst])
 

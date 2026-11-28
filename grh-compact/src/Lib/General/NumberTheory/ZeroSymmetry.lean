@@ -1,4 +1,4 @@
-import Lib.General.Algebra.SumOverUnits
+import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 

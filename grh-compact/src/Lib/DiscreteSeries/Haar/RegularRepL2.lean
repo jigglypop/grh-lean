@@ -71,11 +71,6 @@ lemma integral_decay_le y : letI f s := (2 / ‖(j s * y).1.1‖) ^ c
   simp_all [mul_pow, division_def, Integrable.const_mul]
   grw [this.2, ← pow_succ, (_ : _ + 1 ≤ c), ← mul_assoc, ← mul_pow] <;> bound
 
-lemma lintegral_decay_le y : ∫⁻ s, .ofReal ((2 / ‖(j s * y).1.1‖) ^ c) ∂ν ≤ .ofReal (16 ^ c) * ν
-    {s | ‖(j s).1.1 - 1‖ ≤ 1} := (integral_decay_le ν hj hc y).rec (by grw [←
- ofReal_integral_eq_lintegral_ofReal · (.of_forall
-  _), ·] <;> simp [measure_ball_ne_top_of_isProperMap, *, field])
-
 omit hj hc
 
 /-- The action of U(diag ε) by right translation on the space of complex-valued L² functions on

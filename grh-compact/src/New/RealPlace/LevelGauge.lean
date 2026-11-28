@@ -139,21 +139,6 @@ lemma descConv_floorMeasure_succ (h : l < 𝔰.ϱ) : descConv F.floorMeasure l (
   ↦ by simp (disch := first | fun_prop | lia) [dirac_mconv, mconv_dirac, Measure.map_map,
   comp_def, floorWeyl, (commute_weylOn _ k).inv_left.eq])]
 
-/-- For j ≤ ϱ and measurable Φ ≥ 0, ∫ Φ(w_q⁻¹w_p x) dθ(x) = ∏_{a=1}^{j}
-md(p_a/q_a)^{|κ|+2(ϱ−a+1)} ∫ Φ dθ, where θ = θ_{ϱ+1} ∗ ⋯ ∗ θ₀ and w_p, w_q have length j. -/
-lemma lintegral_weylRatio_mul {p q} : j ≤ 𝔰.ϱ → Measurable Φ → ∫⁻ x, Φ (weylRatio j p q *
-  x) ∂F.upperMeasure 0 = (∏ a ∈ .range j, md (p a / q a).1 ^ (𝔰.k + 2 * (𝔰.ϱ - a))) * ∫⁻ x,
-  Φ x ∂F.upperMeasure 0 := j.rec (by simp [weylRatio]) fun j ih hj _ ↦ by
-  rw [Finset.prod_range_succ_comm, mul_assoc, ← ih, upperMeasure, (by lia : _ - 0 =
-    j + (𝔰.ϱ - j + 2)), descConv_add, descConv_floorMeasure_succ, mconv_assoc, mconv_assoc]
-  repeat rw [lintegral_mconv, lintegral_map, lintegral_withDensity_eq_lintegral_mul]
-  rw [lintegral_eq_mul_lintegral_map (map_mul_volume (p j / q j)), lintegral_map,
-    ← lintegral_const_mul, ← lintegral_const_mul, lintegral_congr_of_ae_imp ae_isUnit]
-  all_goals first | fun_prop | lia | simp [mul_pow, ← mul_assoc]
-  congr! 5; grind [=_ pow_succ']; ext
-  simp [coe_weylRatio, floorWeyl, weylOn, division_def, Ring.mul_inverse_rev]
-  grind [Units.inv_mul, =_ star_mul, oppositeIndex_spec]
-
 /-- Let the subgroup S contain H_l, and let f ≥ 0 be measurable and left invariant under Q_{l+1}
 ∩ S. Then ∫ f(xs) dθ_l(x) = ∫ f dθ_l for every s in Q_l ∩ S. -/
 lemma lintegral_floorMeasure_mul_right (hS : GT l ≤ S) (hi : (unitriGroup (l + 1) ⊓ S).FixesLeft f)
@@ -169,9 +154,6 @@ lemma lintegral_floorMeasure_mul_right (hS : GT l ≤ S) (hi : (unitriGroup (l +
     ← (measurePreserving_orbitPoint ..).lintegral_comp] using
     (measurePreserving_mulVec_orbitPoint ⟨l, h⟩ (inv_mem a)).lintegral_comp m
   repeat simp_all [← lintegral_mconv_dirac, measureH_spec, floorGroup_eq_bot]
-
-lemma ae_stackMeasure_mem : ∀ᵐ x ∂F.stackMeasure l i, x ∈ GT l :=
-  ae_descConv_mem (ae_mem_mconv (eventually_and.1 ae_mem_floorUnipotent).1 ae_floorMeasure_mem)
 
 /-- If l + i = ϱ + 2, the convolution (η_{ϱ+1}∗θ_{ϱ+1}) ∗ ⋯ ∗ (η_l∗θ_l) of i factors is
 invariant under right translation by every s in H_l. -/
@@ -205,32 +187,6 @@ lemma stackMeasure_ne_zero : F.stackMeasure l i ≠ 0 := measure_univ_pos.1 (by
 
 variable [F.groupMeasure.IsHaarMeasure]
 
-/-- Let 𝖬 = ρ ∗ ν be a Haar measure, with ρ carried by the subgroup S, right S-invariant and
-commuting with the unit mass at s. Then ∫ Φ(sg) dν(g) = ∫ Φ dν for measurable left
-S-invariant Φ ≥ 0. -/
-lemma lintegral_mul_left_eq_of_factor (e : F.groupMeasure = ρ ∗ₘ ν) (a : ∀ᵐ y ∂ρ, y ∈ S) (r :
-  ∀ s ∈ S, ρ ∗ₘ dirac s = ρ) (c : dirac s ∗ₘ ρ = ρ ∗ₘ dirac s) (m : Measurable Φ) (i :
-  S.FixesLeft Φ) : ∫⁻ g, Φ (s * g) ∂ν = lintegral ν Φ := by
-  have ⟨f, f0, _, f1⟩ := exists_pos_lintegral_lt_of_sigmaFinite F.groupMeasure top_ne_zero
-  have E ν [SFinite ν] (e : F.groupMeasure = ρ ∗ₘ ν) : ∫⁻ x,
-    Φ x / (∫⁻ y, f (y * x) ∂ρ) * f x ∂F.groupMeasure = lintegral ν Φ := by
-    rw [e, lintegral_mconv_symm] at f1 ⊢
-    rw [lintegral_congr_of_ae_imp (ae_lt_top _ f1.ne)]; intro g k
-    rw [lintegral_congr_of_ae_imp a, lintegral_const_mul,
-      ENNReal.div_mul_cancel (stackMeasure_ne_zero ∘ e.trans ∘ by
-      simp +contextual (disch := fun_prop) [EventuallyEq, (f0 _).ne']) k.ne]
-    repeat first | fun_prop | simp_all [← mul_assoc, i _, ← lintegral_mconv_dirac (f <| · * g)]
-  rw [← lintegral_dirac_mconv]
-  grind [_=_ mconv_assoc, dirac_mconv, map_mul_left_eq_self F.groupMeasure]
-
-/-- Let 𝖬 be a Haar measure, j ≤ ϱ+2, and w_p the Weyl element of length j. For measurable left
-H_j-invariant Φ ≥ 0, ∫ Φ(w_p⁻¹g) d𝗆_j(g) = ∫ Φ(g) d𝗆_j(g). -/
-lemma lintegral_stackMeasure_mul_left p (hΦ : Measurable Φ) (hi : (GT j).FixesLeft Φ) (hj : j ≤
-  𝔰.ϱ + 2 := by lia) : ∫⁻ g, Φ ((weylElem j p)⁻¹ * g) ∂F.stackMeasure 0 j = ∫⁻ g,
-  Φ g ∂F.stackMeasure 0 j := by apply (lintegral_mul_left_eq_of_factor (Nat.add_sub_of_le hj ▸
-  descConv_add ..) ae_stackMeasure_mem _ (mconv_comm_of_ae (ae_stackMeasure_mem.mono
-  _)).symm) <;> simp_all [stackMeasure_mconv_dirac, commute_weylElem, Commute.eq]
-
 variable (F) (j : ℕ) (k : T.G → T.G → ℂ) (w x g y : T.G) (K : ℝ≥0∞)
 
 /-- For every g, the integral of c(σg) against θ_j, over the σ with σg near at j+1, is at most
@@ -258,10 +214,6 @@ structure IsPairingKernel where
 the points z near at j, and 0 elsewhere. -/
 def invWeight := {z | F.IsNear j z}.indicator fun z ↦ (F.floorWeight j z x)⁻¹
 
-/-- The integral ∫ |k_{j+1}(σg, σy)| dθ_j(σ), with k_{j+1} the averaged kernel
-`Level.upperPairing`. -/
-def pivotModulus := ∫⁻ σ, ‖F.upperPairing (j + 1) k (σ * g) (σ * y)‖ₑ ∂F.floorMeasure j
-
 /-- The weighted square 𝖠_j(g) = ℘_j(g, gx)·|k_{j+1}(g, gx)|², with the weight `Level.floorWeight`
 of the pair (g, gx) and the averaged kernel `Level.upperPairing`. -/
 abbrev weightedSquare := F.floorWeight j g x * ‖F.upperPairing (j + 1) k g (g * x)‖ₑ ^ 2
@@ -270,10 +222,6 @@ abbrev weightedSquare := F.floorWeight j g x * ‖F.upperPairing (j + 1) k g (g 
 `Level.weightedSquare` at the position x. -/
 def weightedSquareSum x j g := if j < 𝔰.n then ∫⁻ σ,
   F.weightedSquare j k x (σ * g) + weightedSquareSum x (j + 1) (σ * g) ∂F.floorMeasure j else 0
-
-/-- The integral 𝖹_j(x) = ∫ 𝖻_j dθ_{[0,j−1]} of `Level.weightedSquareSum` at the position x, where
-θ_{[0,j−1]} = θ_{j−1} ∗ ⋯ ∗ θ₀. -/
-def selfNorm := ∫⁻ g, F.weightedSquareSum k x j g ∂descConv F.floorMeasure 0 j
 
 end Level
 
@@ -302,7 +250,3 @@ structure Gauge extends Size T where
 
 @[simp] lemma Gauge.one_le_Lambda (Γ : Gauge F) : 1 ≤ Γ.Λ :=
   one_le_two.trans Γ.two_le_and_pairs_le.1
-
-/-- The set of positions x in Cm such that (x − 1)/g has size 1, g the unit of the level. -/
-def Gauge.positionsOfSize (Γ : Gauge F) :=
-  {x ∈ F.positions | Γ.HasMatSize 1 (F.g⁻¹.1 • (x.1.1 - 1))}

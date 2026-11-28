@@ -135,22 +135,6 @@ lemma tsum_cutBessel_le [StablyUnram E] :
   split; grw [← real_smul, enorm_toReal_smul_le]; simp [enorm]; grw [nnnorm_apply_le]; simp
   use fun _ _ e _ _ ↦ (mul_mem (d ⟨_, e⟩) (inv_mem e)).imp (by simp)
 
-/-- Unfolding, under `Filling.IsAdmissible`: for a form y on V and a subgroup Δ ≤ Γ, y times the
-Poincaré series of φ over Δ is integrable on Δ∖G, with integral ∑_a φ_a ∫_G
-y·`Filling.Fits.cutBessel` a.
-
-Known result: Poincaré series along a Bessel subgroup, unfolding; unipotent strong approximation. -/
-lemma integral_poincare [StablyUnram E]
-    {Δ q y} (h : Δ ≤ V.Γ) (k : V.IsForm q y) : let F := y * X.poincare φ Δ
-  Integrable F Δ.qms ∧ integral Δ.qms F = ∑ a, φ a * ∫ g, y g * X.cutBessel a g :=
-  have {a} := inf_eq_right.2 h ▸ integral_quotMeasure_tsum (Γ :=
-    _ ⊓ Δ) (k.isBoundedMeasurable.integrable_mul_comp (c := X.cutBessel a)
-    ⟨by fun_prop, (lintegral_orbitMeasure_lintegral (by fun_prop)).ge.trans_lt
-    (IsFiniteMeasure.lintegral_lt_top_of_bounded_to_ennreal V.quotMeasure (by
-    simp_rw [lintegral_count]; apply tsum_cutBessel_le))⟩ id)
-  by simp_all [Pi.mul_def, mul_comm (y _), sum_mul, integral_finsetSum, integrable_finsetSum,
-    Integrable.const_mul, tsum_mul_right, k.rat_mul, @h _]
-
 /-- The Poincaré series φ ↦ `Filling.Fits.poincare` φ as a linear map into the forms on V of type
 `typeKernel` l fixed by the level `Filling.stdPrincipalLevel`. -/
 def poincareMap [StablyUnram E] :
@@ -169,28 +153,3 @@ def poincareMap [StablyUnram E] :
       split <;> simp [realHomeo]; rfl)))
   use (basisFun ..).constr ℂ y; intro; ext
   simp [e]; erw [Submodule.coe_sum]; simp; rfl
-
-/-- Unfolding. Under `Filling.IsAdmissible`, for coordinate columns a = (c, i), a' = (c', i') and k
-in K₀ with reduction s, the Petersson product ⟨k𝒫a', 𝒫a⟩ is the volume of
-`Filling.stdPrincipalLevel` times entry (i, i') of the amplitude sum over all rational terms over
-(c, s, c'). -/
-lemma petersson_poincare [StablyUnram E] {k s} (hs : Kf.reduceFamily _ k = Sigma.uncurry s) :
-  inner ℂ (V.formRep _ k (X.poincareMap.1 (.single a' 1)).1) (X.poincareMap.1 (.single a 1)) =
-  volume.real S.stdPrincipalLevel.carrier * S.amplitudeSum .univ a.1 s a'.1 (a.2, a'.2) :=
-  ((X.poincareMap.2 _).symm ▸
-  (integral_poincare _ le_rfl ((X.poincareMap.1 _).1.2.comp_mul_right k).conj).2 :).trans (by
-  erw [tsum_integral_apply (by fun_prop)
-    (by grw [enorm_toReal_smul_le]; use ((amplitudeAbs_lt_top_and_cut_le ..).1 _).2)]
-  simp [X.poincareMap.2, ← ((Equiv.inv _).trans X.ratEquiv.1).tsum_eq, conj_tsum,
-    cutBessel_ratEquiv_mul, -map_inv]
-  rw [mul_comm, ← integral_indicator_one S.stdPrincipalLevel.2.measurableSet,
-    ← integral_complex_ofReal, ← integral_mul_left_eq_self _
-    (X.finiteEquiv.symm ((S.h a.1)⁻¹ * S.inclHFin η)), ← ((volume_preserving_pi
-    fun _ ↦ measurePreserving_frameEquiv.comp (measurePreserving_mul_left ..)).symm
-    X.realHomeo.symm.toMeasurableEquiv).integral_comp', ← integral_prod_mul]
-  congr with g; simp [cutBessel, Set.indicator, X.mem_stdPrincipalLevel_iff,
-    ← tsum_mul_right]; split <;> simp
-  obtain ⟨⟨m, _⟩, n, _⟩ := ‹_›, (X.reduction_finiteEquiv_iff ..).2 ⟨_, hs⟩
-  rw [← tsum_subtype_eq_of_support_subset]; congr with γ
-  rw [ite_eq_left (.imp' (·⁻¹ * m * ⟨_, n⟩) (by simp_all) γ.2.2)]; simp [besselKernel]; ring
-  simp; intros; refine .imp' (m * ⟨_, n⟩ * ·⁻¹) ?_ ‹_ ∈ S.principalLevel›; simp_all)

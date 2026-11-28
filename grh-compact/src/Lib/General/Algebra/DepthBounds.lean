@@ -30,21 +30,6 @@ lemma IsCarriedBy.mul (h : IsCarriedBy N k H) (h' : IsCarriedBy N k' H') :
   have ⟨(a, b), _⟩ := H.coeff_mul α H' ▸ exists_norm_finsetSum_le_of_nonempty ⟨(0, α), by simp⟩ _
   convert ((h a).mul (h' b)).mono <;> aesop
 
-/-- Let f_i be finitely many series over ℂ_p in finitely many variables, without
-constant term, s a series, α an exponent.
-Some exponent e with |e| ≤ |α| satisfies |coeff_α(g(f)·s)| ≤ |coeff_α(∏f_i^{e_i}·s)| for
-every series g with integral coefficients. -/
-lemma exists_monomial_max_norm_coeff [Fintype X] [Fintype I] {f} {h : @HasSubst I X ℂ_[p] _ f} S
-    (e : S = ((substAlgHom h).1.comp (@seriesToCp p ..)).range) s α : ∃ e :
-    _ →₀ _, e.degree ≤ α.degree ∧ ∀ g ∈ S, ‖coeff α (g * s)‖ ≤ ‖coeff α (e.prod (f · ^ ·) * s)‖ :=
-    (Set.exists_max_image _ _ (finite_of_degree_le _) ⟨0, by simp⟩).imp fun _ ↦ .imp_right (by
-  have k := (coeff_truncTotal_mul_truncTotal_eq_coeff_mul · s α.degree.lt_add_one)
-  simp [e]; intro H g
-  rw [← k, truncTotal_subst_eq_truncTotal_truncTotal_subst (h.1 · |>.eq_zero), k]
-  simpa [subst_coe, truncTotal, truncFinset, Finset.sum_mul, MvPolynomial.aeval_monomial,
-    ← Algebra.smul_def] using! norm_sum_le_of_forall_le_of_nonneg (by simp) fun d _ ↦
-    norm_mul_le_of_le (g d).2 (H d (by aesop)))
-
 /-- The series f agrees with the monomial c·z^m at all exponents whose w-weight is at most that
 of m. -/
 def IsLowestTerm f m (c : R) := ∀ d, d.weight w ≤ m.weight w → coeff d f = (monomial m c).coeff d

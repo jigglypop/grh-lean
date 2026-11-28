@@ -111,14 +111,3 @@ lemma IsGroupBaseChange.nsmul_id_comp (m : ℕ) : (m • 𝟙 A').left ≫ p.lef
 lemma IsGroupBaseChange.translation_comp z : (_root_.translation (h.pullSection z)).left ≫ p.left =
   p.left ≫ (_root_.translation z).left :=
   congr($(h.2.1 ..).1).trans (by simp [← comp_left, ← h.pointEquiv_apply, pullSection])
-
-/-- Let A', B' be base changes of A, B along b, c : S' → S, and F a natural map from c- to
-b-structures. An O-linear homomorphism χ : A → B induces one A' → B', acting on points
-through F and χ, compatible with pulled-back sections. -/
-lemma IsGroupBaseChange.exists_hom_baseChange {c B' B} [AddObj B'] [AddObj B] [ModuleObj O B']
-  [ModuleObj O B] {q} (k : IsGroupBaseChange c q) (F : Over.map c ⟶ _) χ [IsLinear χ] : ∃ ψ :
-  _ ⟶ B', (∀ {T} u, k.pointEquiv (u ≫ ψ) = F.1 T ≫ h.pointEquiv u ≫ χ) ∧ IsLinear ψ ∧ ∀ z,
-  h.pullSection z ≫ ψ = k.pullSection (z ≫ (χ : _ ⟶ B)) := (k.pointEquiv.surjective
-  (F.1 _ ≫ p ≫ χ)).imp fun _ _ ↦ have G := by simp_all [pointEquiv]
-  ⟨G, by use {isAdditive_of_universal ?_ with smul_id_comp := ?_} <;> simp [pullSection,
-    ← k.pointEquiv.apply_eq_iff_eq, G, ← G (𝟙 _)]⟩

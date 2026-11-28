@@ -68,9 +68,6 @@ formed with Q = |k|: θ_{x_χ}(y) = χ(y) for all y ∈ k. -/
 lemma thetaChar_charName χ y : thetaChar T (.card k) (algebraMap k K (charName T χ))
   (algebraMap k K y) = χ y := congr($((charName T).1.3 χ) y)
 
-lemma charName_pow_eq_one {T} [IsFaithfulMulChar K T] {χ M} (h : χ ^ M = 1) :
-    (charName T χ).1 ^ M = (1 : k) := mod_cast by simp [← map_pow, h]
-
 open Fint
 
 /-- For a finite extension L of k embedded by φ in K, the inner product on GL_{[L:k]}(k) of C_η with

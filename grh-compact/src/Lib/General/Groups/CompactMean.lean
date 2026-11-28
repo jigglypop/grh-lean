@@ -61,20 +61,7 @@ lemma map_compactMean_of_factor {φ : V →ₗ[ℂ] W} {g} (hφ : ∀ k ∈ K, �
   map_compactMean_of_const
   (φ ∘ₗ _) (h · · |>.elim fun _ ⟨p, q⟩ ↦ by simpa using (hφ _ p _).trans congr(φ (ρ g $q)))
 
-lemma compactMean_mem_levelSpace x : compactMean ρ H x ∈ levelSpace ρ H := by simp
-
 @[simp] lemma compactMean_eq_self x (h : x ∈ levelSpace ρ H 1) : compactMean ρ H x = x :=
   map_compactMean_of_const .id (by aesop)
 
 include hB
-
-omit [TopologicalSpace G] [IsTopologicalGroup G] [IsSmoothRep ρ] in
-/-- For an invariant scalar product B, the adjoint of ρ(g) is ρ(g⁻¹): B(ρ(g)x, y) = B(x,
-ρ(g⁻¹)y). -/
-lemma IsUnitary.adjoint_eq_inv g x y : B (ρ g x) y = B x (ρ g⁻¹ y) := by simp [← hB.2 g x]
-
-/-- For ρ smooth with invariant scalar product B, the mean of ρ over a compact subgroup H
-(`compactMean`) is self-adjoint for B. -/
-lemma IsUnitary.compactMean_adjoint x y : B (compactMean ρ H x) y = B x (compactMean ρ H y) :=
-  (map_compactMean_of_const _ fun _ m ↦ congr(B $(apply_compactMean m x) _).symm.trans
-  (hB.2 ..)).symm.trans (map_compactMean_of_const (B.flip _) (by simp_all [adjoint_eq_inv]))

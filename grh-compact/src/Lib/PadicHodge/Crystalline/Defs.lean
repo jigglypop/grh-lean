@@ -80,11 +80,6 @@ abbrev Dpcris := fixedPeriods ρ Bcris (nearOne Γ)
 over B. -/
 abbrev IsPotCrys := IsAdmissible ρ (nearOne Γ)
 
-/-- The element y of C_p⊗T (tensor product over Z_p) has Hodge–Tate weight u: (j(g)⊗ρ(g))y =
-χ(j(g))^(−u)·y for all g in Γ, with χ the p-adic cyclotomic character. -/
-def HasHodgeTateWeight y := ∀ g, tensorAction ℂ_[p] (toGp g) (ρ g) y =
-  (cyclotomicGp (toGp g) ^ (-u)).1 • y
-
 /-- For γ from R to C_p and integer u, the Q̄_p-space of γ-semilinear f: T→C_p with, for each x,
 f(gx) = χ(g)^(−u)·g f(x) for g near 1. -/
 def hodgeTateMaps : Submodule (PadicAlgCl p) (T →ₛₗ[toRingHom γ] ℂ_[p]) :=

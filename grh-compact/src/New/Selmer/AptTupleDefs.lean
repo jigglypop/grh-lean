@@ -26,17 +26,6 @@ structure IsConjSelfDual {D : Data P} {n} [Fintype n] t (R : GalRep ℓ D.E n) w
 /-- The real number cr_ℓ = v_ℓ(Mk) + 2^{−ℓ}, where Mk is the integer `Data.chosenGroupOrder`. -/
 def crudeUnit (ℓ : ℕ) {P} (D : Data P) : NNReal := padicValNat ℓ D.chosenGroupOrder + (1 / 2) ^ ℓ
 
-variable {D} in
-/-- For all large O: z ∈ O, z − 1 is a unit, and on some lattice in ψR the element γ ∈ ker cyc
-acts by z, and the continuous cocycles mod ℓ^m unramified off ℓg₀g₁, Q, Q̄, obeying
-`crysRels`, zero at γ, have normalised length ≤ (10fn + 1)·`crudeUnit`, n the
-rank. -/
-def SelmerLengthLe Q m γ (z : intQpBar ℓ) := ∀ᶠ O : CoeffRing ℓ in .atTop, ∃ u ψ' y, y.1 = ↑z ∧
-  IsLatticeIn R u ∧ (∀ g, ψ' g = ψ g) ∧ let ρ := twistRep (.id O) ψ' u; ρ γ = (y : ↑O) • 1 ∧
-    IsUnit (y - 1) ∧ cycChar Ω ℓ γ = 1 ∧ O.normLength (Module.length O ↥(selmerModule ρ
-    (placesDividing _ ℓ ∪ placesAboveG D ∪ .conjClosure Q) (crysRels ρ) (QuotSpan (ℓ ^ m : ↑O)) ⊓
-    (LinearMap.proj γ).ker)) ≤ 10 * D.f * Fintype.card n * crudeUnit ℓ D + crudeUnit ℓ D
-
 /-- A column of level S: R satisfies `IsConjSelfDual`; at places off S or above ℓg it is
 potentially crystalline (finite on inertia off ℓ) with jumps J, and crystalline (unramified
 off ℓ) if the place is prime to g. -/
@@ -67,17 +56,6 @@ variable {ℓ : _} [ThePrime ℓ] {P : _} {D : Data P} [PadicIso ℓ] {r} {n : _
 r₋ its number of signs −1; it normalises representations of forms on V. -/
 abbrev chiOneInv := (HasWeight.inv (μ := O.a).toAlgebraic (-card r) 0).avatar
 
-/-- Let A lie over w ∤ ℓ and let s⁻¹ act on the residue field of A as the (Nw)^k-th power. Then
-`chiOneInv` sends s to ι(ν_w)^{−k}, ν_w the scalar `AutChar.frobValue` for υ^{r₋} and the
-rank of W. -/
-lemma chiOneInv_spec {O : AuxPair D.E r n} {w : FinPlace _} {A : ClosurePlace} (a :
-  IsPlaceOver A w) (l : ↑ℓ ∉ w.1) k {s} (h :
-  IsFrob A (w.q ^ k) s⁻¹) : chiOneInv O s = ιℓ (O.a.frobValue r w)⁻¹ ^ k := by
-  choose z _ e using a.exists_localArtin_eq h k
-  simp [avatar_localArtin _ a _ e, ↓CharUnramifiedAt.apply_locIdele_eq_zpow _ z, *, frobValue,
-    AutChar.spaceChar, HasWeight.toAlgebraic,
-    HeckeChar.atUnif, ↓HasWeight.charUnramifiedAt_toAlgebraic]; ring
-
 /-- The normalised representation: R twisted by the character `chiOneInv`. -/
 abbrev normalisedRep := twistByChar (m := n) (chiOneInv O) R
 
@@ -98,16 +76,6 @@ structure IsApt (ϑ : D.Twist) where
   exists_primitive k : ∃ i, ↑(D.g k) ∈ (O.chosenPlace i).1 ∧
     (card r = D.r ∧ IsPrimitiveLabel (card r) (c i) ∨ card r = 1 ∧ c i = X - 1)
   isLabel_twistedLabel i : ¬(twistedLabel O c i).IsRoot 1
-
-/-- The endomorphism of the space of forms given by the action of the group-algebra idempotent
-attached to the tuple of labels c. -/
-abbrev tupleProj := O.groupAlgAction (tupleIdem r c)
-
-/-- R is a row, and for every tame character ϑ, each eigenform lifting z on a pair V with
-character μϑ has normalised trace ψ·tr R + Σ_{e<t} cyc^{−e}, ψ the avatar of ϑ⁻¹. -/
-def HasRow := (∃ τ, IsRow (n := r) D O.rankDiff τ R) ∧ ∀ {ϑ : D.TameChar} {V : AuxPair _ r n} {y H
-  S}, V.μ = O.μ * ϑ.toAutChar → V.Lifts y z → IsEigenform y H → Attached H S → ∀ g, (normalisedRep V
-  S g).1.trace = ϑ.invAvatar g * (R g).1.trace + ∑ e ∈ .range V.rankDiff, cycInv ℓ _ _ g ^ e
 
 /-- R is a column (`IsColumn`) for k of type J and level S, and inertia at each chosen place
 of O is killed through the tame characters given by the roots of its label c. -/

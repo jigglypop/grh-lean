@@ -63,18 +63,6 @@ lemma Space.finite_levelSpace : Module.Finite ℂ (levelSpace (V.formRep e) K) :
     by simpa [(congr($h ⟨a, ha⟩) : F _ = 0), y.rat_mul, *, y.3 he.1.2, inv_mul_eq_div] using
         m M y.isBoundedMeasurable k a⁻¹)
 
-/-- Let e be a cusp kernel on G_∞. If F is automorphic and x ↦ e(x)F(gx) is integrable on G_∞
-for every g, then R(e)F is a form of type e; in particular it is bounded. -/
-lemma Space.isForm_realConv : V.IsAutomorphic F → (∀ g, Integrable fun x ↦ e x * F (g * (x, 1))) →
-    V.IsForm e (realConv e F) | ⟨c, r, K, l⟩, ht => have := finite_levelSpace he
-  have m g t : MeasurableSet {x | ‖F (g * (x, 1))‖ ≤ t} := by measurability
-  (by refine ((Submodule.subtype _ ∘ₗ (levelSpace (V.formRep e)
-    K).subtype).range.closed_of_finiteDimensional.mem_of_tendsto (tendsto_pi_nhds.2 (.congr ?_ <|
-    AECover.integral_tendsto_of_countably_generated (l := .atTop) ⟨.of_forall (by aesop), m ·⟩ (ht
-    _))) (.of_forall fun t ↦ exists_form_eq_realConv K ⟨c.stronglyMeasurable.indicator
-    (c.norm.measurable (measurableSet_Iic (a := t))), |t|, ?_⟩ ?_ ?_ he.1)).elim (·.1.2 |> ·.subst)
-    <;> simp +contextual [realConv, indicator, *, apply_ite, ← integral_indicator]; grind)
-
 omit he
 
 /-- Poincaré series: let e be a kernel on G_∞, c right invariant under an open K ⊆ G_f, and ∑_Γ
@@ -91,24 +79,3 @@ lemma Space.exists_form_eq_tsum {s} {V : Space E n s} {e} (he : IsIdempotentKern
   simp [realConv, ← tsum_mul_left]; have := he.1.measurable
   rw [(hasSum_integral_of_lintegral _).tsum_eq]
   simp; grw [h, lintegral_mul_const'] <;> finiteness [he.2.2]
-
-/-- Poincaré series: for a cusp kernel e, x ∈ G and a level K (`IsLevel`), there is a
-K-fixed form k of type e on V with conj k(g) = ∑_{γ∈Γ} e((xγg)_∞)·1_K((xγg)_f) for all g ∈
-G. -/
-lemma Space.exists_kernel_form {s} (V : Space E n s) {e B} (he : IsCuspKernel B e) x (K : Subgroup
-  (Gf E n)) [l : IsLevel K] : ∃ k : levelSpace (V.formRep e) K, ∀ g, starRingEnd ℂ (k.1 g) = ∑' γ :
-  V.Γ, e (x * γ * g).1 * indicator K 1 (x * γ * g).2 := have ⟨α, H⟩ := he.exists_bump
-  have s := (α.2.prod l.isCompact).preimage_smul x
-  (exists_form_eq_tsum he.1 ⟨K, l.2⟩ (c := indicator _ (star α.toBoundedContinuousFunction <| x.1 *
-    ·.1)) (by fun_prop (disch := exact s.measurableSet)) (fun _ k ↦ by simp [indicator, ← mul_assoc,
-    K.mul_mem_cancel_right k]) (congrFun rfl) (mul_ne_top coe_ne_top
-    (ProperSMul.isCompact_setOfPred_inter_nonempty s s).measure_ne_top) fun g ↦ by
-    grw [← lintegral_count, ← lintegral_mul_right_eq_self, ← lintegral_indicator_const_le]
-    gcongr; delta indicator; split
-    grw [enorm_eq_nnnorm, ite_eq_left ⟨_, ⟨_, epsilon_spec_aux ⟨1⟩ (· • g ∈ _) ⟨_, ‹_›⟩,
-      smul_smul ..⟩, ‹_›⟩, BoundedContinuousFunction.nnnorm_coe_le_nnnorm]
-    simp).imp fun k h g ↦ by
-    rw [h, Complex.conj_tsum]; congr with γ
-    rw [← H, ← integral_mul_const, ← integral_mul_left_eq_self _ (x * γ * g).1]
-    simp [realConv, indicator, mul_assoc, he.apply_inv, apply_ite, ← integral_conj]
-    grind -ac [image_eq_zero_of_notMem_tsupport]

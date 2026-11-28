@@ -32,25 +32,7 @@ noncomputable def hodgeFil (n : ℤ) := BdRPlus ∙ (tUnit ^ n).1
 
 attribute [local simp] smul_def' Units.smul_def tUnit hodgeFil mem_span_singleton
 
-lemma mem_hodgeFil : x ∈ hodgeFil n ↔ ∃ y : BdRPlus, y * (tUnit ^ n).1 = x := by simp
-
 @[simp] lemma algebraMap_mem_hodgeFil_zero : algebraMap _ _ y ∈ hodgeFil 0 := by simp
-
-lemma hodgeFil_anti : Antitone hodgeFil := antitone_int_of_succ_le (by simp [← mul_self_zpow])
-
-lemma mul_mem_hodgeFil {y} : x ∈ hodgeFil m → y ∈ hodgeFil n → x * y ∈ hodgeFil (m + n) :=
-  (by simpa [span_mul_span, zpow_add] using mul_mem_mul · ·)
-
-lemma algebraMap_mem_hodgeFil_iff_xi_pow_dvd {M : ℕ} : ↑y ∈ hodgeFil M ↔
-  (xi : BdRPlus) ^ M ∣ y := by
-  simp [associated_xi_tPeriod.pow_pow.dvd_iff_dvd_left, dvd_def, eq_comm, mul_comm]; norm_cast
-
-lemma algebraMap_mem_hodgeFil_one_iff : ↑y ∈ hodgeFil 1 ↔
-  thetaBdR y = 0 := by erw [algebraMap_mem_hodgeFil_iff_xi_pow_dvd, pow_one, thetaBdR_eq_zero_iff]
-
-lemma qpBar_mem_hodgeFil_iff : ↑(x : PadicAlgCl p) ∈ hodgeFil n ↔ 0 < n → x = 0 := ⟨flip (by
-  simpa using algebraMap_mem_hodgeFil_one_iff.1 <| hodgeFil_anti · ·),
-  (le_or_gt ..).elim (hodgeFil_anti · algebraMap_mem_hodgeFil_zero) ∘ by aesop⟩
 
 lemma smul_tUnit_zpow g (k : ℤ) : g • ↑(tUnit ^ k) = (cyclotomicGp g ^ k).1 • (tUnit ^ k).1 := by
   cases k <;> cases exists_tPeriod.choose_spec <;> simp_all [tPeriod] <;> ring!

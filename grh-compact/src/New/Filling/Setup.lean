@@ -356,18 +356,10 @@ satisfying `Filling.IsBoxPartition` (arbitrary if there is none). -/
 @[irreducible] def classCutoff := (S.exists_cutoff_classUnip
   ((S.classUnip₀ c).subgroupOf (S.classUnip c))).choose * epsilon (S.IsBoxPartition c)
 
-/-- The amplitude of γ over the classes c, c': the integral over G_∞ of β_c(y) β_c'(γ⁻¹y) W(y) ⊗
-W(γ⁻¹y)^*. -/
-def amplitude := ∫ y,
-  (S.classCutoff c y * S.classCutoff c' ((S.ratToInf γ)⁻¹ * y)).toReal • S.besselKernel γ y
-
 /-- The integral over G_∞ of β_c(y) β_c'(γ⁻¹y) ‖W(y) ⊗ W(γ⁻¹y)^*‖, in [0, ∞], with β_c the
 cutoffs `Filling.classCutoff` and W the full or cut Bessel function. -/
 def amplitudeAbs := ∫⁻ y,
   S.classCutoff c y * S.classCutoff c' ((S.ratToInf γ)⁻¹ * y) * ‖S.besselKernel γ y‖ₑ
-
-/-- The sum A_T(c, s, c') of the amplitudes of the elements of T that are terms over (c, s, c'). -/
-def amplitudeSum := ∑' γ : ↥(T ∩ S.termsOver c s c'), S.amplitude c c' γ
 
 lemma abs_kappa_eq : |S.kappa v| = S.g * ‖Φ v S.ϖ‖ / (2 * π) :=
   by simpa [abs_of_pos pi_pos] using congr(‖$(S.coe_kappa v)‖)
@@ -375,11 +367,6 @@ lemma abs_kappa_eq : |S.kappa v| = S.g * ‖Φ v S.ϖ‖ / (2 * π) :=
 @[simp] lemma realFrameGram_ratToInf : ∀ a b, realFrameGram (S.ratToInf γ v) a b =
   ↑(S.kappa v ^ (𝔰.ϱ - a) * S.kappa v ^ (𝔰.ϱ - b) /
   S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, mul_apply, basisScale, ← ofReal_pow]
-
-lemma det_submatrix_realFrameGram_ratToInf {n} [Fintype n] (e : n → _) :
-  ((realFrameGram (S.ratToInf γ v)).submatrix e e).det = (∏ a, delta% S.frameScaleSq v (e a)) * Φ v
-  ((S.frameProducts γ).submatrix e e).det := by simp [det_apply, sq,
-  mul_sum, mul_smul_comm, prod_pow_eq_pow_sum, Equiv.sum_comp _ (𝔰.ϱ - e ·)]
 
 lemma unipCovolume_pos : 0 < S.unipCovolume := div_pos (by bound) S.frameScaleProd_pos
 
@@ -398,9 +385,5 @@ def Agrees := ∀ u u', u.1 ∈ besselU → u'.1 ∈ besselU → S.reduction u *
 /-- A set T of rational elements is stable if u⁻¹γu' ∈ T for all γ ∈ T and all rational points
 u, u' of 𝖴. -/
 def IsStable := ∀ᵉ (u ∈ besselU) (u' ∈ besselU) (γ), u⁻¹ * γ * u' ∈ T ↔ γ ∈ T
-
-/-- The set of rational elements γ of the unitary group with 𝗀(γ) ≠ 0 (`frameDisc`) and link
-equal to Λ. -/
-def termsOfLink Λ := {γ | S.termDisc γ ≠ 0 ∧ link γ = Λ}
 
 export Filling.IsAdmissible (one_le_abs_kappa abs_kappa_le N_le codimFactor_le_one)

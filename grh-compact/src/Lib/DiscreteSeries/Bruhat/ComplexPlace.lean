@@ -112,19 +112,6 @@ attribute [local simp] splitGram middleGram cellChart mulVec Nat.sub_eq_zero_iff
 lemma realFrameGram_cellChart (h : 1 < ‖c‖) : realFrameGram (cellChart 𝔰 𝔰.ϱ c) 𝔰.top 𝔰.top =
   c := by simp [*, U.of]
 
-/-- Cartan decomposition of H_ϱ = U(V_ϱ): if σ ∈ H_ϱ has Z(σ)_{nn} = c, n = ϱ+1, with |c| > 1,
-then σ = h w_ϱ(c) h' for some h, h' in U(X₀), w_ϱ(c) the boost `cellChart`. -/
-lemma cartan_decomposition {σ} (h : σ ∈ GT 𝔰.ϱ) (e : realFrameGram σ 𝔰.top 𝔰.top =
-  c) (hc : 1 < ‖c‖) : ∃ k k', σ = embedH k * cellChart 𝔰 𝔰.ϱ c * embedH k' := by
-  have d := congr(diag $(σ.2) 𝔰.z)
-  simp [floorGroup_apply h, neg_eq_iff_eq_neg, add_neg_eq_iff_eq_add] at d e
-  refine (exists_unitary_mulVec_eq (√(‖c‖ ^ 2 - 1) • Pi.single 𝔰.k₀ 1) ?_).imp fun u f ↦
-    (exists_toBesselH_eq (unitriGroup_inf_floorGroup_last.le
-    (inv_mul_mem_of_orbitPoint_eq (mul_mem (embedH_mem_floorGroup u) cellChart_mem) h
-    (by simpa [e, -splitGram, -middleGram, hc, floorGroup_apply h]
-    using f)))).imp fun _ ↦ eq_mul_of_inv_mul_eq
-  simp [← ofReal_mul, *]
-
 /-- Polar coordinates on the hyperboloid h(v, v) = −1 of V_ϱ, for k = |κ| > 1: σ ↦ σ⁻¹z carries
 the law of w_ϱ(c)⁻¹h, under `cellDensity`(c) dc and Haar probability on U(X₀), to the quadric
 measure δ^(ϱ). -/

@@ -107,14 +107,6 @@ lemma isAdmissible_of_cyclotomicGp_zpow : (∀ g x, ρ g x = (χ g ^ c).1 • x)
   (isAdmissible_of_one_tmul_mem_span (ρ := 1) (by simp [fixedPeriods, mem_span_of_mem])).tate_twist
   _
 
-/-- For a homomorphism φ: Γ' → Γ and a filter F on Γ', the invariants along F for (j∘φ, ρ∘φ)
-span B⊗T if and only if the invariants along the image filter φ(F) for (j, ρ) do. -/
-lemma isAdmissible_comp_iff h {F} : IsAdmissible (𝒥 := ⟨toGp.comp φ, h⟩) (ρ.comp φ) F ↔
-  IsAdmissible ρ (F.map φ) := .rfl
-
-lemma map_nearOne (hi : Function.Injective 𝒥.toGp) h : nearOne _ (𝒥 := ⟨toGp.comp φ, h⟩).map φ =
-  nearOne Γ := (comap_map hi).symm.trans (map_comap_of_mem (h.1.mem_nhds (one_mem _)) ▸ rfl)
-
 /-- If ρ is potentially crystalline for j: Γ → G_p and φ: Γ' → Γ is a homomorphism such that j∘φ
 has open image in G_p, then ρ∘φ is potentially crystalline for j∘φ. -/
 lemma IsPotCrys.comp {h} : IsPotCrys ρ → IsPotCrys (𝒥 := ⟨toGp.comp φ, h⟩) (ρ.comp φ) := .mono
@@ -168,13 +160,3 @@ lemma IsPotCrys.exists_isHodgeTateFrame (h : IsPotCrys ρ) (γ : R →ₐ[_] _) 
   k, P, _, _, E, _⟩ ↦ (fun H ↦ ⟨.map thetaBdR P.unit, k, H, hasJumps_of_rows e _ _ (H.mono fun _ ↦
   inv_mul_apply_of_isHodgeTateFrame)⟩) (funext (exists_algHom_lift γ).choose_spec ▸ E.mono fun _ ↦
   isHodgeTateFrame_of_hodgeMatrix)
-
-/-- Let j have open image, R be algebraic over Z_p, and T be finite free over R and potentially
-crystalline. Then at each γ: R → C_p the jumps of T, with multiplicity, form a multiset of
-cardinality the rank of T.
-
-Known result: Potentially crystalline representations, Hodge–Tate weights, Weil–Deligne
-Frobenius. -/
-lemma IsPotCrys.exists_hasJumps (h : IsPotCrys ρ) [Free R T] [Module.Finite R T] γ : ∃ J, J.card =
-  finrank R T ∧ HasJumps ρ γ J := let :=
-    γ.domain_nontrivial; (h.exists_isHodgeTateFrame (finBasis ..) γ).rec (by bound)

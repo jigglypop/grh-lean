@@ -81,16 +81,3 @@ lemma exists_fixed_orthonormal_frame (u : IsUnit Y) (h₁ : Yᴴ = Y) (h₂ : Y.
     (by simp) τ.map_one rfl (by simp_all [← charpoly_map]) bot_le (by simpa)
   (by simpa)).elim fun y ⟨_, _, c⟩ ↦ have := c (Y - 1).aeval_self_charpoly
   ⟨_, (y.aeval (Y - 1))ᴴ, rfl, by simp_all [conjTranspose_map _ hτ, map_aeval_matrix]⟩
-
-/-- Hilbert 90 for the unitary group at level m: under the hypotheses on O and τ of
-`exists_fixed_orthonormal_frame`, with m* = m and τ tame at level m, a unitary s ≡ 1 mod m of
-twisted norm 1 is g · τ(g)⁻¹ with g unitary, g ≡ 1 mod m. -/
-lemma unitary_hilbert90_at_level (s : U 1) (sM : star m = m) (t : IsTameAtLevel τ p m) (hs :
-  s.1.1 = 1 + m • Y) (hN : (twistedNorm (mapEnd hτ) p s).1.1 = 1) : ∃ g W, s * mapEnd hτ g = g ∧
-  g.1.1 = 1 + m • W := by
-  choose k _ H _ using
-    t.hilbert90_gl (.inr hO) _ hs (by ext1; erw [← map_twistedNorm (U 1).subtype] <;> tauto)
-  choose g _ _ a b using exists_fixed_orthonormal_frame hO he hc uc hτ (star k * k).isUnit (by simp)
-    (by simpa [conjTranspose_map _ hτ, ← inv_val_eq_conjTranspose] using congr($Hᴴ * $H))
-  use of isUnit_one (k * g) (by simpa using b)
-  simp [Units.ext_iff, U.map, ← mul_assoc, H, a]; simp [*, mul_add, ← smul_add]

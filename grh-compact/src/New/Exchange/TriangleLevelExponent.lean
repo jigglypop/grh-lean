@@ -1,6 +1,6 @@
 import New.Exchange.ExchangeTheorem
 import New.Exchange.CharacterLiftNorm
-import New.Rows.LineArithmetic
+import New.Columns.SizeEstimates
 import New.Seesaw.PairTensorData
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.
@@ -20,91 +20,11 @@ open Circle Complex Finset Fintype LValueData Parameters LevelPlaces
 
 variable {P D} (ϑ : D.TameChar) {p : @Data.Pair P D}
 
-/-- F(ϑ′) = Σ c_a ϑ′(u_a) for all tame ϑ′ with the modulus Q of ϑ, for finitely many points u_a
-of U(1)(𝔸) and c_a integral at all l prime to Q. -/
-def Data.TameChar.IsIntegralMeasure (F : D.TameChar → ℂ) :=
-  ∃ (α : Type) (_ : Fintype α) (u c : α → _),
-  (∀ a, c a ∈ integralAway ϑ.levelNorm) ∧ ∀ ϑ', ϑ'.Q = ϑ.Q → F ϑ' = ∑ a, c a * ϑ'.toAutChar.1 (u a)
-
-/-- If the function F of tame characters is an integral measure for ϑ
-(`Data.TameChar.IsIntegralMeasure`), then so is ψ ↦ |F(ψ)|². -/
-lemma Data.TameChar.IsIntegralMeasure.norm_sq {F} : ϑ.IsIntegralMeasure F →
-  ϑ.IsIntegralMeasure (‖F ·‖ ^ 2) := fun ⟨α, _, u, c, a, b⟩ ↦ ⟨_,
-  inferInstance, fun (x, y) ↦ u x * (u y)⁻¹, _, fun x ↦ mul_mem (a x.1) fun l ↦ (a x.2 l · <| ·.comp
-  _), fun _ e ↦ by simp [*, ← mul_conj', univ.sum_mul_sum, sum_prod_type, ↓coe_inv_eq_conj]; ac_rfl⟩
-
-/-- If F is an integral measure (`Data.TameChar.IsIntegralMeasure`) at the trivial tame character 1,
-then
-|ι F(1)| ≤ 1 for every prime l and every isomorphism ι from ℂ to the algebraic closure of
-ℚ_l. -/
-lemma Data.TameChar.IsIntegralMeasure.norm_apply_one_le {F l} [Fact l.Prime]
-  (ι : ℂ ≃+* PadicAlgCl l) : (@one P D).IsIntegralMeasure F → ‖ι (F one)‖ ≤ 1 := fun ⟨_, _, _, _, a,
-  b⟩ ↦ by simpa [b, twist_one_spec, ← map_sum] using!
-    ((@embValRing l _ ⟨complexToCp ι⟩).sum_mem fun _ _ ↦
-  a _ l (by simp [levelNorm, twist_one_spec]) (complexToCp ι))
-
 namespace Data.Pair
 
 instance {l} [D.HasLogUpper D.t l] : D.HasLogUpper p.z l := D.hasLogUpper_of_le p.7.2
 
 variable {n} [Fintype n] (H : p.HasLiftRank n) (ϑ : D.TameChar) (s : ℤˣ)
-
-/-- κ₀^|n| times the indicator modulo MQ (`AuxPair.levelIndicator`) of integral vectors congruent to
-the chosen basis vector e_ι at M and with ι-th coordinate 1 at Q, on the vacuum; κ₀ =
-`Parameters.vacuumScale`. -/
-noncomputable def pointDatum := P.vacuumScale D.s ^ card (n × Unit) • vacuumDatum (stdSpace ..)
-  (stdSpace ..) _ (lValueData H ϑ).auxPair.levelIndicator
-
-/-- The jets `LValueData.kernelValue` of the pair p twisted by ϑ, at scale π̄·per, on the point
-datum `Data.Pair.pointDatum`: a function on U(1) × U(2z) at finite points. Here π =
-`Data.piG` and per = `Parameters.jetScale`. -/
-noncomputable abbrev pointKernel :=
-  (lValueData H ϑ).kernelValue (star ↑D.piG * P.jetScale D.s) (pointDatum H ϑ)
-
-/-- For |n| = 2z ≥ 4, Ξ_ϑ(h) is the sum of the jets `Data.Pair.pointKernel` at (u·k_A, h), over
-representatives u of the classes of U(1) at principal level at the chosen places above g and
-A in ∏_{w∈Q} k_w^×, with k_A = `LevelPlaces.twistLift` A. -/
-lemma trivialLift_apply h : trivialLift H ϑ h = ∑ c : StdClasses (n :=
-  Unit) D.chosenLevel × TwistGL _ Unit, pointKernel H ϑ (c.1.out * (D.levelPlaces ϑ).twistLift c.2)
-  h := by erw [apply_eq_evalForm, map_smul, map_classSum, classSum,
-  funext (D.classAut_eq_bot_of_le_chosenLevel
-  le_rfl (by simpa using D.nat_le_of_hasLogBound))]; simp [smul_sum, kernelValue, pointDatum,
-  schurJet_jetSeries_eq_smul (isLiftWeight _) (_ * _), sum_prod_type, smul_smul, rep_apply_apply,
-  kernelForm, Matrix.sum_mulVec, boxes, AuxPair.upsilon_eq_sum,
-  ↓← apply_eq_evalForm]; simp [AuxPair.κ, mixedWeight, (lValueData H ϑ).one_lt_card]; rfl
-
-/-- If the prime l is coprime to the norm of every place in Q(ϑ), then
-`Data.Pair.denomBound` times the jet
-`Data.Pair.pointKernel` at (g, h) is integral at h: its gauge `weylGauge` for any embedding j of ℂ
-in ℂ_l is at most 1. -/
-lemma weylGauge_pointKernel_le_one {l} [Fact l.Prime] {j : PadicPlace l} g h (hl :
-  l.Coprime ϑ.levelNorm) : weylGauge _ 0 h ((p.denomBound : ℂ)
-  • pointKernel H ϑ g h) ≤ 1 := by simpa +contextual [weylGauge, weylRep, schur_eq_one] using!
-  (mem_raises_of_dvd (pointDatum H ϑ) (hκ := isLiftWeight _) (ha := a_hasWeight _) (hb :=
-  b_hasWeight _) (K := ⊤) (smul_vacuumDatum_mem_standardData norm_mul_gProd_pow_mem_modulus
-  (by grind [AuxPair.levelIndicator, one_mem, zero_mem]) hl) norm_star_piG_le_one
-  (by simp [denomBound, boxes, AuxPair.κ, mixedWeight, (lValueData H ϑ).one_lt_card, ← H.1]) _ _ 1)
-
-/-- One group ring element gives all twists of a modulus: the normalised values
-`Data.Pair.intAlgPart` at the tame characters ϑ′ of modulus Q(ϑ) are Σ c_a ϑ′(u_a), with u_a,
-c_a free of ϑ′ and c_a integral at primes prime to Q.
-
-Known result: Integral group-ring elements interpolating twisted Hecke L-values, with norm
-relations. -/
-lemma isIntegralMeasure_intAlgPart : ϑ.IsIntegralMeasure (intAlgPart H) := let g (a : StdClasses
-    (n := Unit) D.chosenLevel × TwistGL _ Unit) := a.1.out * (D.levelPlaces ϑ).twistLift a.2
-  ⟨_ × _, _, fun x ↦ G.det (s := 1) ((1, g x.2) / (1, g x.1)), _, fun x l _ hl j ↦
-    (@embValRing _ _ ⟨j⟩).1.mul_mem (smul_classSum_mem _ (D.card_classAut_dvd_chosenGroupOrder (K :=
-    (lValueData H ϑ).auxPair.levelGroup) (H.1.trans_le D.nat_le_of_hasLogBound) levelOf_le_Kf)
-    (gramForm_mem_embValRing _ (weylGauge_pointKernel_le_one H (ϑ.pow 0) (g x.2) _ hl) <|
-    weylGauge_pointKernel_le_one H _ (g x.1) · hl))
-    (by simp [hl.norm_natCast_eq_one, -Nat.cast_prod] : ‖j (ϑ.levelNorm ^ (card n - 1))⁻¹‖ ≤ 1), by
-  rintro ⟨⟩ rfl
-  rw [sum_prod_type]; simp [intAlgPart, ← coe_algebraMap, ← inner_self_eq_norm_sq_to_K, inner,
-    LevelForm.innerAt_eq_stdClassSum, mul_sum, sum_div, classSum_sum, ← coe_inv_eq_conj,
-    ← mul_classSum, trivialLift_apply, TameChar.pow, kernelValue, pairWeil_apply,
-    rankTwist, ↓map_div]
-  congr with; congr with; ring!⟩
 
 attribute [local simp] intAlgPart denomBound finite_isChosen twist_one_spec Finset.prod_eq_zero_iff
   NeZero.ne mul_div_mul_left

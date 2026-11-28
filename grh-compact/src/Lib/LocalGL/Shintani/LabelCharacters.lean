@@ -92,26 +92,6 @@ instance : Finite (G ⋊[α] Γ) := .of_equiv _ equivProd.symm
   finMean w + (finMean (u <| inl ·) - finMean (w <| inl ·)) / Nat.card Γ := by simp [↓finMean_equiv
   equivProd.symm, finMean, ite_sub, ← sub_eq_iff_eq_add', ← sum_sub_distrib, field]; rfl
 
-/-- Let Y be a Γ-invariant irreducible character of G, Φ a virtual character of G⋊Γ with
-|Γ|⟨Φ,Φ⟩ = ⟨Φ|G,Φ|G⟩+|Γ|−1 and ⟨Y,Φ|G⟩ = 1+|Γ|m, m ∈ ℤ. Then the function equal to Y on G
-and Φ off G is an irreducible character of G⋊Γ. -/
-lemma IsIrrChar.extend_semidirect (hY : IsIrrChar Y) (hs : ∀ σ g, Y (α σ g) = Y g) {Φ} (v :
-  Φ ∈ virtualChars ℤ _) (h1 : Nat.card Γ * classInner Φ Φ =
-  classInner (Φ ∘ inl) (Φ ∘ inl) + (Nat.card Γ - 1)) (m : ℤ) (ha : classInner Y (Φ ∘
-  inl) = 1 + Nat.card Γ * m) : IsIrrChar fun x : G ⋊[α] Γ ↦ ite (x.2 = 1) (Y x.1) (Φ x) := by
-  have ⟨A, n, B⟩ := hY
-  apply (irreducible_criteria_of_isClassFunction ℤ _).1 (fun x ↦ ite (x.2 = 1) (Y x.1) 0) _ _ _
-    (A.rec (by aesop)) fun χ a z r ↦ ((a.comp inl).exists_classInner_eq A.mem_virtualChars).elim
-    fun N b ↦ (a.exists_classInner_eq v).imp' (· - N * m) fun M d ↦ ?_
-  iterate 4 simp +contextual [A.isClassFunction, isClassFunction_of_mem_virtualChars v,
-    field] at *; grind
-  have e g : χ (inl g) = χ 1 / Y 1 * Y g := by
-    obtain ⟨r, q⟩ := r (inl g), finMean_equiv (.mulRight g) (congrFun rfl) ▸ congr(conj $(B _
-      (a.comp inl).isClassFunction g⁻¹))
-    simp [← finMean_conj, ← A.apply_inv, field] at r z q
-    grind [B Y A.isClassFunction, finMean_eq, sum_eq_zero]
-  simp [*, mul_assoc, field] at *; grind
-
 include R
 
 omit [Finite E] [Finite Γ] [Finite G] in
@@ -264,21 +244,6 @@ attribute [local simp] DescendsTo DescendsOnCoset Hall.evalGL HasCommonLift
 @[simp] lemma DescendsTo.iff_comp_inl_eq_evalGL : DescendsTo Φ F' ↔ (Φ <| inl ·) = F'.evalGL :=
   ⟨by bound, fun h σ s ↦ by simp_all [funext_iff, σ.ext (g := 1) (s.le ⟨·, rfl⟩)]⟩
 
-lemma Lift.exists_lift_of_descendsTo [Finite k']
-    (h : ∀ m, ∃ Φ ∈ virtualChars Z (GalSemidirect k k' (Fin m)),
-  DescendsTo Φ F) : ∃ G : Hall k', Lift Z F G := by
-  choose Φ v e using h; choose X x using fun m ↦
-    exists_eq_evalGL (isClassFunction_of_mem_virtualChars (comp_mem_virtualChars (v m) inl))
-  use fun c ↦ X c.dim c, (⟨Φ ·, by simp_all [funext_iff, -DescendsTo]⟩)
-
-/-- Suppose Gal(k'/k) is trivial, F' on GL_n(k') lies in the Z-span of characters, and F' agrees
-with F on GL_n(k). Then some Φ in the Z-span of characters of GL_n(k') ⋊ Gal(k'/k) descends
-(`DescendsTo`) to F over k and to F' over k'. -/
-lemma exists_descendsTo_of_gal_trivial [Finite k']
-    (u : ∀ σ : Gal(k'/k), σ = 1) (h : F'.evalGL ∈ virtualChars Z
-  (GL n k')) (e : ∀ g : GL n k, F'.evalGL (g.map (algebraMap ..)) = F.evalGL g) :
-  HasCommonLift Z F F' n := ⟨_, comp_mem_virtualChars h (.mk' left (by aesop)), by aesop⟩
-
 /-- If one Z-combination Φ of characters of GL_m(k')⋊Gal(k'/k) descends (`DescendsTo`) to F over k
 and to F' over k', then the dimension m parts of F and F' form a lift over Z in all ranks. -/
 lemma Lift.rankPart_of_descendsTo {m} (l : HasCommonLift Z F F' (Fin m)) : Lift Z (rankPart m F)
@@ -287,10 +252,6 @@ lemma Lift.rankPart_of_descendsTo {m} (l : HasCommonLift Z F F' (Fin m)) : Lift 
 lemma Lift.lift_constOne : Lift Z (@constOne k _) (@constOne k' _) := fun _ ↦ by aesop
 
 @[simp] lemma Lift.one : Lift (k := k) (k' := k') Z 1 1 := rankPart_of_descendsTo (lift_constOne 0)
-
-lemma Lift.evalGL_mem_virtualChars [Finite k] (h : Lift Z F G) :
-  F.evalGL ∈ virtualChars Z (GL n k) := have ⟨_, v, e⟩ := h.exists_descendsTo n
-  DescendsTo.iff_comp_inl_eq_evalGL.1 e.1 ▸ comp_mem_virtualChars v _
 
 lemma Lift.sub (h : Lift R F F') (h' : Lift R G G') : Lift R (F - G) (F' - G') := fun n ↦
   (h' n).rec fun Ψ _ ↦ (h n).imp' (· - Ψ) (by simp_all [sub_eq_add_neg, add_mem]; grind)
@@ -318,31 +279,6 @@ lemma Lift.mul [Finite k]
   _ _ (by grind)) t γ p w] <;> simp +contextual [mul_simClassOf, -not_lt, -mul_ite, -Nat.not_lt,
     sum_comm, card_fin_lt_of_le ∘ mem_Iic.1, finrank_quotient, (finrank_le _).trans]
 
-lemma Lift.mulMu [Finite k]
-    (h : Lift R F F') : Lift R F.mulMu F'.mulMu := fun m ↦ ((by induction m <;> grind
-  [isUnit_constOne, one, sub ‹_› (sub (lift_constOne.mul ‹_›) one)] : Lift R (moebius + (1 -
-  constOne) ^ m.succ * -moebius) (moebius + (1 - constOne) ^ m.succ * -moebius)) m).rec fun Φ _ ↦
-  (h m).imp' (· * Φ) (by simp_all [mul_mem,
-  mul_apply_eq_zero_of_dim_lt (n := 0) (one_sub_constOne_pow_eq_zero _)]; grind)
-
-lemma Lift.rankPart_mulMu_mul_constOne [Finite k]
-    {m} (h : Lift R F F') : Lift R ((-1 : ℂ) ^ m • rankPart m
-  (F.mulMu * constOne)) ((-1 : ℂ) ^ m • rankPart m (F'.mulMu * constOne)) := by
-  obtain ⟨l, _ | _⟩ := rankPart_of_descendsTo (h.mulMu.mul lift_constOne m),
-    m.even_or_odd <;> simp [*]
-  simpa using (l.sub l).sub l
-
-seal Finset.univ Finset.sum Finset.prod in
-lemma exists_norm_char_semidirect {S} [Monoid S] [Finite S] α (ν : S →* ℂ) : ∃ ϑ, IsChar ϑ ∧
-  (∀ s : Sˣ ⋊[α] Gal(k'/k), ϑ s
-  = ∏ τ, ν (α τ s.1)) ∧ ∀ σ, HasFixedField k σ → DescendsOnCoset rightHom σ inl ϑ (ν ·.1) :=
-  ⟨_, isChar_monoidHom ⟨⟨_, by simp⟩, fun a b ↦ by simp [← Equiv.prod_comp (.mulRight a.2) (ν <| α ·
-  b.1)]⟩, fun _ ↦ rfl, fun σ s t _ e p ↦ .trans (by
-  simp [pow_injOn_Iio_orderOf, ← IsCyclic.image_range_orderOf fun τ ↦
-    (IntermediateField.fixingSubgroup_fixedField _).le fun x ↦
-    (s.ge (x.2 ⟨σ, 1, rfl⟩)).rec (by bound)]; induction orderOf σ <;> cases e <;>
-  simp_all [pow_add, prod_range_succ, ↓← map_pow]) (congrArg (ν ·.1) p)⟩
-
 open Module Algebra TensorProduct LinearMap FiniteField
 variable (k k' : Type*) {K L} {m : _} [Field k] [Field k'] [Algebra k k'] [Finite k] [Finite k']
   [Field K] [Algebra k K] [Algebra k' K] [IsScalarTower k k' K] (θ : MulChar K ℂ)
@@ -356,52 +292,6 @@ lemma simClassOf_leftMulMatrix {m : ℕ} {A} [Ring A] [Algebra k A] [Finite A]
 attribute [local simp] classInner simClassOf_leftMulMatrix Hall.evalGL leftMulMatrix_eq_repr_mul
   DescendsOnCoset add_eq_zero_iff_neg_eq DescendsTo
 
-seal Finset.univ Finset.sum Finset.prod in
-/-- Let [L:k] = m and φ : k'⊗L → K be a k'-algebra map. Some character Φ of GL_m(k')⋊Gal(k'/k)
-descends (`DescendsTo`) to C_θ·μ over k, and to every X over k' with ⟨X, B⟩ in rank m the mean
-over units t of conj θ(φ(∏_τ τt))·B(t), for all B. -/
-lemma exists_torus_induced_descendsTo (r : finrank k L = m) (φ : k' ⊗[k] L →ₐ[k'] K) : ∃ Φ :
-  GalSemidirect k k' (Fin m) → ℂ, IsChar Φ ∧ DescendsTo Φ (greenCuspidal k θ).mulMu ∧ ∀ X, (∀ B,
-  rankInner m X B = finMean fun t : _ˣ ↦ conj (θ (φ (∏ τ : Gal(k'/k), Algebra.TensorProduct.map
-  τ.toAlgHom (.id k L) t.1))) * B (simClassOf (mulLeft k' t.1))) → DescendsTo Φ X := by
-  let b := finBasisOfFinrankEq k L r; let B := TensorProduct.basis k' b; have := fintypeOfFintype B
-  let g (σ : Gal(k'/k)) := congr σ (1 : Gal(L/k))
-  have q σ x j : B.repr (g σ x) j = σ (B.repr x j) := by induction x <;> aesop
-  let β := MonoidHom.mk' (Units.mapEquiv <| g · |>.toMulEquiv) (by aesop (add simp B.ext_elem_iff))
-  let ⟨ϑ, a, u, w⟩ := exists_norm_char_semidirect β (θ.comp φ)
-  refine ⟨induceClassFn _ (SemidirectProduct.map (Units.map (leftMulMatrix B).1.1) (.id _)
-    fun σ ↦ by ext; simp [galActionGL, β, ← q, B, g, Units.mapEquiv]) ϑ, isChar_of_mem_virtualChars
-    (induceClassFn_mem_virtualChars rightHom_surjective a.mem_virtualChars), fun σ s ↦ .induce
-    (exists_isRootChoice_GL s).choose_spec.1 a.isClassFunction (Units.map (leftMulMatrix b).1.1)
-    (fun _ ↦ by ext <;> simp [B]) (exists_isRootChoice (g σ) (by tauto) (by tauto)
-    (Units.map_injective includeRight.injective) fun x ↦ ⟨by rintro ⟨_, rfl⟩; ext; simp [β, g],
-    fun h ↦ ?_⟩).choose_spec.1 (w σ s · <| ·.map _) evalGL_conj fun _ c ↦ (exists_eq_evalGL
-    c).choose_spec ▸ classInner_evalGL.trans ?_, fun X h σ s ↦ .induce (exists_isRootChoice_GL
-    s).choose_spec.1 a.isClassFunction (·.map (leftMulMatrix B)) (f := ϑ ∘ inl) ?_ (r' :=
-    inl) ⟨inl_injective, ?_, ?_, ?_⟩ ?_ evalGL_conj fun _ c ↦
-    (exists_eq_evalGL c).choose_spec ▸ classInner_evalGL.trans (by aesop)⟩
-  · choose c hc using (s.ge <| q σ x · ▸ congr(B.repr $h _))
-    have : 1 ⊗ₜ ∑ i, c i • b i = x.1 := B.ext_elem (by simpa [B, Finsupp.single_apply])
-    exact ⟨.mk0 _ (x.ne_zero <| by simp [← this, ·]), Units.ext this⟩
-  iterate 5 simp_all [range_inl_eq_ker_rightHom, σ.ext (g := 1) (s.le ⟨·, rfl⟩)]
-  simpa [← r, rankInner.eq_1, mul_right_comm, mul_assoc] using
-    rankInner_greenCuspidal_mulMu θ ((AlgHom.liftEquiv ..).2 φ) _
-
-/-- Known result: The Brauer lift is a virtual character; cuspidal times Steinberg is induced from a
-torus. -/
-lemma exists_lift_brauerLift [IsAlgClosed K] : ∃ B : Hall k', Lift ℤ (brauerLift k θ) B :=
-  ⟨_, by simpa using ((Lift.exists_lift_of_descendsTo (F := -greenCuspidal k θ) fun m ↦ (m.succ.rec
-  ⟨_, _, .lift_constOne, nofun⟩ fun _ ⟨_, _, h, e⟩ ↦ ⟨_, _, .mul ((Lift.exists_lift_of_descendsTo
-  (·.casesOn ⟨0, by simp [greenCuspidal_eq_zero_of_dim_lt_one]⟩ fun _ ↦
-  (exists_torus_induced_descendsTo _ _ θ (finrank_extension ..)
-  ((AlgHom.liftEquiv ..).1 IsAlgClosed.lift)).imp fun _ ↦ .imp (·.mem_virtualChars)
-  (·.1))).choose_spec.sub ((h.mul .lift_constOne).sub h).mulMu) .lift_constOne,
-  add_mul (brauerLift k θ).mulMu .. ▸ mul_apply_eq_zero_of_dim_lt (n := 0) (by
-  peel mul_apply_eq_zero_of_dim_lt e (one_sub_constOne_pow_eq_zero 1); simp_all [sub_eq_add_neg,
-    add_mul, mul_add, mulMu]; grind) nofun⟩
-  : ∃ J J', Lift (k' := k') ℤ J J' ∧ ∀ c, c.dim < m.succ → (greenCuspidal k θ + J :) c = 0).elim
-  fun _ ⟨_, l⟩ ↦ (l.1 m).imp (by aesop)).choose_spec.mul .lift_constOne)⟩
-
 end
 
 open Polynomial Hall Classical
@@ -411,74 +301,4 @@ variable {k K n r} [Field k] [Finite k] [Field K] [Algebra k K] (T) [IsFaithfulM
 attribute [local simp] skew_mul skew_of_isCuspidal isCuspidal_greenTau rankInner_greenTau IsLabel
   Irreducible.ne_one Monic.def irreducible_X_sub_C
 
-/-- For T injective and χ a multiplicative character of k, the class function attached to the
-label X − x_χ equals χ∘det in dimension 1 and zero in other dimensions. -/
-lemma labelChar_X_sub_C χ : labelChar T (Polynomial.X - C (charName T χ).1 : k[X]) =
-  (detChar χ).rankPart 1 := by
-  ext _ g
-  have (η : K → ℂ) := mul_apply_eq_zero_of_dim_lt (greenCuspidal_eq_zero_of_dim_lt_one η)
-    (one_sub_constOne_pow_eq_zero 1) (simClassOf g)
-  simp_all [greenTau, epsilon_singleton, detChar, -map_mul, mul_sub, add_eq_zero_iff_eq_neg,
-    ← map_neg, aroots, thetaChar_charName,
-    g.charpoly_natDegree, congr(aroots $(g.charpoly_monic.eq_X_add_C _) K)]
-
 include hc
-
-/-- For T injective, a label c of degree r that splits over k is the product of X − x_{χ_i} for
-some r multiplicative characters χ_i of k, where x_χ is the element naming χ. -/
-lemma IsLabel.exists_eq_prod_of_splits (h : ∀ x : K, aeval x c = 0 → x ^ .card k = x) : ∃ χ :
-  Fin r → _, c = ∏ i, (Polynomial.X - C (charName T (χ i)).1) :=
-  h |> hc.induction_irreducible_mul K (by bound) fun _ _ _ _ m i z e h _ ↦ (h (by aesop)).imp'
-  (Fin.append fun _ ↦ (charName T).symm (-.mk0 _ z)) (by simp +contextual [Fin.prod_univ_add,
-  ← m.eq_X_add_C, Nat.dvd_one.1 ((root_pow_card_pow_eq_self_iff i e).1 (by aesop))])
-
-lemma rankPart_labelChar : (labelChar T c).rankPart r = labelChar T c := funext
-  (hc.induction_irreducible_mul K (by simp) (by
-  intro _ _ _ _ _ _ _ _ _ x; simp_all; exact fun _ ↦ .symm (finsum_eq_zero_of_forall_eq_zero
-  fun U ↦ by grind [U.1.finrank_quotient_add_finrank, dim_simClassOf, greenTau_eq_zero_of_dim_ne,
-  simClassOf_out x])))
-
-lemma skew_greenTau_labelChar_eq_zero {d e} (i : Irreducible P) : IsLabel e P → e = d → ¬P ∣ c →
-    skew d (greenTau T P) (labelChar T c) = 0 := hc.induction_irreducible_mul K (by grind [skew_mul
-  (F := 1), isCuspidal_greenTau, i.natDegree_pos, IsLabel]) (by aesop (add simp i.prime.dvd_mul))
-
-lemma rankInner_labelChar_mul_constOne : c.eval 1 ≠ 0 → ∀ A, rankInner r (labelChar T c)
-  (A * constOne) = rankInner r (labelChar T c) A := hc.induction_irreducible_mul K
-  (by simp [rankInner]) (by simp_all [rankInner_mul_eq_rankInner_skew greenTau_eq_zero_of_dim_ne])
-
-/-- Orthonormality: for T injective and labels c, c' of degree r, the inner product in dimension
-r of Ξ_c and Ξ_{c'} is 1 if c = c' and 0 otherwise.
-
-Known result: Green's characters of GL_n(F_q) and the parabolic-induction ring. -/
-lemma rankInner_labelChar : ∀ c', IsLabel r c' → rankInner r (labelChar T c) (labelChar T c') =
-  ite (c = c') 1 0 := hc.induction_irreducible_mul K
-  (by simp_all [rankInner]) fun P _ _ _ _ i _ _ _ c' ↦ by
-  obtain _ | ⟨_, rfl⟩ := em' (P ∣ c') <;> simp_all [rankInner_mul_eq_rankInner_skew
-    greenTau_eq_zero_of_dim_ne, skew_greenTau_labelChar_eq_zero, squarefree_mul_iff,
-    i.ne_zero, i.isRelPrime_iff_not_dvd, natDegree_mul']
-  simp [rankInner]; tauto
-
-omit hc in
-/-- Green's theorem: for T an injective multiplicative character of the algebraically closed K
-and c a label of degree |n|, the class function Ξ_c is an irreducible character of GL_n(k).
-
-Known result: Green's characters of GL_n(F_q) and the parabolic-induction ring. -/
-lemma IsLabel.isIrrChar_labelChar (hc : IsLabel (Fintype.card n) c) :
-  IsIrrChar ((labelChar T c).evalGL (n := n)) := by
-  apply (irreducible_criteria_of_isClassFunction ℤ evalGL_conj).1 (labelChar T c).evalGL evalGL_conj
-    _ _ (labelChar_degree_bounds K hc).1 fun _ a _ _ ↦ a.exists_classInner_eq
-    (hc.induction_irreducible_mul K ⟨1, by simp⟩ (by
-    intros; simp_all; casesm Exists _; exact ⟨_, (exists_lift_brauerLift
-    ..).choose_spec.rankPart_mulMu_mul_constOne.mul ‹_›⟩) : Exists (Lift _ (labelChar T
-    c))).choose_spec.evalGL_mem_virtualChars <;> grind [rankInner_labelChar, classInner_evalGL]
-
-/-- For T injective and c a label, the class function Ξ_c, the product of the τ_P over the monic
-irreducible factors P of c, is in every dimension a combination of characters with natural
-number coefficients. -/
-lemma lift_labelChar_self : Lift ℕ (labelChar T c) (labelChar T c) :=
-  rankPart_labelChar T hc ▸ .rankPart_of_descendsTo (exists_descendsTo_of_gal_trivial
-  (by subsingleton) (IsLabel.isIrrChar_labelChar _ (by simpa)).1.mem_virtualChars (by simp))
-
-lemma skew_detChar_labelChar_eq_zero {χ} : c.eval (charName T χ).1 ≠ 0 →
-  skew 1 ((detChar χ).rankPart 1) (labelChar T c) = 0 :=
-  by simp_all [← labelChar_X_sub_C T, dvd_iff_isRoot, skew_greenTau_labelChar_eq_zero]

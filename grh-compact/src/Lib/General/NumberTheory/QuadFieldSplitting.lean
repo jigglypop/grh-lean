@@ -59,13 +59,6 @@ lemma QuadField.eq_map_c₀_pow_iff n x : x = φ (c₀ d) ^ p ^ n ↔ 2 * x - 1 
   simp [← iterateFrobenius_def, IsUnit.mul_right_inj, map_ofNat, *, CharP.isUnit_ofNat_iff,
     p.prime_dvd_prime_iff_eq, Fact.out]
 
-/-- The number q: p² if (p/d) = −1, and p otherwise. -/
-abbrev primeNorm (d p : ℕ) [Fact d.Prime] := ite (chiK d p = -1) (p ^ 2) p
-
-/-- The number ρ_p: 1/(p² − 1) if (p/d) = −1, 1/(2(p − 1)) if p = d, and 1/(p − 1) otherwise. -/
-noncomputable def nonsplitWeight (d p : ℕ) [Fact d.Prime] : ℝ :=
-  (1 + chiK d p ^ 2) / 2 / (primeNorm d p - 1)
-
 lemma chiK_cases (d p : ℕ) [hp : Fact p.Prime] [Fact d.Prime] :
     p = d ∧ chiK d p = 0 ∨ p ≠ d ∧ (chiK d p = 1 ∨ chiK d p = -1) := by
   simp [chiK, quadraticCharFun]; grind [prime_ne_zero, natCast_self d]

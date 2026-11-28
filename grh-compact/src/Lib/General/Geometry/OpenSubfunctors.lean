@@ -121,9 +121,6 @@ lemma IsOpenSub.inf {W} (h : IsOpenSub V) (h' : IsOpenSub W) : IsOpenSub (V ⊓ 
 
 lemma IsOpenSub.preimage (h : IsOpenSub V) u : @IsOpenSub _ _ Y (V.preimage u) := by aesop_cat
 
-lemma IsOpenSub.whisker_restrictAlg {E} [CommRing E] [Algebra k E] (h : IsOpenSub V) :
-  IsOpenSub (V.whisker (restrictAlg k E)) := fun _ x ↦ (h _ x).imp fun _ H _ _ ↦ H _ _
-
 @[simp] lemma map_map_structureMap z : X.map φ (X.map structureMap z) = X.map structureMap z :=
   X.map_comp_apply .. ▸ by rcongr
 
@@ -133,20 +130,9 @@ lemma isOpenSub_offPoints [IsSepFunctor X] {s : Set _} [Finite s] :
   use s.toFinite.toFinset.inf J, by simp_all [ComesFromPoints, IsField.isDomain,
     (ker_isPrime _).inf_le']
 
-lemma isOpenSub_offDiagonal [IsSepFunctor X] : IsOpenSub (offDiagonal X) :=
-  isOpenSub_fieldLocus fun _ ⟨x, y⟩ ↦ by peel IsSepFunctor.exists_ideal _ x y; tauto
-
 lemma mem_offDiagonal_of_ne [IsSepFunctor X] (k : IsField A) {x y} (e : x ≠ y) : (x,
   y) ∈ offDiagonal X A := (IsSepFunctor.exists_ideal _ x y).elim fun _ H _ _ _ ↦ let := k.toField
   (H ..).1.mt (by simpa [LE.le, *] using H _ (𝟙 A))
-
-/-- Let Θ: C → k-algebras and T ⊂ X∘Θ be such that each field point of X lies in an open O with
-O∘Θ ⊂ T. Then for y in X(Θc) and m maximal in Θc, some f ∉ m has y in T wherever f becomes a
-unit. -/
-lemma isLocallyEverything_of_open_cover {Θ : C ⥤ _} {T} (H : ∀ K, IsField K.1 → ∀ x, ∃ O,
-  @IsOpenSub _ _ X O ∧ x ∈ O K ∧ O.whisker Θ ≤ T) : IsLocallyEverything (Θ ⋙ forget₂ ..) T :=
-  fun _ y m _ ↦ have := (Quotient.field m).toIsField
-  (H _ this _).elim fun _ ⟨o, p, _⟩ ↦ (o.exists_basicOpen (ofHom (mkₐ ..)) y this p).imp (by aesop)
 
 variable (d X)
 

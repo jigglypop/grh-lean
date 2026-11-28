@@ -25,10 +25,6 @@ def Shape.openCell := {Z : 𝔰.FrameMat | det Z ≠ 0 ∧ ‖invCorner Z‖ < 1
 Z⁻¹. -/
 def cornerDefect := 1 - ‖invCorner Z‖ ^ 2
 
-/-- Z lies in Ω (`Shape.openCell`), and ‖Z‖, ‖Z⁻¹‖ (operator norms) and δ^{−1/2} are at most P,
-where δ = 1 − |ξ|², ξ the last diagonal entry of Z⁻¹. -/
-def IsBoundedInCell P := Z ∈ openCell ∧ ‖Z⁻¹‖ ≤ P ∧ ‖Z‖ ≤ P ∧ (√(cornerDefect Z))⁻¹ ≤ P
-
 /-- For a complex number x, the (ϱ+1)×(ϱ+1) diagonal matrix diag(1, …, 1, x). -/
 def diagLast : 𝔰.FrameMat := diagonal (snoc 1 x)
 
@@ -89,26 +85,3 @@ is real-differentiable at Z. -/
 lemma differentiableAt_sectionMatrix : DifferentiableAt ℝ sectionMatrix Z :=
   .comp Z (f := fun Z ↦ (Z, star Z))
   ((differentiableAt_sectionMatrix_uncurry Zᴴ h (by simpa)).restrictScalars ℝ) (by fun_prop)
-
-omit h in
-/-- Let r > 0, P ≥ 8, and let every y within r of Z lie in Ω with ‖y⁻¹‖, ‖y‖, δ(y)^{−1/2} ≤ P.
-Then the matrix of γ_Z has norm ≤ P¹², and its real derivative in Z has norm ≤ 2P¹²/r. -/
-lemma norm_sectionMatrix_le (_ : Z ∈ 𝔰.openCell) {P r} (hr : 0 < r) (hP : 8 ≤ P)
-  (H : ∀ y ∈ ball Z r, IsBoundedInCell y P) :
-  ‖sectionMatrix Z‖ ≤ P ^ 12 ∧ ‖fderiv ℝ sectionMatrix Z‖ ≤ 2 * P ^ 12 / r :=
-  have b {x y} (hp : (x, y) ∈ ball (Z, Zᴴ) r) : _ ∧ ‖sectionMatrix x y‖ ≤ P ^ 12 := by
-    simp [IsBoundedInCell, ← (y - _).l2_opNorm_conjTranspose] at hp H
-    obtain ⟨⟨o, _, _, q⟩, _, o', _, -⟩ := H _ hp.1, (by simp [pi_norm_le_iff_of_nonempty] :
-      ∀ s, ‖diagLast (𝔰 := 𝔰) s‖ ≤ 1 + ‖s‖), by simpa using H _ hp.2
-    use differentiableAt_sectionMatrix_uncurry _ o o'; delta sectionMatrix sectionFrame
-      sectionCoeff; trans; repeat' first
-      | apply_assumption (transparency := .reducible) [mul_le_mul_of_nonneg, norm_add_le_of_le,
-        norm_sub_le_of_le, norm_inclMatrix_le_one, (l2_opNorm_mul ..).trans] | positivity | simp
-              [Injective, norm_cpow_of_imp, ← by simpa using sqrt_eq_rpow] | rfl
-    grw [← (_ : 4⁻¹ * cornerDefect x ≤ ‖_‖), norm_sub_le, norm_mul, o.2, o'.2,
-      sqrt_le_self_iff.2] <;> simp [o]; grw [q, ← sub_nonneg]
-    obtain ⟨t, _, rfl⟩ := exists_nonneg_add_of_le hP; ring; bound
-    grw [← norm_sub_norm_le, norm_mul, o'.2, norm_one]; nlinarith
-  ⟨(b (by simpa)).2, norm_fderiv_le_of_lip' ℝ (by bound) (.mono (ball_mem_nhds Z hr) fun y ↦
-    by simpa [two_mul, ← conjTranspose_sub] using
-    norm_sub_le_of_holomorphic_bdd (Prod.rec @b) (y, yᴴ))⟩

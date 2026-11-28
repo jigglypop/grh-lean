@@ -101,9 +101,6 @@ lemma isSemisimple_of_mu_ne_zero (h : moebius (simClassOf g) ≠ 0) : g.IsSemisi
   ← mul_sum, ← Multiset.map_add, ← aroots_mul, charpoly_endOnSub_mul_endOnQuot,
     ← g.charpoly_natDegree] : greenCuspidal k η + moebius * brauerLift k η = 0)]
 
-lemma greenCuspidal_eq_zero_of_dim_lt_one c : c.dim < 1 →
-  greenCuspidal k η c = 0 := by simp_all [simClassOf_eq_of_dim_zero]
-
 lemma isCuspidal_greenCuspidal : (greenCuspidal k η).IsCuspidal := fun a b _ _ ↦
   simClassOf_out a ▸ simClassOf_out b ▸ (blockAverage_mul ..).trans (by simp_all
   [blockAverage, -simClassOf_out, charpoly_prodMap, mul_add, ← mul_sum, ← sum_mul, mul_assoc])

@@ -29,24 +29,9 @@ instance : DivisibleBy (DiscreteUnits Ω) ℤ := @AddGroup.divisibleByIntOfDivis
 variable {Γ} (b : A →+ B →+ C)
 attribute [local simp] ext_iff LE.le forall_mk funext_iff continuous_prod_of_discrete_right
 
-/-- For a biadditive pairing b : A × B → C and a subgroup L of A, the subgroup of y in B with
-b(x, y) = 0 for all x in L. -/
-def pairingAnnihilator L :=
-  (b.comp (AddSubgroup.subtype L)).flip.ker.copy {y | ∀ x ∈ L, b x y = 0} (by aesop)
-
 instance : TopologicalSpace (A →+ B) := ⊥
 
 instance : DiscreteTopology (A →+ B) := ⟨rfl⟩
-
-/-- Let b : A × B → C be biadditive with C isomorphic to ℚ/ℤ. For a subgroup L of A with
-annihilator L^⊥ in B, #L^⊥·#L = #B·#(L ∩ left kernel of b), infinite orders being read as 0. -/
-lemma card_pairingAnnihilator_mul_card (e : QZ ≃+ C) L : .card (pairingAnnihilator b L) * .card L =
-  .card B * Nat.card ↥(b.ker ⊓ L) := let β := b.comp L.subtype
-  by erw [pairingAnnihilator, β.flip.ker.copy_eq, ← addSubgroupOf_map_subtype, card_subtype _ β.ker]
-     grind [show β.flip.ker.index = β.ker.index by apply dvd_antisymm <;> exact (by_cases (⟨0, ·⟩)
-       fun h ↦ (index_dvd_of_le (by simp)).trans (@card_hom_QZ _ _ (finite_of_card_ne_zero h) ▸
-       card_dvd_of_injective _ (kerLift_injective ((kerLift _).flip.compr₂ e.symm)))),
-       card_mul_index]
 
 section
 
@@ -71,19 +56,4 @@ end
 
 variable [IsProGalois Γ K Ω] (M : DiscreteModule R Γ)
 
-/-- For finite M, the dual M^* = Hom(M, Ω^×): the discrete Γ-module over ℤ of additive maps from
-M to Ω^× (written additively), with (gf)(m) = g f(g⁻¹m). -/
-abbrev DiscreteModule.cartierDual [Finite M] := let W := unitsModule Γ; of ⟨⟨fun g ↦ toIntLinearMap
-    (mk' (comp (W.ρ g) <| comp · (M.ρ g⁻¹) : _ → M →+ W) (by simp)), by simp⟩, by simp⟩ (.congr (by
-                     simp; fun_prop) (leftInverse_invFun coe_injective ∘' _))
-
-/-- For finite M with dual M^* = Hom(M, Ω^×), the cup product Z¹(M^*) × Z¹(M) → H²(Γ, Ω^×) for
-the evaluation pairing (f, m) ↦ f(m). -/
-abbrev DiscreteModule.evalCup [Finite M] := cupProduct _ M.cartierDual M (.id _) (by simp)
-
 variable {M} {N : DiscreteModule R Γ} [Finite M] [Finite N]
-
-/-- The dual of an equivariant map u : M → N of finite modules: the equivariant map Hom(N, Ω^×)
-→ Hom(M, Ω^×) sending f to f ∘ u. -/
-abbrev DiscreteModule.Hom.cartierDualMap (u : M.Hom N) : N.cartierDual.Hom M.cartierDual :=
-  ⟨(compHom' u).toIntLinearMap, by simp [u.isIntertwining]⟩

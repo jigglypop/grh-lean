@@ -22,37 +22,12 @@ attribute [local simp] funext_iff neg_div fieldLe mul_add Real.pi_pos pr_iff isA
   finrank_linearMap sq conj_mul' norm_smul conj_ofNat add_smul mk_eq_add_mul_I
 attribute [local simp ←] exp_add mul_sum integral_conj Real.exp_add zsmul_eq_mul' map_zsmul
 
-/-- Let f have no zero and f(l + z)/f(z) have constant logarithmic derivative for each l in the
-lattice L. Then f(z + l) = f(z)·exp(B(l,z))·f(l)/f(0) for some real-bilinear B, complex-linear in z,
-with Re B symmetric. -/
-lemma exists_factor_of_automorphy (h0 : ∀ z, f z ≠ 0) (D : ∀ l : L, let g := (f <| l + ·) / f
-  ∃ a : V →L[ℂ] ℂ, ∀ z, HasFDerivAt g (g z • a) z) : ∃ B : RealComplexForm V, (∀ᵉ (l ∈ L) (z),
-    f (z + l) = f z * (B l z).exp * f l / f 0) ∧ ∀ u v, (B u v).re = (B v u).re := by
-  choose a D using D
-  obtain ⟨B, rfl⟩ : ∃ B : V →L[ℝ] _, (B ·.1) = a := let F := AddMonoidHom.mk' a (fun l m ↦
-   (smul_right_inj (by aesop)).1 ((D _ 0).unique (by convert (D m 0).mul ((hasFDerivAt_comp_add_left
-      ↑m).2 (D l _)) <;> ext <;> simp <;> grind))); ⟨((finBasis ..).ofZLatticeBasis
-    ..).constrL (F ∘ finBasis ..), by simp [Int.cast_smul_eq_zsmul, ← map_sum]; tauto⟩
-  exact (⟨B, ·, fun u v ↦ have t := eq_top_iff'.1 ‹IsFullRankLattice L›.2.1
-    by induction t u, t v using span_induction₂ <;> simp_all; grind⟩)
-    (by simpa [exp_neg,
-    add_comm, field, *] using fun l ↦ have k z := (D l z).mul (-B l).hasFDerivAt.cexp
-    (is_const_of_fderiv_eq_zero (⟨_, k ·⟩) (k · |>.fderiv.trans (by module)) · 0))
-
 instance : CompactSpace (V ⧸ L.toAddSubgroup) :=
   ⟨range_mk.subst (isCompact_range_of_periodic L _ continuous_mk (by simp))⟩
 
 omit [IsFullRankLattice L] in
 lemma IsPosRiemann.nondegenerate : B.riemannForm.Nondegenerate := .ofSeparatingLeft fun u ↦
   (by simpa [·] using hp.1 u)
-
-omit [IsFullRankLattice L] in
-/-- Positivity of the Riemann form is an open condition on B: if `IsPosRiemann` holds for B, it
-holds for every B' near B. -/
-lemma IsPosRiemann.eventually_add_neg : ∀ᶠ A in nhds 0, IsPosRiemann (B + -A) :=
-  ((isCompact_sphere 0 1).eventually_forall_mem (fun A u ↦ (B - A).riemannForm u (I • u)) _
-  (by aesop (add safe Ioi_mem_nhds)) (by simp [riemannForm]; fun_prop)).mono fun A H ↦ ⟨fun
-  u ↦ (by simpa [smul_comm I, ·] using H (‖u‖⁻¹ • u))⟩
 
 scoped instance IsAppellHumbert.isFullRankLattice_dualLattice :
   IsFullRankLattice B.dualLattice := by rw [RealComplexForm.dualLattice, copy_eq,

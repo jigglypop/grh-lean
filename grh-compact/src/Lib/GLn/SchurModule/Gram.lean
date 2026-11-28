@@ -95,15 +95,6 @@ f(yᵀx), f the highest weight product of leading minors. -/
   sum_coords_nablaBasis (weylKernel_mem_nablaFam X), map_weylKernel, weylKernel_borelMul]) i)) •
   _).trans (sum_coords_nablaBasis (weylKernel_mem_nablaFam X)))))
 
-/-- The Gram matrix `weylGram` does not depend on the labelling of the places: for a bijection p
-from Φ to Ψ, that of (n, κ) is that of the data transported to Ψ, with rows and columns
-reindexed along p. -/
-lemma PolyRep.weylGram_eq_submatrix {Ψ} [Fintype Ψ] κ (p : Φ ≃ Ψ) : weylGram n κ = (weylGram _
-  _).submatrix (p.piCongrLeft' _) (p.piCongrLeft' _) := let e := Prod.map p.symm.sigmaCongrLeft id
-  toLin'.injective (ext_weylEval 0 fun y _ _ ↦ nablaCombination_injective (.trans (toPoly_weylEval
-    _) (by simpa [toPoly, rowSubst, nablaBasis, e, weylKernel, highestPoly, reindex_equiv p.symm,
-    reindex_equiv (p.piCongrLeft' _).symm] using congr(rename e $(toPoly_weylEval (y ∘ e))).symm)))
-
 @[simp] lemma map_toPoly : map φ (toPoly n κ ξ) = toPoly n κ (φ ∘ ξ) := by simp [toPoly, ← C_mul']
 
 include h
@@ -154,14 +145,6 @@ the Gram matrix, with the basis element b_k equals the hook number times the coo
 lemma weylGram_isSymm : (weylGram n κ).IsSymm := .ext fun i j ↦ by
   simpa using
     (fockPairing_comm ..).trans (fockPairing_toPoly_toPoly (Pi.single i 1) (Pi.single j (1 : ℤ)))
-
-/-- The integer Gram matrix times the matrix of Fock pairings ⟨b_i,b_j⟩ of the basis minor
-products equals the hook number times the identity matrix.
-
-Known result: Contravariant form on Weyl's lattice, Fischer product, irreducibility under U(n). -/
-lemma weylGram_mul_fockPairing : weylGram n κ * (of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ i)
-  (nablaBasis ℤ n κ j)) = hookNumber κ (rankAt n) • 1 := ext (by simpa [-zsmul_eq_mul, toPoly,
-  weylGram_isSymm.apply, eq_comm] using fockPairing_toPoly_nablaBasis <| Pi.single · (1 : ℤ))
 
 /-- Over a domain of characteristic zero, for square matrices g_τ, G·S_κ(g) = S_κ(gᵀ)ᵀ·G with G
 the Gram matrix: the Schur matrices of g and gᵀ are adjoint for the bilinear form given by

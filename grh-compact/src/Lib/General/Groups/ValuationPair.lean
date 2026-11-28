@@ -20,11 +20,6 @@ attribute [simp] Matrix.one_apply conjTranspose_fromCols_eq_fromRows_conjTranspo
   fromBlocks_mul_fromRows fromCols_map fromRows_map fromBlocks_multiply fromBlocks_conjTranspose
   fromBlocks_map
 
-/-- Strong induction along an integer weight w on a finite type: if P a follows from P b for all
-b with w b < w a, then P holds everywhere. -/
-lemma Finite.int_weight_induction {ι : Type*} [Finite ι] (w : ι → ℤ) {P : ι → Prop} :
-  (∀ a, (∀ b, w b < w a → P b) → P a) → ∀ a, P a := (wellFounded_of_trans_of_irrefl _).fix
-
 /-- Change of index along a bijection e: α → β. A universal or existential statement over β, and
 a finite sum or product over β, may be rewritten over α by substituting e(x). -/
 lemma reindex_equiv {F α β} [EquivLike F α β] (e : F) : (∀ {p : β → _}, (∀ y, p y) ↔ ∀ x, p (e x)) ∧
@@ -361,10 +356,6 @@ def IsProfiniteRing R [CommRing R] := ∀ x : ℕ → R, ∃! L, ∀ M ≠ 0, �
 /-- The endomorphism of the unitary group {g : gᴴg = 1} over R given by applying entrywise a
 ring endomorphism σ commuting with the involution. -/
 abbrev U.mapEnd {σ} hσ := (map σ hσ : Monoid.End (U (1 : Matrix n n R)))
-
-lemma twistedNorm_conj (τ : G →* G) p {y} (h : τ^[p] y = y) δ : twistedNorm τ p (y⁻¹ * δ * τ y) =
-  y⁻¹ * twistedNorm τ p δ *
-  y := congr(_ * $h) ▸ p.rec (by simp) (by simp_all [List.range_add, mul_assoc])
 
 lemma twistedNorm_mem τ p (h : ∀ k ∈ K, τ k ∈ K) : ∀ {δ}, δ ∈ K →
   twistedNorm τ p δ ∈ K := by induction p with aesop

@@ -22,13 +22,6 @@ def HeightLe c (y : _ → ℂ) := ∃ᵉ (H) (α) (e : ℕ → ℝ), H ≠ 0 ∧
   (∀ ι : PrimePadicIso, ‖ι.2 (H * y ι)‖ ≤ (e ι.1).exp) ∧ ∀ᶠ M in atTop,
   α + ∑ l ∈ range M with l.Prime, e l ≤ c
 
-/-- The product formula for ℚ, in logarithms: for a rational q ≠ 0 whose numerator (in absolute
-value) and denominator are less than M, log |q| plus the sum of log |q|_p over the primes p
-< M is zero. -/
-lemma log_product_formula {M} {q : ℚ} (h : q.num.natAbs ⊔ q.den < M) : log q + ∑ p ∈ range M with
-  p.Prime, log (padicNorm p q) = 0 := have := (congr(log $(Nat.prod_pow_prime_padicValNat · · M ·)))
-  by by_cases q = 0 <;> simp_all [log_prod, padicValRat, padicValInt, sub_mul, q.cast_def, log_div]
-
 variable {c c' : ℝ} {y y' : PrimePadicIso → ℂ}
 
 /-- Monotonicity of the height: if the family y has height at most c, c ≤ c', and |ι(y'_ι)| ≤
@@ -58,20 +51,3 @@ lemma HeightLe.prod {ι s} {c y : ι → _} (h : ∀ i ∈ s, HeightLe (c i) (y 
 terms y_ι^n, has height at most n·c. -/
 lemma HeightLe.pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
   simpa using prod (s := Iio n) fun _ _ ↦ h
-
-/-- Product formula: if the constant family 1 has height at most c, then c ≥ 0.
-
-Heights of families indexed by ℓ-adic embeddings; product formula. -/
-lemma HeightLe.nonneg (h : HeightLe c 1) : 0 ≤ c := by
-  choose H _ _ d _ f _ g using by simpa [HeightLe] using h
-  have := @NumberField.mk _ _ _ (adjoin.finiteDimensional (isAlgebraic_of_padic
-    (by simpa using f ⟨default, ·⟩)).isIntegral)
-  have k {F c} [NormedField F] [CharZero F] [IsAlgClosed F] (e : _ = _) (h : ∀ ι : _ ≃+* F, ‖ι H‖ ≤
-      exp c) := show ‖algebraMap ℚ F (Algebra.norm ℚ (gen ℚ H))‖.log / finrank ℚ ℚ⟮H⟯ ≤ c by grw [
-    Algebra.norm_eq_prod_embeddings, norm_prod, prod_le_prod₀ _ fun σ _ ↦
-    (exists_ringEquiv_extend e ℚ⟮H⟯.val
-    σ.1).choose_spec ⟨H, _⟩ ▸ h _] <;> simp_all [finrank_pos.ne', prod_pos, Subtype.ext_iff]
-  grw [← g _ le_self_add, ← k rfl d, ← sum_le_sum fun l h ↦ @Padic.eq_padicNorm l .. ▸
-    @PadicAlgCl.norm_extends .. ▸ k (@mk_complex_eq_mk_padicAlgCl ..)
-    (f ⟨⟨l, (mem_filter.1 h).2⟩, ·⟩)]
-  simp [← sum_div, field]; rw [log_product_formula (Nat.le_add_left ..), zero_div]

@@ -58,13 +58,6 @@ lemma matrixFourier_matrixFourier y : matrixFourier ψ (matrixFourier ψ f) y =
   ← map_add_eq_mul, @trace_mul_comm a, ← trace_add, sum_comm,
   ← Matrix.add_mul, ← mul_sum, sum_addChar_trace_mul hψ, add_eq_zero_iff_eq_neg]
 
-/-- For a primitive additive character ψ of a finite commutative ring R, every complex function
-f on N × a matrices over R is a linear combination of the characters y ↦ ψ(tr(yu)), u an a ×
-N matrix. -/
-lemma exists_sum_smul_addChar_trace_eq : ∃ c : Matrix a N R → ℂ, ∑ u, c u • (ψ <| trace <| · * u) =
-  f := ⟨_, funext (by simpa using!
-  matrixFourier_matrixFourier hψ fun t ↦ f (-t) / Fintype.card (Matrix a N R))⟩
-
 /-- Matrix Gauss sums over a finite ring: let ψ and χ be primitive, and S(gd) = χ(det g)S(d) on
 square matrices d for invertible g. Then Ŝ(y) = χ⁻¹(det y)Ŝ(1), and Ŝ(1) times the conjugate
 of ∑_v χ(det v)ψ(tr v) equals S(1)·#{matrices}.

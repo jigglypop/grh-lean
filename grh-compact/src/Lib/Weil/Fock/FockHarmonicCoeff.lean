@@ -89,42 +89,4 @@ noncomputable instance : Invertible (complexLinearPart u) :=
     (¬ε · = -1)), U.principalMinor_compl] <;> aesop (add simp [toSquareBlockProp, principalMinor,
     realMultiplier, RingHom.map_det, realAction, (u.1.det_ne_zero)], 1% congr)
 
-lemma harmonic_induction {r : Rel ι ι} (S : Submodule ℂ (MvPolynomial ι ℂ)) (h1 : 1 ∈ S)
-    (h : ∀ j, ∀ P ∈ S, (∀ i, r i j → pderiv i P = 0) → X j * P ∈ S) P (hP : ∀ i j, r i j → pderiv
-    i (pderiv j P) = 0) : P ∈ S := P.sum_homogeneousComponent ▸ sum_mem (by
-  rintro n -; induction' n with n i generalizing P; aesop
-  rw_mod_cast [← S.smul_mem_iff (NeZero.natCast_ne n.succ ℂ),
-    ← (homogeneousComponent_mem ..).sum_X_mul_pderiv]
-  convert sum_mem fun j _ ↦ h j _ (i (P.pderiv j) (by grind [_root_.pderiv_comm])) _ <;>
-    simp_all [MvPolynomial.ext_iff])
-
-attribute [local instance] Prop.linearOrder in
-/-- Let u in U(ε) be block diagonal for labels d, A = (`complexLinearPart` u)⁻¹. If ∂_iQ = 0 for
-all i with d_i = d_j, ε_i ≠ ε_j, then ⟨v_{X_jQ}, ω₀(u)v_P⟩ = ∑_i conj(A_ij) ⟨v_Q,
-ω₀(u)v_{∂_iP}⟩. -/
-lemma fockMatrixCoeff_X_mul {d : ι → κ} (hd : ∀ i j, d i ≠ d j → u.1 i j = 0) P {Q j}
-    (h : ∀ i, d i = d j ∧ ε i ≠ ε j → pderiv i Q = 0) : fockMatrixCoeff u (X j * Q) P = ∑ i,
-  (complexLinearPart u)ᴴ⁻¹ j i * fockMatrixCoeff u Q (pderiv i P) := by apply
-                          (congrFun (inv_mulVec_eq_vec rfl) j).symm.trans (sum_congr rfl fun i _ ↦
-  mul_eq_mul_left_iff.2 ((em' _).imp (fun _ ↦ (fockMatrixCoeff_raiseOp_lowerOp u P Q i).elim
-  (by cases Int.units_eq_one_or (ε j) <;> simp_all
-  [← sum_neg_distrib, mulVec, dotProduct] <;> congr! 1 <;> by_cases d ‹_› = d j <;> aesop))
-  (blockTriangular_inv_of_blockTriangular (b := fun i ↦ d i = d j ∧ ε i = ε j) (by aesop_cat) ·)))
-
 variable {ι : Type} [Fintype ι] {ε : ι → _} (u : USign ε)
-
-/-- Let u in U(ε) be block diagonal for labels d, and ∂_i∂_j kill P, Q whenever d_i = d_j, ε_i ≠
-ε_j. Then ⟨v_Q, ω₀(u)v_P⟩ = (det u₋)⁻¹⟨v_Q′, v_P⟩, u₋ the negative block, Q′ = Q under X_j ↦
-∑_i A_ij X_i, A = (`complexLinearPart` u)⁻¹.
-
-Known result: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q). -/
-lemma fockMatrixCoeff_eq_realInner {κ} {d : ι → κ} (hd : ∀ i j, d i ≠ d j → u.1 i j = 0)
-    : let K := {P | ∀ i j, d i = d j ∧ ε i ≠ ε j → pderiv i (pderiv j P) = 0}
-  ∀ Q ∈ K, ∀ P ∈ K, fockMatrixCoeff u Q P = (principalMinor u (ε · = -1))⁻¹ * realInner
-    (polyVector ε (linSubst (complexLinearPart u)⁻¹ Q)) P := by
-  refine harmonic_induction ⟨⟨⟨{Q | _}, ?_⟩, ?_⟩, ?_⟩ (harmonic_induction ⟨⟨⟨{P | _}, ?_⟩, ?_⟩, ?_⟩
-    ?_ fun _ _ _ h ↦ star_inj.1 (by simpa [conj_modelInner, -polyVector_one, rep_apply_apply] using
-    (modelInner_weilRep (realAction ε) u ..).trans (fockMatrixCoeff_X_mul u⁻¹ (by
-    simp [↓U.coe_inv IsHermInvolution.mul_self, signMatrix]; tauto) 1 h))) ?_ <;> simp_all
-    [fockMatrixCoeff_X_mul u hd, ↓← conjTranspose_nonsing_inv] <;> clear * - <;>
-    grind [_root_.pderiv_comm]

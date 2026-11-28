@@ -40,36 +40,6 @@ lemma PolyRep.schur_conjTranspose_weylGram_schur (hF : FitsRanks n n' κ) (w z :
   nablaCombination_weylGramOver_mulVec, rowSubst_rowSubst, ← mulVec_mulVec,
   mulVec_transpose, ↓← det_transpose (_ᴴ * _)])
 
-/-- If the sizes fit κ (`FitsRanks`), there are reals ρ_{τ,i} ≥ 0 with ∑_{i<|n_τ|} ρ_{τ,i} ≤
-∑_{a,b}|z_τ(a,b)|² and ‖S_κ(z)ξ‖² ≤ ∏_τ∏_{i<|n_τ|} ρ_{τ,i}^{λ(τ,i)}·‖ξ‖² for all ξ, where
-λ(τ,i) = ∑_{i<h<|n'_τ|} κ_τ(h) and the norms come from the Gram matrices. -/
-lemma weylNormSq_schur_le (hF : FitsRanks n n' κ) (z : ∀ τ, Matrix (n' τ) (n τ) ℂ) : ∃ ρ :
-  Φ → ℕ → NNReal, (∀ τ, (range (rankAt n τ)).sum (ρ τ) ≤ ∑ a, ∑ b, ‖z τ a b‖ ^ 2) ∧ ∀ ξ, weylNormSq
-    (schur κ z *ᵥ ξ) ≤
-  (∏ τ, ∏ i ∈ range (rankAt n τ), ρ τ i ^ diagramWeight (rankAt n') κ (τ, i)) * weylNormSq ξ := by
-  let := Prop.linearOrder
-  have hA τ := (z τ).posSemidef_conjTranspose_mul_self
-  choose d h2 using (NNReal.canLift.1 _ <| hA · |>.eigenvalues_nonneg ·)
-  choose ρ hρ P using fun τ ↦ univ.induction_on_max_value (d τ) (motive := fun S ↦ ∃ ρ, (range
-    #S).sum ρ = S.sum (d τ) ∧ ∀ A ⊆ S, A.prod (d τ) ≤ (range #A).prod ρ) (by simp) fun a s h _ ⟨ρ,
-    _⟩ ↦ ⟨(·.casesOn (d τ a) ρ), by simp_all [sum_range_succ', add_comm], (·.induction_on_max_value
-    (Eq a) (by simp) (by simp_all [prod_range_succ', mul_comm]; grind [mul_le_mul']))⟩
-  use ρ, (hρ · ▸ by simpa [← real_le_real, h2, conj_mul'] using
-    (hA _).1.trace_eq_sum_eigenvalues.ge.trans_eq sum_comm)
-  have k (M : ℝ) (c : ℂ) h ξ := (Commute.mul_nonneg weylGram_posDef.posSemidef.nonneg (b :=
-    M • 1 - c • schur κ fun τ ↦ diagonal (ofReal ∘ (hA τ).1.eigenvalues)) h (by
-    simp [commute_iff_eq, mul_sub, sub_mul, weylGram_mul_schur]; simp [schur_diagonal_eq_prod])
-    ).posSemidef.re_dotProduct_nonneg (schur κ (star (hA · |>.1.eigenvectorUnitary.1)) *ᵥ ξ)
-  simp [weylNormSq, star_mulVec_dotProduct, schur_conjTranspose_weylGram_schur, hF, mul_assoc,
-    ← star_eq_conjTranspose (star _), mul_sub,
-    sub_mul, ← by simpa [mul_assoc] using (hA · |>.1.spectral_theorem)] at k ⊢; apply k
-  simp [schur_diagonal_eq_prod, ← diagonal_one, le_iff, ← diagonal_smul, ← h2,
-    (hA _).1.det_eq_prod_eigenvalues]
-  norm_cast; grw (transparency := default) [diagramWeight_eq_of_fitsRanks hF, P,
-    (prod_map _ ⟨_, tableau_col_injective ..⟩ _).ge, P] <;> simp +contextual [pow_add,
-    diagramWeight, ← prod_pow_eq_pow_sum, ite_and, prod_pow, field,
-    Finsupp.single_apply, prod_comm, -mem_range]; simp [prod_range (n := rankAt ..)]
-
 attribute [-simp] MonoidHom.coe_range mem_classAut
 
 attribute [local simp] DFunLike.dite_apply classSum mul_assoc
@@ -116,21 +86,7 @@ noncomputable def freeLevelEquiv (h : ∀ g, classAut e.range K g = ⊥) {r : _ 
 
 variable {e ρ χ}
 
-/-- Let e be injective and `HasFiniteType` hold. If additive maps L(g): W → ℂ satisfy
-L(e(γ)xk)(χ(k)ρ(γ)v) = L(x)(v) for all γ, k, the class sum of g ↦ L(g)(δ(g)) is L(x)(v),
-where δ is `deltaForm` at x, v. -/
-lemma classSum_deltaForm (L : G → W →+ ℂ) {x v} (hL : ∀ γ (k : K), L (e γ * x * k) (χ k • ρ γ v) =
-  L x v) : classSum e.range K (fun g ↦ L g ((deltaForm e ρ χ x v).1.1 g)) = L x v := by
-  have t y γ := (hL γ⁻¹ ⟨x⁻¹ * e γ * y, ·⟩)
-  simp_all [-Nat.card_eq_fintype_card, Rat.smul_def]
-  rw [sum_eq_single (DoubleCoset.mk _ _ x), sum_eq_card_nsmul (b := L x v), inv_mul_eq_iff_eq_mul₀
-    (by simp)] <;> grind [card_classAut_out, DoubleCoset.out_eq', sum_eq_zero]
-
 variable [Module.Finite ℂ W]
 
 instance finite_levelSpace_smoothFormRep : Module.Finite ℂ (levelSpace (smoothFormRep e ρ) K χ) :=
   .of_injective _ (eq_of_eq_on_class_reps Quot.out_eq)
-
-lemma finrank_levelSpace_smoothFormRep (h : ∀ g, classAut e.range K g = ⊥) :
-  Module.finrank ℂ (levelSpace (smoothFormRep e ρ) K χ) = .card (DoubleCosets e.range K) *
-  Module.finrank ℂ W := by simp [(freeLevelEquiv _ ρ χ h).finrank_eq]

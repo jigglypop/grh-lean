@@ -31,9 +31,6 @@ lemma isHausdorff_of_injective_pi [IsHausdorff I F] {ι} (f : M →ₗ[S] ι →
   I M := of_injective_iff.1 fun _ _ e ↦ h <| funext fun i ↦ of_inj.1 <|
   (map_of ..).symm.trans <| (congrArg (AdicCompletion.map I (.proj i ∘ₗ f)) e).trans (map_of ..)
 
-lemma isAdicComplete_of_free [IsAdicComplete I S] [Free S M] [Module.Finite S M] : IsAdicComplete I
-  M := {isHausdorff_of_injective_pi I _ (Free.chooseBasis ..).equivFun.injective with}
-
 /-- Let C be I-adically complete, β: F → M have I-adically dense image, and g: F → C satisfy
 g(f) ∈ I^n C whenever β(f) ∈ I^{2n} M. Then g = G ∘ β for some S-linear G: M → C. -/
 lemma exists_adic_extension (g : F →ₗ[S] C) (h₁ : Surjective (mkQ (I • ⊤) ∘ₗ β)) (h₂ : ∀ n,
@@ -77,17 +74,7 @@ lemma Lift.exists_adicBasis {I p z} (hI : I = span {p, z}) [I.IsMaximal] [IsAdic
        (restrictScalars_span S _ mk_surjective _).le <| hs ⟨·, ⟨⟩, rfl⟩)
      all_goals simp [*, ← span_singleton_pow, pow_right_mono, sup_pow_add_le_pow_sup_pow]
 
-/-- The subgroup nX of an abelian group X, for a natural number n. -/
-abbrev nsmulRange n X [AddCommGroup X] := (@nsmulAddMonoidHom X _ n).range
-
 variable {X Y} {S : _} [AddCommGroup X] [AddCommGroup Y] [CommRing S] [Module S X] [Module S Y]
-
-lemma nsmulRange.map_mem (f : X →ₗ[S] Y) {n x} : x ∈ nsmulRange n X →
-  f x ∈ nsmulRange n Y := by aesop
-
-lemma nsmulRange.mem_span_pow_smul_top_iff {p : ℕ} {k x} : x ∈ Ideal.span {(p : S)} ^ k • (⊤ :
-  Submodule S X) ↔ x ∈ nsmulRange (p ^ k) X := by simp [Ideal.span_singleton_pow,
-  Submodule.span_smul_eq, Submodule.mem_singleton_set_smul, ← Nat.cast_smul_eq_nsmul S, eq_comm]
 
 end
 

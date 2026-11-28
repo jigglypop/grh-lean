@@ -49,9 +49,6 @@ lemma mem_Ô_iff {x} : x ∈ Ô E ↔ evalPlaces S x ∈ O ∧
 lemma locProd_O_eq_map_evalPlaces : O = (Ô E).map (evalPlaces S) := by ext x; simp; grind
   [mem_Ô_iff, adeleOfLocal_mem_integralOff S x, evalPlaces_adeleOfLocal]
 
-lemma sub_adeleOfLocal_mem_iff {x} : x - adeleOfLocal S (evalPlaces S x) ∈ Ô E ↔ x ∈ integralOff
-  S := by simp_all [mem_Ô_iff S, integralOff, evalAt_adeleOfLocal_of_notMem, -evalAt_apply]
-
 instance : IsOpenUnits (LocProd S) := ⟨Units.isOpenEmbedding_val⟩
 
 lemma idealZeta_locProd_le : @idealZeta (LocProd S) _ O μ ≤
@@ -61,17 +58,6 @@ lemma idealZeta_locProd_le : @idealZeta (LocProd S) _ O μ ≤
   have e (I : Ideal _) := I.toAddSubgroup.index_comap_of_surjective s
   .trans_eq' (tsum_comp_le_tsum_of_injective (Subtype.map_injective (e · |>.trans_ne) (f := .comap
     f) (Ideal.comap_injective_of_surjective f s)) _) (tsum_congr (congr($(e ·).cast⁻¹ ^ μ)))
-
-/-- The projection to the places of S carries Haar measure on the finite adeles integral off S
-to vol(Ô) times Haar measure on the product of the E_w, w in S. -/
-lemma map_evalPlaces_restrict_volume : (volume.restrict (integralOff S)).map (evalPlaces S) =
-  volÔ E • volume := by simpa [← mem_Ô_iff, volume_O, inter_def] using
-  (map_restrict_addHaar_eq volume volume (evalPlaces S) (by measurability) (isOpen_integralOff
-  S).measurableSet (⟨adeleOfLocal S ·, by simp_all [integralOff,
-  evalAt_adeleOfLocal_of_notMem, -evalAt_apply]⟩) isCompact_O.measurableSet rfl).1
-
-lemma denomIndex_ne_zero (a : LocProd S) : denomIndex O a ≠ 0 :=
-  isCompact_O.relIndex_ne_zero_add (isOpen_O.preimage (continuous_const_mul _))
 
 lemma locallyIntegrable_sqrt_inv_norm (w : FinPlace E) : LocallyIntegrable fun x : LocField w ↦
   1 + √(‖x‖⁻¹ - 1) := (locallyIntegrable_const 1).add (Integrable.locallyIntegrable ⟨by fun_prop, by
@@ -303,63 +289,3 @@ lemma IntegralPlace.ascConv_mconv_unfolding [IsHermUnit T.splitGram]
 attribute [-simp] Units.val_inv_eq_inv_val evalAt_apply
 
 attribute [local simp] integralOff dotProduct evalAt_adeleOfLocal_of_notMem
-
-/-- Fourier inversion: for Mm = 1, β = β̄, a finite measure μ and C = `codifferent` E M of finite
-volume, |∫_{z ∈ C}∫ψ_f(z(x^*x − β)/2) dμ(x) dz| equals vol(C)·μ{x : m(x^*x − β) ∈ Ô}. -/
-lemma enorm_integral_codifferent {M : ℕ} {E} [Field E] [CMType E] [WeilData E] {m β : 𝔸f E} [n :
-  Fact (volume (SetLike.coe (codifferent E M)) < ∞)] (u : M * m = 1) (hβ : star β = β) {μ :
-  Measure (κ → _)} (_ : IsFiniteMeasure μ) : ‖∫ z in SetLike.coe (codifferent E M), ∫ x,
-  (ψf E ((2⁻¹ : E) * (z * (star x ⬝ᵥ x - β))) : ℂ) ∂μ‖ₑ =
-  volume (SetLike.coe (codifferent E M)) * μ {x | m * (star x ⬝ᵥ x - β) ∈ Ô E} := by
-  have := by simpa using congr(star $u)
-  rw [integral_integral_swap (.of_bound (Continuous.subtype_val
-    (by fun_prop)).aestronglyMeasurable 1 (by simp [uncurry, Circle.norm_coe]))]
-  simp (disch := simp [isOpen_codifferent, hβ, star_mul, add_mul, mul_add, AddChar.map_add_eq_mul])
-    [↓fun y (s : star y = y) ↦ (⟨fun h ↦ (forall_psi₀_mul_eq_one_iff _).1 fun r
-    a ↦ by rw [psi₀_apply, mul_right_comm m, ← mul_assoc, ← ψf_half, star_mul', s, ← add_mul,
-    h ⟨_, .add_star_self _⟩ (Circle.ext <| .trans (by simp [psi₀_apply]; grind) <|
-    (forall_psi₀_mul_eq_one_iff _).2 (sub_mem a (star_mem_Ô a)) · ·)], fun h z k ↦
-    congrArg _ (.trans (by simp; grind) ((ψf_half _).trans (k _ (mul_mem traceOneAdele_mem h))))⟩ :
-    (∀ z ∈ codifferent E M, (ψf E ((2⁻¹ : E) * (z * y)) : ℂ) = 1) ↔ m * y ∈ Ô E), setIntegral_char]
-  erw [integral_indicator_const _ isOpen_Ô.preimage_of_continuous.measurableSet]
-  simp [← ofReal_norm, n.1.ne, preimage, real_def, mul_comm]
-
-/-- Let sm = 1, β = β̄, ζ_Ô(μ) ≤ 2, 2μ+2 ≤ |κ|. Integrals of f(x_T) over x integral off T with
-m(x*x−β−a) ∈ Ô are v times the same integrals at T, for a finite v with vol(`codifferent` E s)·ν{Γ :
-mΓ/δ ∈ R}·v ≤ ζ_Ô(μ)vol(Ô)^|κ|. -/
-lemma IntegralPlace.mass_near_quadric_off_places_le {E} [Field E] [CMType E] [WeilData E] {m β :
-  𝔸f E} [n : Fact (volume (SetLike.coe (codifferent E s)) < ∞)] (u : s * m = 1) (hβ : star β =
-  β) {T} [Finset.StarStable T] [P : IntegralPlace (LocProd T)] (hμ : idealZeta (Ô E) μ ≤ 2)
-  (hd : 2 * (μ + 1) ≤ card κ) : ∃ v ≠ ∞, volume (SetLike.coe (codifferent E s)) *
-  (P.skewMeasure {Γ | evalPlaces T m * (skewUnit⁻¹.1 * Γ) ∈ R} * v) ≤ idealZeta (Ô E) μ * volÔ E ^
-  card κ ∧ ∀ a f, Measurable f → ∫⁻ x in {x | m * (star x ⬝ᵥ x - (β + adeleOfLocal T a)) ∈ Ô E},
-  (intVectors (integralOff T) κ).carrier.indicator (f <| evalPlaces T ∘ ·) x =
-  v * ∫⁻ y in {y | evalPlaces T m * (star y ⬝ᵥ y - (evalPlaces T β + a)) ∈ R}, f y := by
-  let G := {x ∈ (intVectors (integralOff T) κ).1 | m * (star x ⬝ᵥ x - β) ∈ integralOff T}
-  let α (Γ : skewAdjoint _) := β - adeleOfLocal T (P.skewUnit⁻¹ * Γ.1 + evalPlaces T β)
-  have o := isOpen_integralOff T
-  obtain ⟨O : (evalPlaces T ∘ ·) ⁻¹' intVectors P.R κ ∩ G ⊆ stdLattice E κ, mG : MeasurableSet G,
-    mZ : MeasurableSet {(x, Γ) : (κ → _) × _ | m * (star x ⬝ᵥ x - α Γ) ∈ Ô E}⟩ := by
-    simp +contextual [subset_def, mem_Ô_iff T, stdLattice, intVectors, G], ((isOpen_intVectors).and
-    o.preimage_of_continuous).measurableSet, isOpen_Ô.preimage_of_continuous.measurableSet
-  have v := by simpa [intVectors_open_compact_vol] using (map_restrict_addHaar_eq volume volume
-    (.compLeft (evalPlaces T) κ) (continuous_postcomp (continuous_evalPlaces T)).measurable mG
-    (⟨adeleOfLocal T ∘ ·, by simp +contextual [G, intVectors, ← adeleOfLocal_star, funext_iff]⟩)
-    intVectors_open_compact_vol.1.measurableSet rfl).1
-  refine ⟨volume _, measure_ne_top_of_subset O isCompact_stdLattice.measure_ne_top, ?_,
-    fun a f h ↦ by
-    erw [setLIntegral_indicator (isOpen_intVectors).measurableSet, (?_ : _ ∩ _ = _),
-      ← restrict_restrict' mG, ← setLIntegral_map ?_ h (by fun_prop), v, setLIntegral_smul_measure]
-    exacts [rfl, isCompact_O.measurableSet.preimage (by fun_prop),
-      Set.ext (by simp +contextual [mem_Ô_iff T, G, iff_def])]⟩
-  grw [← setLIntegral_const, setLIntegral_mono (measurable_measure_prodMk_left mZ) fun x h ↦
-    (measure_preimage_add _ (P.skewUnitMul _ (star_dotProduct (evalPlaces T ∘ x) _).symm)
-    _).ge.trans ((measure_mono fun Γ k ↦ (fun l ↦ ⟨l, ?_⟩) ?_).trans (le_restrict_apply ..)),
-    lintegral_mono_set O, ← Measure.prod_apply mZ, prod_apply_symm mZ, lintegral_const_mul_le,
-    lintegral_mono fun _ ↦ ?_, setLIntegral_const, data_mem.2.2.2.2, mul_one]
-  grw [← lintegral_gauss_sum_le_idealZeta hμ hd, ← setLIntegral_le_lintegral,
-    ← enorm_integral_le_lintegral_enorm]
-  exacts [(enorm_integral_codifferent u (by simp [α, *, ← adeleOfLocal_star])
-    (isFiniteMeasure_restrict.2 isCompact_stdLattice.measure_ne_top)).ge, by simpa [α, ← mul_assoc,
-    u] using (mul_mem data_mem.2.1 ((mem_Ô_iff T).1 (sub_mem (nsmul_mem l s) (dot_mem (O h)
-    (O h)))).1), by simpa +contextual [mem_Ô_iff T, α, mul_add] using And.intro k h.2.2]

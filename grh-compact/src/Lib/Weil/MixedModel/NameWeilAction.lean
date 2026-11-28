@@ -124,13 +124,6 @@ lemma Std.map_name {σ} [RingHomIsometric σ] (D : Std E σ _ s) {S'} (h : ∀ x
   simp [*, apply_finVec, ← D.map_vacElem ▸ D.map_ϱ _ V₁.vacElem]
   simp [schrodingerAct, integralBox, ↓← D.psi₀_finEquiv, h, apply_ite, ← D.finEquiv_mem]
 
-/-- Along a splitting of the coordinates, the product of data respects the vacuum projections above
-S at the base point: P^S f₁ ⊠ P^S f₂ = P^S (f₁ ⊠ f₂). -/
-lemma Space.boxProd_projOn f₁ f₂ : V.boxProd hs (V₁.projOn S f₁) (V₂.projOn S f₂) =
-  V.projOn S (V.boxProd hs f₁ f₂) := IsVacuum.ext fun _ ↦ by
-  erw [projOn_val, OrthogonalSum.tmul_apply, OrthogonalSum.tmul_apply]
-  simpa [projOn_val, reindex_equiv e, ← ite_and] using! if_congr and_comm rfl rfl
-
 /-- For any set S of finite places and any function Ψ on finite adelic vectors, the operator Ψ⊗
 named by Ψ at S (`Space.name`) maps the finite part 𝒲_f of 𝒮(V) into itself. -/
 lemma Space.name_mem_finitePart S Ψ {f} (h : f ∈ V.finitePart := by simp) :
@@ -157,20 +150,6 @@ attribute [local simp ↓] Finsupp.lift_apply Finsupp.sum Function.comp_def Line
 variable {E : Type*} [Field E] [CMType E] [WeilData E] {n}
   [Fintype n] {s} {S : Set (FinPlace E)} (hS : S.IsConjDisjoint) (V : Space E n s) {Ψ} [hΨ :
   IsSchwartzBruhat (n := n) S Ψ]
-
-/-- Let S, T be disjoint, with S ∪ T disjoint from its conjugate, and let Ψ, Ψ' be
-Schwartz–Bruhat on S, T respectively. Then naming ΨΨ' at S ∪ T is naming Ψ' at T followed by
-Ψ at S: (ΨΨ')⊗f = Ψ⊗(Ψ'⊗f). -/
-lemma Space.name_union {Ψ' T} (h : (S ∪ T).IsConjDisjoint) (d : Disjoint S T) [b :
-  IsSchwartzBruhat T Ψ'] f : V.name (S ∪ T) (Ψ * Ψ') f = V.name S Ψ (V.name T Ψ' f) := by
-  rw [← (exists_schrodingerComb_eq _ hΨ).choose_spec, ← (exists_schrodingerComb_eq _ b).choose_spec]
-  simp [sum_mul, mul_sum]; congr! 4 with y - z -
-  rw [(funext _ : _ * _ = schrodingerAct _ (idem S.conjClosure • z)
-    (schrodingerAct (S ∪ T) (idem T.conjClosure • y) (boxIndicator _ (S ∪ T)))),
-    ← ϱ_name] <;> repeat rw [name_schrodingerAct_boxIndicator]
-  rw [projOn_union, projOn_ϱ]
-  all_goals simp_all [schrodingerAct, ← ite_and, Set.disjoint_left] <;> congr! 3 <;>
-    simp [funext_iff, DFunLike.ext_iff, mem_integralBox, idem_mul_mem_Ô, finVec] <;> grind
 
 include hS
 

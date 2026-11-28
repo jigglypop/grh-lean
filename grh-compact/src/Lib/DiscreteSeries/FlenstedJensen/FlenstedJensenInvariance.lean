@@ -49,9 +49,6 @@ grind_pattern twoRho_lt_twoRho => paramAddRho l a, paramAddRho l b
 lemma HCParam.HasGap.paramAddRho_lt_iff {i j} : paramAddRho l i < paramAddRho l j ↔
   l i < l j := by grind [paramAddRho, HasGap]
 
-lemma HCParam.HasGap.isKDominant_neg_paramAddRho :
-  IsKDominant 1 l (-paramAddRho l) := by simp_all [IsKDominant, hg.paramAddRho_lt_iff]
-
 /-- If l = 2λ is a parameter of gap h, then Λ = λ + ρ − 2ρ_c is K-dominant: Λ_j ≤ Λ_i whenever
 ε_i = ε_j and l_i > l_j. -/
 lemma HCParam.HasGap.isKDominant_lowestKType : IsKDominant ε (-l) l.lowestKType := fun i j e o ↦ by

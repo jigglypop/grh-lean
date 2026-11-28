@@ -144,11 +144,6 @@ lemma _root_.exists_kummer_cocycle [IsAlgClosed Ω] [CharZero Ω] {n} [NeZero n]
     h <;> simp_all [← this.1.eq_iff, invFun_eq, smul_sub, ← map_nsmul, x.2 _, -Additive.forall,
     ← sub_eq_iff_eq_add, cycCharMod_eq_one_iff, sub_eq_sub_iff_sub_eq_sub, ← map_sub]
 
-/-- Y contains the coboundaries of Γ in M and, for each cocycle y ∈ Y' of U, a corestriction of
-y: the sum over Γ/U of a Shapiro lift. -/
-def HoldsCorestrictions (Y' : AddSubgroup (Z1 (M.restrictTo U).ρ)) (Y : AddSubgroup (Z1 M.ρ)) :=
-  (∀ m, M.coboundary m ∈ Y) ∧ ∀ y ∈ Y', ∃ F, M.shapiroZ1 U F = y ∧ (M.sum _).mapZ1 F ∈ Y
-
 omit [IsTopologicalGroup Γ] [CompactSpace Γ] in
 lemma resH2_swap {U V α} : (M.restrictTo V).resH2 (subgroupOf U V) (M.resH2 _ α) = 0 →
   (M.restrictTo U).resH2 (V.subgroupOf U) (M.resH2 _ α) = 0 := α.ind' fun _ ↦ (pairMapH2 (.mk

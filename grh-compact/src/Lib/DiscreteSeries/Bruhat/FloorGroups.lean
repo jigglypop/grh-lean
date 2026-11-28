@@ -125,8 +125,6 @@ lemma unipotentBelow_le_besselU : unipotentBelow l ≤ T.besselU := by grind
 
 lemma unipotentBelow_le_unitriGroup : T.unipotentBelow j ≤ unitriGroup l := by grind
 
-lemma unitriGroup_anti : Antitone T.unitriGroup := by grind
-
 lemma floorGroup_anti : Antitone T.GT := by grind
 
 @[simp] lemma floorGroup_zero : T.GT 0 = ⊤ := by grind
@@ -137,29 +135,13 @@ lemma floorGroup_eq_bot (h : 𝔰.ϱ + 2 ≤ l) : T.GT l = ⊥ :=
 /-- The top group Q_{ϱ+2} equals the Bessel unipotent group 𝖴. -/
 @[simp] lemma unitriGroup_top_eq_besselU : unitriGroup (𝔰.ϱ + 2) = T.besselU := by ext; grind
 
-lemma unitriGroup_inf_floorGroup_last : unitriGroup (𝔰.top + 1) ⊓ GT 𝔰.top =
-  T.GT 𝔰.n := by ext; grind
-
 @[simp] lemma mem_unitriGroup_of_mem_floorGroup : g ∈ GT l → g ∈ unitriGroup l := by grind
 
 lemma eq_one_of_mem_floorGroup_inf (k : g ∈ GT l ⊓ unipotentBelow j) (h : j ≤ l ∨ 𝔰.ϱ ≤ l) :
   g = 1 := by ext;push_cast;grind
 
-lemma floorUnipotent_superdiag_eq_zero (a : Fin _) : s ∈ floorUnipotent l → l ≠ a →
-  s.1 (𝔰.besselFrame a.castSucc) (𝔰.besselFrame a.succ) = 0 := by grind
-
 lemma conj_mem_unipotentBelow (h : σ ∈ GT l) : g ∈ unipotentBelow l →
   σ * g * σ⁻¹ ∈ unipotentBelow l := conj_mem_unitriangular (d := σ⁻¹.1) fun _ ↦ by grind [inv_mem h]
-
-lemma conj_mem_floorUnipotent (h : g ∈ floorUnipotent l) σ (k : σ ∈ GT (l + 1)) :
-  σ * g * σ⁻¹ ∈ floorUnipotent l :=
-  by simp_all [floorUnipotent, conj_mem_unipotentBelow, mul_mem, floorGroup_anti l.le_succ k]
-
-lemma superdiag_conj_eq (hn : g ∈ unipotentBelow l) (hs : s ∈ GT (l + 1)) :
-    (s * g * s⁻¹).1 (𝔰.besselFrame a.castSucc) (𝔰.besselFrame a.succ) =
-  g.1 (𝔰.besselFrame a.castSucc) (𝔰.besselFrame a.succ) := by
-  by_cases a < l; simp [floorGroup_apply (l := l + 1), floorOf_besselFrame, le_of_lt, *, -coe_inv,
-    -InvMemClass.coe_inv]; grind [conj_mem_unipotentBelow (floorGroup_anti l.le_succ hs) hn]
 
 section
 
@@ -212,16 +194,6 @@ lemma commute_weylElem : s ∈ GT l → Commute (weylElem l p) s := commute_weyl
 lemma weylElem_mul_left_comm (h : s ∈ GT l) : weylElem l p * (s * g) = s * (weylElem l p * g) ∧
   (weylElem l p)⁻¹ * (s * g) =
   s * ((weylElem l p)⁻¹ * g) := by simp [← weylElem_star, (commute_weylElem h).left_comm, -weylElem]
-
-/-- Let the form h with Gram matrix `T.splitGram` be hermitian and invertible. For isometries σ, τ
-and 0 ≤ b ≤ ϱ, the diagonal entry of Z(στ⁻¹) at the frame vector f_{b+1} is h(σ⁻¹f_{b+1},
-τ⁻¹f_{b+1}). -/
-lemma frameGram_eq_form_orbitPoint : T.frameGram (σ * τ⁻¹).1 b b =
-  star (orbitPoint b σ) ⬝ᵥ T.splitGram *ᵥ orbitPoint b τ := by
-  rw [← U.form_mulVec_mulVec, orbitPoint_eq_iff.1 rfl, orbitPoint]; simp [↓mulVec_mulVec, mul_assoc]
-
-lemma frameGram_floorWeyl (c : Aˣ) : T.frameGram (floorWeyl a c : T.G).1 a.castSucc a.castSucc =
-  c := by simp
 
 lemma level_le_or_exists_dual (k : 𝔰.BesselIndex) : level k ≤ 𝔰.ϱ ∨ ∃ b, k = eStar b ∧ floorOf k =
   b := by bound

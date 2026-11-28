@@ -169,12 +169,6 @@ def piTensor :
 
 @[simp] lemma piTensor_apply x : piTensor v x = ∏ τ, v τ (x ⟨τ, ·⟩) := rfl
 
-lemma piTensor_polyVector (P : T → _) : piTensor (polyVector ε <| P ·) = ∏ τ,
-  rename (τ, ·) (P τ) := by aesop
-
-lemma realInner_piTensor w : realInner (piTensor v) (piTensor w) = ∏ τ,
-  realInner (v τ) (w τ) := by aesop
-
 /-- The ring homomorphism sending a T-indexed family of complex ι × ι matrices to the block
 diagonal matrix with rows and columns indexed by T × ι. -/
 abbrev blockMatrix := letI := @instDecidableEqProd ι T _ _

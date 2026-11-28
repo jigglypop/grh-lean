@@ -1,4 +1,4 @@
-import New.Curve.ThetaProducts
+import New.Curve.FormalParameter
 import New.Curve.FrameSections
 
 /-! Known results stated on this proof's data: Galois action on CM theta functions and on the finite
@@ -9,10 +9,6 @@ This file: Galois action on translates of a theta product; integral bounded scal
 namespace Parameters
 
 open Real NeZero Space CMLattice Finset Submodule MvPowerSeries Fintype Set Notation
-
-/-- The real number Ω = `Parameters.bigOmega` attached to the parameters P and the exponent s is
-positive. -/
-lemma bigOmega_pos {P s} : 0 < bigOmega P s := by simp [bigOmega, rootDiscr_pos, pi_pos, exp_pos]
 
 /-- The scale per of the derivatives is non-zero, for all parameters and every s. -/
 @[simp] lemma jetScale_ne_zero {P s} :

@@ -1,4 +1,3 @@
-import Lib.Adelic.Adeles.OneSidedPoisson
 import Lib.General.Algebra.LatticeComplement
 import Lib.Weil.Construction.FiniteVacuum
 
@@ -134,17 +133,3 @@ instance : DiscreteTopology (principalAdeleUnits E) :=
   (by fun_prop) Units.val_injective) (by simp [principalAdeleUnits, ratAdeles])).1
 
 @[simp] lemma piUnits_val_apply_ne_zero (a : (ι → ℂ)ˣ) x : a.1 x ≠ 0 := (a.isUnit.apply x).ne_zero
-
-/-- The function a ↦ ∏_x (1 + (log |a_x|)²)⁻¹ is integrable for Haar measure on (ℂ^×)^ι, ι
-finite. -/
-lemma integrable_prod_inv_one_add_log_sq [Fintype ι] :
-  Integrable (fun a : (ι → ℂ)ˣ ↦ ∏ x, (1 + ‖a.1 x‖.log ^ 2)⁻¹) haar := let e t (θ : ι → Circle) :=
-    (by simp [Pi.isUnit_iff] : IsUnit fun x ↦ Complex.exp (t x) * θ x).unit
-  have c := measurable_pi_iff.2 fun _ ↦ .log (.norm (.eval (by fun_prop)))
-  ((Integrable.fintype_prod fun _ ↦ integrable_inv_one_add_sq).smul_measure_nnreal.mono_measure
-    (@isAddLeftInvariant_eq_smul _ _ _ _ _ _ _ _ _ _ _ ⟨fun K h ↦ (map_apply c
-    h.measurableSet).trans_lt (((h.prod isCompact_univ).image_auto e.uncurry
-    (by simp [e, Units.isOpenEmbedding_val.continuous_iff]; fun_prop)).measure_lt_top.trans_le'
-    (measure_mono fun a h ↦ ⟨((‖a.1 ·‖.log), Circle.exp ∘ arg ∘ a), by simpa [e, Complex.exp_log,
-    ofReal_log]⟩))⟩ ⟨fun t ↦ ((c.measurePreserving _).of_semiconj (measurePreserving_mul_left _ (e t
-    1)) (by simp_intro _ [funext_iff, e, Real.log_mul]) (by fun_prop)).2⟩).le).comp_measurable c

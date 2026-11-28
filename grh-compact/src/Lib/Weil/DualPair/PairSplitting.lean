@@ -309,15 +309,6 @@ lemma homSource_zeroTerm_pairWeil h f : (D.homSource T).zeroTerm (pairWeil V T (
   (D.homSource T).zeroTerm_omega (.onHom (g₀, h)) _ _ (Unitary.toUnits h.det ^
   _ * star m.det ^ _) (by rw [det_kronecker' _ mᴴᵀ, det_units_conj T.dualFrame]; aesop)]; field_simp
 
-/-- Suppose gk = km, m ∈ GL_p(𝔸), and gι = ιg₀ + kc. On Hom(T,V), ev ω_{a,bυ^p}(h,g)f = χ(det m)
-|det m|^(n′/2) ω_{a,b}(h,g₀) ev f, with n′ the rank of T and χ(x) = a(x/x̄)υ(x)^(−n′). -/
-lemma homTarget_zeroTerm_pairWeil h f : (D.homTarget T).zeroTerm (pairWeil T V a (b * upsilonU1 ^
-  card p) (h, g) f) = (((a.spaceChar (card n')).1 m.det).1 * √(ideleAbs m.det) ^ card n') • pairWeil
-  T _ a b (h, g₀) ((D.homTarget T).zeroTerm f) := by simp [pairWeil, ↓map_mul, ↓map_pow,
-  D.det_eq_divStar_mul _ _ _ hk hi, iCoord, -coord_mul_frame_mul, ← hi, *,
-  (D.homTarget T).zeroTerm_omega (.onHom (h, g₀)) _ _ (m.det ^ _ * Unitary.toUnits h⁻¹.det ^ _) (by
-  rw [det_kronecker' m, det_transpose, h⁻¹.mat.det_units_conj T.dualFrame]; rfl)]; field_simp
-
 omit hk hi
 
 /-- For the Levi element g with gk = km, gι = ιg₀: (ω_{aυ^p,b}(g,h)f)[x] = χ_T(det m)⁻¹ |det

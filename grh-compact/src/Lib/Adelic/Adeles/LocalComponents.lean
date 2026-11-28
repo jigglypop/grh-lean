@@ -72,12 +72,8 @@ lemma Gf.atPlace_star_eq_one_iff : g.atPlace (star w') = 1 ↔ g.atPlace w' = 1 
 attribute [local grind .] atPlace_star_eq_one_iff mem_trivialOn mem_supportedOn one_mem
   IsConcreteLE.le_iff mem_Kf_iff star_star
 
-lemma Gf.supportedOn_mono {T} : S ⊆ T → supportedOn n S ≤ supportedOn n T := by grind
-
 lemma Gf.atPlace_eq_one_or : g ∈ supportedOn n S → k ∈ trivialOn n S → ∀ u, g.atPlace u = 1 ∨
   k.atPlace u = 1 := by grind
-
-lemma Gf.supportedOn_compl : supportedOn n S.conjClosureᶜ = trivialOn n S := by grind +extAll
 
 lemma Gf.commute_supportedOn_trivialOn (hg : g ∈ supportedOn n S) (hk : k ∈ trivialOn n S) :
   Commute g k := ext (by grind)
@@ -99,8 +95,6 @@ noncomputable def Gf.componentOn : Gf E n →* Gf E n :=
 
 @[simp] lemma Gf.atPlace_componentOn : (componentOn n S g).atPlace w' =
   ite (w' ∈ S.conjClosure) (g.atPlace w') 1 := map_evalAt_cutGL ..
-
-lemma Gf.componentOn_mem_supportedOn : componentOn n S g ∈ supportedOn n S := by aesop
 
 lemma Gf.componentOn_mem_Kf : g ∈ Kf .. →
   componentOn n S g ∈ Kf .. := by grind [atPlace_componentOn]

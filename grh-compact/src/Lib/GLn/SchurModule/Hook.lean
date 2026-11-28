@@ -19,12 +19,6 @@ lemma tableau_col_injective τ h j : ((i τ).1 h j).Injective := fun _ _ _ ↦
   by_contra ((@linearIndependent_nablaBasis _ ℤ).ne_zero i <| by simpa [nablaBasis,
   prod_eq_zero_iff] using ⟨τ, h, j, det_zero_of_row_eq · (by aesop)⟩)
 
-omit [Fintype Φ] in
-/-- For a family i of chosen standard fillings and a place τ, the total number of entries of
-i_τ, summed over all rows a, equals Σ_{h<|n_τ|} h·κ_τ(h). -/
-lemma sum_tableauWeight τ : ∑ a, tableauWeight i τ a = ∑ h ∈ range (rankAt n τ), h * κ τ h := by
-  simp [sum_comm, sum_range, mul_comm]
-
 /-- For a set A of rows at τ, the number of entries of i_τ lying in A is at most Σ_{j<|A|}
 λ(τ,j), where λ(τ,j) = Σ_{j<h<|n_τ|} κ_τ(h); if equality holds, all entries of columns of
 height at most |A| lie in A. -/
@@ -107,13 +101,3 @@ the leading principal h×h minors raised to κ_τ(h). -/
   Matrix.map, permArray, Fin.val_inj, ← diagonal.eq_1]))).trans_eq (congr (by simp) rfl)
 
 @[simp] lemma hookNumber_ne_zero : hookNumber κ N ≠ 0 := hookNumber_pos.ne'
-
-/-- If Σ_τ Σ_{h<N_τ} h·κ_τ(h) ≤ L, then the hook number attached to κ and N is at most L^{3L}. -/
-lemma hookNumber_le (h : ∑ τ, ∑ h ∈ range (N τ), h * κ τ h ≤ L) : hookNumber κ N ≤ (L ^ L) ^ 3 := by
-  have k := (le_of_dvd (by grind) <| @prod_factorial_dvd_factorial_sum · · ·)
-  simp_rw [hookNumber, highestPoly, tableauPoly, minor, det_apply, prod_univ_sum, prod_smul,
-    of_apply, X, ← monomial_sum_one, LinearMap.map_sum₂, map_sum, smul_monomial,
-    fockPairing_monomial, coeff_monomial, prod, mul_ite_zero]
-  grw [ite_le_sup, le_abs_self (_ • _ * _), k]; simp [↓← degree_apply, -prod_const, -cast_prod,
-    Fintype.card_perm, Units.smul_def, abs_prod]; repeat grw [k]
-  grw [← cast_pow, ← factorial_le_pow, ← h]; simp [sum_range, pow_succ, mul_comm]

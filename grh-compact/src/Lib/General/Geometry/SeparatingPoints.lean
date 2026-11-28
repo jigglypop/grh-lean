@@ -11,42 +11,6 @@ variable {P} [FinComplexSpace P] {U : Set P} {X R} (s :
   X ⟶ Spec R) [Countable R] [LocallyOfFiniteType s]
 include s
 
-lemma countable_sections {W} (h : IsAffineOpen W) : Countable Γ(X, W) :=
-  (HasRingHomProperty.Spec_iff.1 (map_preimage (h.fromSpec ≫ s) ▸ locallyOfFiniteType_comp ..) |>
-  (@FiniteType.iff_quotient_mvPolynomial _ _ _ _ (_)).1).choose_spec.choose_spec.comp
-  AddMonoidAlgebra.coeffEquiv.3.surjective |>.countable
-
-/-- Let X be locally of finite type over a countable ring R. Every field-valued point t of X
-factors through the residue field of some point z of X, and this residue field is countable. -/
-lemma exists_countable_residue_point {K} [Field K] t : ∃ᵉ (z) (φ : X.residueField z →+* K), specMap
-  φ ≫ X.fromSpecResidueField z = t ∧ Countable (X.residueField z) := ⟨_, _, (X.SpecToEquivOfField
-  _).3 t, (exists_isAffineOpen_landsIn t).elim fun _ ⟨W, h⟩ ↦ have := countable_sections s W
-  (residue_surjective.comp (W.isLocalization_stalk (id ⟨_, h ⟨⟩⟩)).mk'_surjective).countable⟩
-
-/-- Let X be locally of finite type over a countable ring R. A family φ of complex points of X,
-holomorphic on a nonempty connected open U, has a member φ(b), b ∈ U, whose Zariski closure
-contains every φ(c), c ∈ U. -/
-lemma exists_generic_member {φ : P → (_ ⟶ X)} (u : IsOpen U) (n : IsConnected U) (h : ∀ b ∈ U,
-  HolomorphicAt φ b) : ∃ b ∈ U, ∀ c ∈ U,
-  φ b (closedPoint ℂ) ⤳ φ c (closedPoint ℂ) := have ⟨c, m⟩ := n.1
-  have K {V} hV c (hc : c ∈ closure V ∩ U) : ∃ b ∈ V,
-    _ := have ⟨W, hW, h0⟩ := exists_isAffineOpen_landsIn _
-    have := countable_sections s hW
-    have ⟨N, ⟨o, m, k⟩, H⟩ := (LocallyConnectedSpace.open_connected_basis c).mem_iff.1
-      ((u.eventually_mem hc.2).and (h _ hc.2 (isRegularOn_ofSection 0) h0).1)
-    have A f : AnalyticOnNhd .. := fun _ w ↦ ((H w).elim (h _ · (isRegularOn_ofSection f))).2
-    ((dense_of_mem_residual (eventually_countable_forall.2 fun f ↦ closure_residualEq ((A
-      f).continuousOn.isOpen_inter_preimage o isOpen_ne).isLocallyClosed)).exists_mem_open (o.inter
-      hV) (by grind [mem_closure_iff])).imp fun b ⟨D, hb, v⟩ ↦ ⟨v, interior_maximal (fun e he ↦
-      specializes_iff_forall_open.2 fun O p a ↦ (hW.exists_basicOpen_le (V := ⟨O, p⟩) ⟨_, a⟩ ((H
-      he).2 ⟨⟩)).elim fun f ⟨l, a⟩ ↦ l ((landsIn_basicOpen (H hb).2 f).2 ((D f).mp (o.inter_closure
-      ⟨hb, (Filter.not_eventually.1 (((A f).eqOn_zero_of_preconnected_of_eventuallyEq_zero k.2 hb ·
-      he).mt ((landsIn_basicOpen (H he).2 f).1
-      (landsIn_iff_mem.2 a)).ne_zero)).mem_closure⟩)).2.isUnit ⟨⟩)) o m⟩
-  (K u c ⟨subset_closure m, m⟩).imp fun _ ⟨v, e⟩ ↦ ⟨v, (n.2.subset_of_closure_inter_subset
-    isOpen_interior ⟨c, m, e⟩ (K isOpen_interior · · |>.elim fun d ⟨v, e⟩ ↦ interior_mono
-    (fun _ ↦ Specializes.trans (interior_subset v)) e)).trans interior_subset⟩
-
 omit s
 variable {Z ι} {X Y S : Scheme} {ξ : Z → (_ ⟶ X)} {η : Z → (Spec _ ⟶ S)} [Finite ι] {v : Z → ι → ℂ}
 

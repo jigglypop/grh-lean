@@ -63,19 +63,6 @@ lemma ThetaObject.finite_flat_surjective_smul {a : 𝓞 E} (ha : a ≠ 0) :
     -cast_natAbs, IsAbelianScheme.nsmul_surjective, locallyQuasiFinite_of_pull_picClass
     y.isProjEmbedding _ (pull_nsmul_eq_sq_smul y.hasClassLaws.1 _)]
 
-/-- Let A be the abelian variety of an object of the family over ℂ. Every injective O_E-linear
-map (𝔸_f / Ô)ⁿ → A(ℂ) has all torsion points of A(ℂ) in its image. -/
-lemma ThetaObject.exists_apply_eq_of_torsion (x : ThetaObject X (Spec ⟨ℂ⟩)) {f :
-  _root_.AdelicTorsion E D.Index →ₗ[𝓞 E] 𝟙_ _ ⟶ x.groupScheme} (i : (⇑f).Injective) y : (∃ m ≠ 0,
-  m • y = 0) → ∃ l, f l = y | ⟨m, hm, h⟩ => have c :=
-    (x.isProjEmbedding.nonempty_uniformisation x.smoothOfRelativeDimension).some.card_torsion hm
-  have := finite_of_card_ne_zero (c.trans_ne (by aesop))
-  (((Subtype.map_injective (by simp_all [← map_nsmul, cast_smul_eq_nsmul])
-    i).bijective_of_nat_card_le
-    ((card_torsionBySet_adelicTorsion (I := Ideal.span {↑m}) (by simpa)).trans_ge (c.trans (by
-    simp [↓Ideal.absNorm_span_natCast, finrank_eq_two_mul_card_infinitePlace, RingOfIntegers.rank,
-      abelianDim, ↓Module.finrank_fin_fun]; ring)).le)).2 ⟨y, h⟩).rec (⟨·, congr($(·))⟩)
-
 variable {O : Type} [CommRing O] [ValuativeArc O]
   {X : CategoryTheory.Over (AlgebraicGeometry.Spec (CommRingCat.of O))} {ι κ V V' : Type}
   [FinComplexSpace V] [FinComplexSpace V'] {L : Submodule ℤ V} {B : LatticeForm L}

@@ -32,15 +32,6 @@ lemma eventually_tensorAction_eq {x : ι → _} (hx : ∀ i, x i ∈ fixedPeriod
 
 @[simp] lemma coefEnd_tmul a b x : coefEnd R T a (b ⊗ₜ x) = b ⊗ₜ (a • x) := rfl
 
-/-- Let K be algebraically closed of characteristic 0 and φ: K[X] → A a ring homomorphism with
-φ(X)^n = 1 for some n > 0. If φ(Q) = 0, then φ(P) = 0 for every P vanishing at all roots of
-Q. -/
-lemma map_eq_zero_of_roots {K A} [Field K] [IsAlgClosed K] [CharZero K] [Ring A] (φ : K[X] →+* A) {P
-  Q} : (∃ n > 0, φ X ^ n = 1) → φ Q = 0 → (∀ x, Q.IsRoot x → P.IsRoot x) → φ P = 0 := fun ⟨n, k⟩ ↦
-  by grind [(X_pow_sub_one_separable_iff.2 (mod_cast k.1.ne')).of_dvd ((mem_iff_generator_dvd
-  (RingHom.ker φ)).1 (by aesop)), mem_iff_generator_dvd, =_ RingHom.mem_ker, mem_roots', IsRoot.dvd,
-  Separable.ne_zero, nodup_roots, le_iff_subset, subset_iff, = IsAlgClosed.dvd_iff_roots_le_roots]
-
 lemma IsWeilPair.inv : IsWeilPair (toGp s) 0 → IsWeilPair (toGp s⁻¹) 0 := by simp
 
 include hi in
@@ -101,12 +92,6 @@ lemma IsAdmissible.of_retraction (Φ : ∀ i, _ →ₗ[Bcris] Bcris ⊗ S i) (H 
 
 include hf hi
 
-/-- Let every set of the filter F contain the j-preimage of a neighbourhood of 1. If finitely
-many jointly injective Z_p-linear f_i: T' → S_i are equivariant along F, and elements fixed
-along F span each B⊗S_i, they span B⊗T'. -/
-lemma IsAdmissible.of_jointly_injective : IsAdmissible ρ' F := (exists_retraction f hi).rec
-  (.of_retraction hF hA _ (hf · |>.mono fun _ ↦ (tensorAction_periodTensorMap · _ · |>.symm)))
-
 end
 
 section
@@ -158,27 +143,7 @@ lemma baseChange_linearFrob (h' : IsPotCrys ρ') (f : T →ₗ[_] _) (hf : ∀�
 lemma commute_coefEnd_linearFrob a : Commute (coefEnd R T a) (linearFrob ρ s m) :=
   ext (baseChange_linearFrob h hs h _ (by simp))
 
-/-- For j with open image, ρ potentially crystalline, (j(s), m) a Weil pair, d a natural number
-and σ the twist of ρ by χ^(−d), the operator β_{s,m} of σ equals p^(md) times that of ρ. -/
-lemma linearFrob_twist_cyclotomicGp (d : ℕ) (e : ∀ g x, σ g x = (χ g ^ (-d : ℤ)).1 • ρ g x) :
-  linearFrob σ s m = (p : Bcris) ^ (m * d) • linearFrob ρ s m :=
-  ext_on h fun y a ↦ let ⟨_, _, l, k⟩ := exists_tate_twist_unit _ e
-  by simpa [*, mul_smul, zpow_mul, pow_mul] using
-    (linearFrob_apply (h.tate_twist _ e) hs (a.out.mono fun g a ↦ k 0 g y ▸ by simpa)).trans (k ..)
-
 end
-
-include hs hf hi in
-/-- Let T' have jointly injective φ-semilinear maps, equivariant near 1 and at s, to finitely
-many potentially crystalline S_i on which P = φ(Q) kills the Weil pair (s,m), j having open
-image. Then T' is potentially crystalline and Q kills (s,m) on T'. -/
-lemma IsKilledBy.of_jointly_injective (k : nearOne Γ ⊔ pure s ≤ F) (h : ∀ i, IsKilledBy (τ i) s m P)
-    {φ Q} (e : .map φ Q = P) (hφ : ∀ i a x, f i (a • x) = φ a • f i x) : IsKilledBy ρ' s m
-  Q := have a := IsAdmissible.of_jointly_injective le_rfl (h · |>.1) f (hf · |> k |>.1) hi
-  ⟨a, ext fun x ↦ (exists_retraction f hi).choose_spec.injective (funext fun i ↦ .trans (by
-      clear e; induction Q using recOnHorner generalizing x <;>
-        simp [*, baseChange_linearFrob a hs (h i).1 _ (k (hf i))]
-      induction x <;> simp [*]) (congr($((e ▸ h i :).2) (baseChange _ (f i) x)).trans (by simp)))⟩
 
 /-- For j with open image, T crystalline and j(s) in inertia, the operator β_{s,0} on B⊗T is the
 identity. -/
@@ -189,17 +154,6 @@ lemma IsCrystalline.linearFrob_eq_one (h : IsCrystalline ρ) (hs : IsWeilPair (t
 variable [AddCommGroup T''] [Module R T''] [Module ℤ_[p] T''] [IsScalarTower ℤ_[p] R T''] (c : ℤ)
   {σ : Representation R Γ T''} (v : IsPotCrys σ)
   (B : (_ →ₗ[ℤ_[p]] T →ₗ[ℤ_[p]] T' : Type)) (e : ∀ g x y, B (σ g x) (ρ g y) = ρ' g (B x y))
-
-/-- For T finite free over R and potentially crystalline, β_{g,0} is the identity for all g such
-that j(g) is close enough to 1 and lies in inertia. -/
-lemma IsPotCrys.eventually_linearFrob_eq_one [Module.Finite R T] [Free.{0} R T]
-    (h : IsPotCrys ρ) : ∀ᶠ g in nearOne Γ,
-  IsWeilPair (toGp g) 0 → linearFrob ρ g 0 = 1 := by
-  choose n a d hd using (mem_span_set'.1 <| h.ge (x := 1 ⊗ₜ chooseBasis R T ·) ⟨⟩)
-  filter_upwards [Eventually.all fun l ↦ .all (d l · |>.2)] with g k s
-  ext t; rw [← (chooseBasis R T).sum_repr t]
-  simp [↓map_sum, ← coefEnd_tmul, ← End.mul_apply, ← (commute_coefEnd_linearFrob h s _).eq]
-  simp [← hd, linearFrob_apply h s _ ▸ k _ _]
 
 include e
 

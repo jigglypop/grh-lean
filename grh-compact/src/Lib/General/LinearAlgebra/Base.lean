@@ -150,6 +150,3 @@ lemma det_succ_column_zero' : A.det = ∑ i, (-1) ^ i.1 * A i 0 *
   (A.submatrix i.succAbove .succ).det := by convert A.det_succ_column_zero
 lemma adjugate_fin_succ_eq_det_submatrix' i j : A.adjugate i j = (-1) ^ (j.1 + i) * (A.submatrix
   j.succAbove i.succAbove).det := by convert A.adjugate_fin_succ_eq_det_submatrix ..
-lemma det_vandermonde_ne_zero_iff' [IsDomain R] {v : Fin k → R} : (vandermonde v).det ≠ 0 ↔
-  v.Injective := by convert Matrix.det_vandermonde_ne_zero_iff (v := v)
-

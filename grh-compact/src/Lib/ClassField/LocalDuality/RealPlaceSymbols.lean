@@ -120,34 +120,6 @@ open Nat HasEnoughRootsOfUnity NeZero LinearMap CommGroup Ideal
 variable {A : ValuationSubring Ω} [h : IsLocalGalois Γ k A]
 include h
 
-/-- Kummer theory: for a local field k with integers O and n ≥ 1, the continuous 1-cocycles Γ →
-Ω^× killed by n, that is Z¹(Γ, μ_n), form a finite group of order n²·#(O/n). -/
-lemma card_kummer_cocycles (n : ℕ) [NeZero n] : let c := .card (n :
-    Module.End ℤ (Z1 (unitsModule Γ).ρ)).ker
-  0 < c ∧ c = n ^ 2 * .card (_ ⧸ span {(n : valRingBelow k A)}) := by
-  have s : Surjective (unitsModule Γ).coboundary := (hilbert90_unitsRep · |>.imp (by aesop))
-  have ⟨a, b⟩ :=
-    cokerKerIndex_local_units h n (.symm (.ofBijective _ (DiscreteUnits.ofBase_bijective Γ)))
-  have H := cokerKerIndex_mul_of_exact _ _ (Submodule.subtype_injective _) (by
-    simp [Exact, Subtype.ext_iff, funext_iff]) s a
-  erw [b, cokerKerIndex, cokerKerIndex, LinearMap.range_eq_top.2 (·.exists_nsmul out),
-    LinearMap.range_eq_top.2 (.of_comp
-    ((funext (map_nsmul _ n)).subst (s.comp (·.exists_nsmul out)))), natCard_rootsOfUnity] at H
-  qify [card_unique] at *; grind
-
-/-- If k is a local field with absolute Galois group Γ (`IsLocalGalois`), then for every finite
-discrete Γ-module M over a commutative ring R, the module Z¹(Γ, M) of continuous 1-cocycles
-is finite. -/
-lemma finite_Z1_local ⦃R⦄ [CommRing R] (M : DiscreteModule R Γ) [Finite M] : Finite (Z1 M.ρ) := by
-  have ⟨⟨U, _⟩, w⟩ := exists_openNormalSubgroup_apply_eq M.cartierDual.continuous
-  have e := equivFinOfCardPos ((of_finite U).1.card_kummer_cocycles (.card M)).1.ne'
-  refine .of_injective (fun ⟨z, _, d⟩ ↦ ((z ·.out : _ ⧸ U.1 → _), fun f : _ →+ _ ↦ e ⟨⟨(f <| z ·),
-    by fun_prop, fun g h ↦ by simpa [d] using! congr($(w _ g.2 f) (M.ρ g _)).symm⟩,
-    by ext; simp [← map_nsmul]⟩)) ?_
-  rintro ⟨_, _, a⟩ ⟨_, _, b⟩ h; ext g; have ⟨u, v⟩ := QuotientGroup.mk_out_eq_mul U g
-  simpa [a, b, v, Equiv.injective _ ((forall_apply_eq_apply_iff (Multiplicative M)).1
-    (congr($(e.injective congr($h.2 ·.toAdditiveRight)).1.1 u)))] using congr($h.1 g)
-
 end IsLocalGalois
 
 open QuotientGroup Units QZChar Complex NeZero NumberField DiscreteUnits
@@ -175,88 +147,11 @@ lemma char_eq_zero_of_cyclicClass_eq_zero {χ} (h : ∀ w : Additive kˣ,
   isClassOfInv_classOfInv.1 ((((cyclicClass_spec χ).1 _).1 (resH2_classOfInv_eq_zero _ (by
     simpa using! (ker χ).pow_index_mem g))).choose_spec.trans (by simp [h]))
 
-/-- Let k be local, b : M × N → Ω^× equivariant, i·[Γ:U] act as the identity on M, and X, Y
-contain the coboundaries and a corestriction of each cocycle of X', Y'. If X' contains the
-cup product annihilator of Y' over U, then X contains that of Y. -/
-lemma DiscreteModule.HoldsCorestrictions.pairingAnnihilator_le {U X X' Y Y'} {i : ℤ} (g :
-  HoldsCorestrictions U X' X) (h : HoldsCorestrictions U Y' Y) (c : ∀ m : M, i • U.index • m =
-  m) {b} e (a : pairingAnnihilator (cupProduct (unitsModule _) _ _ b (e ·)).flip Y' ≤ X') :
-  pairingAnnihilator (cupProduct (unitsModule Γ) M N b e).flip Y ≤ X := fun z hz ↦ (g.2 ((pairMapZ1
-  _ .id) z) (a fun y hy ↦ (h.2 _ hy).rec fun F ⟨f, o⟩ ↦ (exists_resH2_classOfInv_eq U (shapiroH2 U
-  (cupProduct _ _ (N.funModule _) (.mk' (b · |>.compLeft _) (by bound)) (by simp [funext_iff, e]) z
-  F))).elim fun _ s ↦ (s.trans congr(⟦⟨fun _ ↦ b _ $(f ▸ funModule_apply_one ..), _⟩⟧)).symm.trans
-  (resH2_classOfInv_eq_zero U (isClassOfInv_classOfInv.1 (by
-    rw [map_zero, ← hz _ o, map_nsmul, ← mapH2_sum_eq_index_smul U _ _ s]
-    exact congr(⟦$(by simp [← (sum ..).isIntertwining]; simp [sum])⟧)))))).rec fun F ⟨f, o⟩ ↦ by
-  have ⟨n, e⟩ := shapiro_H1 U (F - (const ..).mapZ1 z) 0 (by simpa using! congr($f.1 ·))
-  convert zsmul_mem (sub_mem o (g.1 (M.sum _ n))) i
-  ext g; rw [← c (z.1 g), index_smul_eq_sum_const]
-  simpa [← (sum ..).isIntertwining] using! congr(i • M.sum _ (F.1 g - $(e g)))
-
-/-- Let k be local, #(O/l) = l^d, and M finite, killed by l^r and fixed by Q, every g having
-some g^(l^i) in Q. Then groups X ⊂ Z¹(Hom(M, Ω^×)) and W ⊂ Z¹(M), orthogonal under the cup
-product, have #X·#W ≤ (#M)^(2+d).
-
-Known result: Local Tate duality in degree 1, as an upper bound for orthogonal groups of
-cocycles. -/
-lemma card_mul_card_le_of_orthogonal {d} Q (hd : .card (_ ⧸ span {(l : valRingBelow k A)}) = l ^ d)
-  (c : FiniteKilledFixedInj (l ^ r) Q 1 0 M) (p : ∀ g, ∃ i, g ^ l ^ i ∈ Q) : have := c.1; ∀ X W, X ≤
-    pairingAnnihilator M.evalCup.flip W → Nat.card X * .card W ≤ .card M ^ (2 + d) := by
-  obtain ⟨⟨⟨⟩, b⟩⟩ := (J.card_kummer_cocycles l).imp_left card_pos_iff.1, J.finite_Z1_local,
-    (unitsModule Γ).continuous
-  refine M.devissage_induction rfl ⊤ Q (by simpa) (fun M _ ⟨_, c, t,
-    _⟩ X W h ↦ have := AddCommGroup.zmodModule c
-    have e := Module.finBasis (ZMod l) M; ?_) (fun {_ _ _ ι π} s c H G X W h ↦ ?_) c
-  grw [card_le_of_le h, card_pairingAnnihilator_mul_card _ (.ofBijective _ classOfInv_bijective),
-    card_eq_one.2 (bot_unique fun y hy ↦ Subtype.ext (funext ?_)), mul_one, card_congr
-    e.equivFun.toEquiv, card_fun, card_zmod, pow_right_comm, pow_add, ← hd, ← b, ← card_fun]
-  exact card_le_card_of_injective (fun z j ↦ ⟨pairMapZ1 (.id _) ⟨⟨(· (e j)), by simp⟩, by simp⟩ (by
-    simp [t]) z, by ext; simp [← map_nsmul, c]⟩) fun x y h ↦ by ext g : 3; exact (((((x.1 g).eqLocus
-    _).toZModSubmodule l).eq_top_iff_forall_basis_mem e).2 fun j ↦ congr(($h j).1.1 g)).ge ⟨⟩
-  exact (eq_zero_of_forall_hom_eq_zero <| (bijective_ofZMod_comp c).2.forall.2 fun j ↦
-    char_eq_zero_of_cyclicClass_eq_zero (χ := ofZModCocycle l ⟨j ∘ y.1,
-    y.2.imp (by fun_prop) (by simp_all)⟩) (fun x ↦ (exists_nsmul _ out).rec fun a u ↦ neg_eq_zero.1
-    ((kummer_cup_eq_neg_cyclicClass u _ _ (by simp [t])).symm.trans (ext_iff.1 hy.1 ⟨fun g ↦ .mk'
-    (fun m ↦ (j m).val • (unitsRep g a - a)) (by simp [ZMod.val_add, add_smul, ← nsmul_eq_mod_nsmul,
-    smul_sub l, ← map_nsmul, u, DiscreteUnits.ext_iff]), .congr (by simp; fun_prop)
-    (leftInverse_invFun coe_injective ∘' _), by simp [ext_iff, t, smul_sub]⟩))) ·)
-  obtain ⟨⟨⟩, ⟨⟩, ⟨⟩⟩ := c, c.of_isShortExact s
-  grw [(π.cartierDualMap.card_eq_card_comap_mul_card_map (π := ι.cartierDualMap) ?_
-    (.of_comp_of_mem_range ?_ (.imp (fun _ ↦ DFunLike.ext _ _) ∘ exists_extend _ · ∘ ?_)) X).trans
-    (mul_comm ..), ι.card_eq_card_comap_mul_card_map s.1 s.2.1 W, mul_mul_mul_comm, G, H,
-    s.card_eq_mul, mul_pow] <;> simp [s.2.2.forall, s.2.1 _, Injective, ext_iff, LE.le, (s.2.1 _).2,
-    funext_iff, pairingAnnihilator, -Subtype.forall, -Subtype.exists] <;> exact fun _ o _ m ↦
-    .trans congr(⟦$(by simp [ι.isIntertwining, π.isIntertwining])⟧) (h o _ m)
-
-/-- Local field, M finite, [Γ:U] prime to #M. Let X' ⊂ Z¹(U, M^*), W' ⊂ Z¹(U, M) be orthogonal
-with #X'·#W' maximal among orthogonal pairs; let X, W contain the coboundaries and a
-corestriction of each member. Then #L^⊥·#L divides #W·#X for all L ⊂ Z¹(Γ, M^*).
-
-Known result: Local Tate duality in degree 1, as an upper bound for orthogonal groups of
-cocycles. -/
-lemma DiscreteModule.local_duality_card_dvd [Finite M] {U X W X' W'} (hX :
-  M.cartierDual.HoldsCorestrictions U X' X) (hW : M.HoldsCorestrictions U W' W) (c :
-  (Nat.card M).Coprime U.index) (o : W' ≤ pairingAnnihilator (M.restrictTo U).evalCup X') (H :
-  ∀ Y Z, Y ≤ pairingAnnihilator (M.restrictTo U).evalCup.flip Z → Nat.card Y * .card Z ≤ .card X' *
-  .card W') L : Nat.card (pairingAnnihilator M.evalCup L) * .card L ∣ .card W * .card X := by
-  obtain ⟨e, k⟩ := AddEquiv.ofBijective _ J.classOfInv_bijective, (nsmulCoprime c).left_inv,
-    (of_finite U).1.finite_Z1_local
-  grw [card_pairingAnnihilator_mul_card _ e, card_dvd_of_le (inf_le_of_left_le (le_inf le_rfl fun x
-    e ↦ hX.pairingAnnihilator_le hW (fun m ↦ DFunLike.ext _ _ (by simpa using congr(m $(k ·))))
-    (by simp) (eq_of_le_of_card_ge (by tauto) (le_of_mul_le_mul_right (H _ _ le_rfl) card_pos)).ge
-    fun _ _ ↦ ext_iff.1 e _)), ← card_pairingAnnihilator_mul_card _ e, card_dvd_of_le fun w e ↦
-    hW.pairingAnnihilator_le hX k (by simp) (fun w e ↦ (eq_of_le_of_card_ge o
-    (le_of_mul_le_mul_left (H _ _ (by tauto)) (@card_pos X' _ _))).ge (neg_eq_zero.1 <|
-    (cupProduct_flip ..).symm.trans <| e · ·)) ((cupProduct_flip ..).trans <| by simpa using e · ·)]
-
 end
 
 variable {Γ K : Type} [Group Γ] [TopologicalSpace Γ] [Field K] {K' : Type} [Field K'] [t :
   IsTotallyComplex K'] (x : K') {c : Γ} [Algebra K Ω] [MulSemiringAction Γ Ω] [G :
   IsProGalois Γ K Ω]
-
-lemma isTotallyPositive_of_isTotallyComplex : IsTotallyPositive x :=
-  (absurd (by ext; simp) <| t.complexEmbedding_not_isReal <| ofRealHom.comp ·)
 
 lemma isReal_comp_algebraMap {j} (h : ∀ x, j (c • x) = star (j x)) :
     ComplexEmbedding.IsReal (.comp j (algebraMap K Ω)) := by ext; simp [← h, ← star_def]
@@ -288,10 +183,3 @@ lemma IsComplexConj.cycCharMod_eq_neg_one (h : IsComplexConj c) {N} [NeZero N] :
   _root_.cycCharMod Ω N c = -1 := h.rec fun j _ ↦ Units.ext
   (.trans (cycCharMod_eq_iff.2 fun ζ e ↦ left_inv_eq_right_inv (j.injective (by simp_all [conj_mul',
   ← map_pow, norm_eq_one_of_pow_eq_one _ (ne N)])) (e ▸ mul_pow_sub_one out _)) (by simp [pos]))
-
-omit [TopologicalSpace Γ] in
-/-- If σ ∈ Γ acts as a complex conjugation on the algebraically closed field Ω of characteristic
-zero, then the ℓ-adic cyclotomic character takes the value −1 at σ. -/
-lemma IsComplexConj.cycChar_eq_neg_one (h : IsComplexConj c) l [Fact (Nat.Prime l)] :
-  _root_.cycChar Ω l c = -1 := Units.ext (PadicInt.ext_of_toZModPow.1
-  (by simpa [cycCharMod_prime_pow_eq, ← val_inj] using h.cycCharMod_eq_neg_one (N := l ^ ·)))

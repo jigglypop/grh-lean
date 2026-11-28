@@ -47,9 +47,6 @@ variable {A} {n k : _} [CommRing A] {R : _} [Fintype n] [Fintype k] (val :
 lemma transvectionGL_mem_intGL {i j a} (h : i ≠ j) : a ∈ R → transvectionGL h a ∈ intGL n R := by
   aesop (add simp [mem_intGL, single, transvection, transvectionGL])
 
-lemma isValuationPair_top [IsDomain A] [ValuationRing A] : @IsValuationPair A _ ⊤ := by
-  simp [IsValuationPair, mul_left_eq_self₀, ← dvd_def, dvd_total]
-
 include val
 
 /-- Hermite form: if (A, R) satisfies `IsValuationPair` and ι embeds k in n, an n × k matrix y over
@@ -90,9 +87,6 @@ lemma IsValuationPair.exists_mul_clear_cols : ∃ V ∈ intGL n R, ∀ᵉ (a) (j
 end
 
 variable {R n k} [Field R] [Fintype n] [Fintype k] {X Y : Matrix n k R}
-
-lemma HasLeftInv.mulVec_injective : HasLeftInv X →
-  X.mulVec.Injective | ⟨l, _⟩ => .of_comp (f := l.mulVec) (by aesop_cat)
 
 lemma HasLeftInv.of_ker_le_bot : X.mulVecLin.ker ≤ ⊥ → HasLeftInv X := by
   simpa using exists_mul_add_mul_eq (y := diagonal 0) (x := X)
@@ -168,14 +162,6 @@ include hx'
 are those of the identity: x' keeps the span X of the e_a and is trivial on X^⊥/X. -/
 lemma apply_inr_of_mem_besselU i j : (∀ a, j ≠ eStar a) → x'.1 (inr i) j = ite (inr i = j) 1 0 := by
   simp_all; grind
-
-/-- An element of the unipotent group 𝖴 that fixes ϱ vectors whose coordinates at e*₁, …, e*_ϱ
-form the identity matrix is 1. -/
-lemma eq_one_of_mem_besselU_of_fix {B : Matrix 𝔰.BesselIndex (Fin 𝔰.ϱ) A} (h : x'.1.1 * B = B)
-    (e : B.toRows₂.toRows₂ = 1) : x' = 1 := by
-  have b a := congrFun₂ x'.2 (eStar a)
-  ext : 2; simp_all [↓← ext_iff, splitGram, apply_ite star,
-    apply_inr_of_mem_besselU hx', -mem_besselU]
 
 lemma submatrix_mul_besselFrame (M : Matrix m _ A) (e : n → m) :
   (M * x'.1.1).submatrix e 𝔰.besselFrame = M.submatrix e 𝔰.besselFrame * frameMatrix x' :=

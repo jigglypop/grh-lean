@@ -70,10 +70,6 @@ lemma landsIn_fromSpecStalk : x ∈ U → LandsIn (X.fromSpecStalk x) U := by si
 lemma map_evalSection_fromSpec h : map (evalSection t h) ≫ hU.fromSpec = t := by
   simp [evalSection, hU.SpecMap_appLE_fromSpec t (isAffineOpen_top _) h, IsAffineOpen.fromSpec_top]
 
-include hU in lemma point_eq_of_ofSection_eq (h : LandsIn t U) (k : LandsIn x U) (e : ∀ s,
-  @ofSection X U s A t = ofSection s A x) : t = x := map_evalSection_fromSpec hU h ▸
-  map_evalSection_fromSpec hU k ▸ by congr 2 with; simp [← ofSection_eq, e]
-
 @[simp] lemma ofSection_map_fromSpec φ : ofSection s A (map φ ≫ hU.fromSpec) = φ s := by
   rw [ofSection_eq, map_injective ((cancel_mono _).1 (map_evalSection_fromSpec ..))]; aesop_cat
 

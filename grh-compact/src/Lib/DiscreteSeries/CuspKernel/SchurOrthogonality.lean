@@ -1,5 +1,5 @@
 import Lib.DiscreteSeries.FlenstedJensen.CasimirOnPsi
-import Lib.DiscreteSeries.Rigidity.AnalyticVectors
+import Lib.DiscreteSeries.Rigidity.CasimirGrowth
 import Lib.DiscreteSeries.FlenstedJensen.PsiDecay
 import Lib.DiscreteSeries.FlenstedJensen.KTypeProjection
 import Lib.DiscreteSeries.CuspKernel.BumpConvolution
@@ -30,17 +30,6 @@ def HCParam.dsAction := (rightDeriv ..).generatedBy l.dsCoeffSmooth
 
 attribute [local simp] integral_complex_ofReal inner_smul_right_eq_smul conj_mul' mul_assoc ne_of_gt
   le_of_lt div_pow
-
-/-- For a parameter l = 2λ of gap h, ψ_λ is K-highest of weight Λ in the module D_λ = U(𝔤)ψ_λ. -/
-lemma isKHighest_dsGenerator (hg : l.HasGap h) :
-  l.IsKHighest l.dsAction l.lowestKType l.dsGenerator := .of_E_eq_smul fun a b q k ↦ by
-  ext g; obtain ⟨d, e⟩ := (((-l).analyticAt_dsCoeff g⁻¹).comp_of_eq (analyticAt_matrix_inv
-    g.1.det_ne_zero) (by simp)).differentiableAt.hasFDerivAt, by simpa using dsCoeff_inv hg.neg
-  erw [rightDeriv_eq_fderiv d (by simpa), fderiv_eq_of_borel_equivariant ε d k q (g * ·) (.of_forall
-    fun _ x m t _ ↦ by simp [*, t.2, by simpa using isAccretive_blockDiagPart_inv_mul g⁻¹, dsCoeff,
-    flenstedJensen, ← mul_assoc, weightMinors_neg, hg.isKDominant_lowestKType.weightMinors_mul_borel
-    hg.neg.1, ← integral_const_mul, mul_div]; ac_rfl)]
-  aesop
 
 /-- For a parameter l = 2λ of any gap h for the signs ε, |ψ_λ(g)| ≤ 1 for every g in U(diag ε). -/
 lemma norm_dsCoeff_le_one (hg : l.HasGap h) (g : USign ε) : ‖l.dsCoeff g‖ ≤ 1 := by
@@ -158,13 +147,3 @@ instance : NormedAddCommGroup l.DsModule :=
 instance : InnerProductSpace ℂ l.DsModule := induced hg.toL2
 
 variable (hg)
-
-/-- For n ≥ 1 and gap 500n³ + A, the inner product on D_λ is invariant under 𝔲(diag ε), the
-generator ψ_λ has norm 1, and |y(g)| ≤ ‖y‖ for all y in D_λ and g in U(diag ε). -/
-lemma isUnitaryCasimirGe_dsAction : IsUnitaryCasimirGe l l.dsAction ∧ ‖l.dsGenerator‖ = 1 ∧
-  ∀ (y : l.DsModule) g, ‖y.1.1 g‖ ≤ ‖y‖ := by
-  have ⟨d, k, _⟩ := hg.toL2_spec
-  have u := by simpa using congr(√‖$(k l.dsGenerator 1)‖)
-  use ⟨d.form_E_eq_sign_mul isUnitaryRep_rightRegularL2, by simp [dsAction,
-    casimirK_generatedBy casimir_dsCoeffSmooth, sq]⟩, u,
-    (k · · ▸ by grw [norm_inner_le_norm, u]; simp [rightRegularL2]; rfl)

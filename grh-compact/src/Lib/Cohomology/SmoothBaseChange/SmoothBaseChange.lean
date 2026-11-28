@@ -62,38 +62,3 @@ lemma isBijective_algToBaseChange F : (Comparison.restrict (TestOver.toTest A) F
   (Spec.homEquiv.eq_symm_apply.2 congr($(y.2).1))⟩, 𝟙 c, by aesop, fun _ _ f k ↦
   ⟨⟨CommAlg.homOfRingHom _ (congr($k.1.2.1.1 ·).symm)⟩, ⟨.symm congr(⟨$k.1.1.1, _, _⟩),
   rfl⟩, by bound⟩, by simpa using! bijective_id⟩
-
-/-- Let A be a valuation subring of Ω and an R-algebra, with a prime p in its maximal ideal and
-ℓ invertible. If the R-scheme Y satisfies `IsCharted` over R, then pull-back Hⁿ(Y_A,
-ℤ/ℓ) → Hⁿ(Y_Ω, ℤ/ℓ) is bijective for all n.
-
-Known result: Smooth base change: restriction to the generic fibre is bijective on cohomology. -/
-lemma isCohomEquiv_generic_fibre {A : ClosurePlace} {p : ℕ} [Fact p.Prime] (hp :
-  A.valuation p < 1) (hℓ : IsUnit (ℓ : A)) [Algebra R A] Y [IsCharted Y R] :
-  Components ⟨ZMod ℓ⟩ (Y := geomPoints R A Y) (baseChangeTransition _ (ofHom A.subtype) rfl) := by
-  obtain ⟨_, _, j, J⟩ := InvertsPrime.mk hℓ, (.comp (algebraMap (PadicAlgCl ℓ) _)
-    Classical.ofNonempty : Ω →+* ℂ_[ℓ]).toAlgebra, exists_comap_intQpBar_eq hp
-  have L := have : FaithfulSMul A ℂ_[ℓ] := A.faithfulSMul; hasLineFormula_locallyConstant A
-  let κ := Comparison.restrict (TestOver.resScalars A Ω) (locConstAlong (𝟭 _))
-  exact IsBijective.eqv ((@isBijective_algToBaseChange _ Ω _ (.compHom ..) Y _).trans_iff.1
-    ((isBijective_algToBaseChange A Y (locConstCoeff _)).trans
-    (ComparedTheory.mem_of_isClosedClass_of_isCharting ⟨_, Empty, nofun, L, L⟩ (κ.devissage (𝟭 _)
-    (𝟙 _)).isClosedClass (@fun X ↦ ((HasUnivPoints.isBijective (Y := (offClosedFibre X).toFunctor)
-    (Y' := _ ⋙ X) (u := {app c := ↾(⟨·, eq_top_of_isUnit_mem _ (mem_map_of_mem _
-    ((A.valuation_lt_one_iff p).2 hp)) ((isUnit_of_invertible ↑p).map (algebraMap Ω c.1))⟩)}) fun c
-    y ↦ (hasUnivPoints_structurePt A Ω c
-    ⟨⟨CommAlg.homOfRingHom _ (IsLocalization.lift_eq fun a : A⁰ ↦ by
-    simpa using! eq_top_mono ((map_mono (by intro; simp +contextual [radical, mem_span_singleton,
-      (J ▸ Valuation.integer.integers _ : (Valued.v.comap j).Integers A).dvd_iff_le,
-      isUnit_iff_dvd_one, (exists_pow_lt_of_lt_one ..).imp fun _ ↦ le_of_lt])).trans (map_radical_le
-      (I := span {a.1}) _)) y.2)⟩⟩).imp fun _ ⟨_, s, _, k, B⟩ ↦ by exact ⟨_, s, rfl, fun d _ f e ↦
-    (k d ⟨⟩ f congr(⟨⟨CommAlgCat.ofHom $(IsLocalization.algHom_ext A⁰ (by ext))⟩⟩)).imp fun _ ⟨⟨_,
-    rfl⟩, n⟩ ↦ ⟨⟨by simpa using congr($e.1).symm, rfl⟩, by tauto⟩, B⟩).trans_iff (c := .id _)).trans
-    ((isCohomEquiv_iff_isBijective.symm.trans (relFreeAb.isCohomEquiv_iff_subsingleton _)).trans
-    ⟨fun h ↦ ⟨Unique.bijective (B := TotalH (relFreeAb _) (locConstAlong ..)), .of_subsingleton⟩,
-    fun h n ↦ ⟨fun _ _ ↦ DirectSum.of_injective _ (h.1.2.subsingleton.1 ..)⟩⟩)) ‹IsCharted ..›.1
-    (by simpa using! (κ.isBijective_of_repr (u := 𝟙 _) ⟨⟨structureMap⟩⟩ (((pointMap_ofSelf_bijective
-    _).of_comp_iff' _).1 ∘' pointMap_ofSelf_bijective) (((@bijective_const_of_isDomain (.of A) _
-    _).of_comp_iff _).1
-      (bijective_const_of_isDomain (B := .of Ω))
-  ))) :) rfl))

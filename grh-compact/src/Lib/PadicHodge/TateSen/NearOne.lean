@@ -114,16 +114,10 @@ variable {p} [ThePrime p] {Γ} [Group Γ] [𝒥 : OverGp Γ p]
 instance flat_padicInt_of_algebra_padic {B} [CommRing B] [Algebra ℤ_[p] B] [Algebra ℚ_[p] B]
     [IsScalarTower ℤ_[p] ℚ_[p] B] : Flat ℤ_[p] B := .trans _ ℚ_[p] _
 
-lemma nearOne_eq_nhds_one [TopologicalSpace Γ] (hj : IsOpenEmbedding 𝒥.toGp) : nearOne Γ = 𝓝 1 := by
-  simp [nearOne, hj.nhds_eq_comap]
-
 variable (Γ) in
 /-- The local field cut out by `toGp`. -/ noncomputable abbrev localFieldOf := fixedFieldOf 𝒥.toGp.range
 
 lemma mem_localFieldOf {x} : x ∈ localFieldOf Γ ↔ ∀ g, 𝒥.toGp g x = x := by simp
-
-lemma exists_gp_eq_algHom (γ : _ →ₐ[ℤ_[p]] ℂ_[p]) : ∃ s : Gp p, ∀ x, γ x = s x := ⟨restrictNormal'
-  (γ.extendScalarsOfIsLocalization _ _⁰) _, by simp [restrictNormal', PadicComplex.coe_eq]⟩
 
 variable (Γ) in lemma nhds_one_le_map_nearOne : 𝓝 1 ≤ Filter.map toGp (nearOne Γ) :=
   (map_comap_of_mem (𝒥.2.1.mem_nhds (one_mem _))).ge

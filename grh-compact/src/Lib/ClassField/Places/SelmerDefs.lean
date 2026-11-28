@@ -90,8 +90,3 @@ def tateTwist := (Matrix.scalar Unit).1.comp (cycInv ℓ E Λ ^ e)
 the decomposition groups if e ≠ 0. -/
 def shaLocalSet := {g : Gal(Ω/E) | ∃ A : ClosurePlace, A.valuation ℓ < 1 ∧
   if e = 0 then g ∈ inertiaGroup _ A else g ∈ decompGroup _ A ∧ cycChar Ω ℓ g = 1}
-
-/-- The locally constant cocycles z in (Λ/ℓ^νΛ)(−e), unramified outside ℓ, vanishing on
-`shaLocalSet` for e, and, if e ≠ 0, odd: z(g^c) = −z(g). -/
-def shaOdd := .pi (shaLocalSet ℓ E e) ⊥ ⊓ (⨅ _ : e ≠ 0, LinearMap.ker (1 + .funLeft _ _ conjGal)) ⊓
-  selmerModule (tateTwist ℓ E Λ e) (placesDividing E ℓ) ∅ (QuotSpan (ℓ ^ ν : Λ))

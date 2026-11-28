@@ -24,22 +24,7 @@ lemma schwartzBruhat.comp [T2Space X] {t : Set Y} (h : φ ∈ schwartzBruhat s) 
   (hi : g.LeftInverse f := by intro; aesop) : φ ∘ f ∈ schwartzBruhat t := ⟨h.1.comp_continuous hf,
   h.2.1.comp_isClosedEmbedding (hi.isClosedEmbedding hg hf), (hi · ▸ h.2.2.trans hs ·)⟩
 
-lemma schwartzBruhat.isLocallyConstant_curry (h : φ ∈ schwartzBruhat s) (f : Γ → Y → X) (g : Γ → X →
-  Y) (hi : ∀ γ y, g γ (f γ y) = y := by
-  simp) (hf : Continuous ↿f := by fun_prop) (hg : Continuous ↿g := by fun_prop) : IsLocallyConstant
-  fun γ y ↦ φ (f γ y) := (IsLocallyConstant.iff_exists_open _).2 fun k ↦ let : UniformSpace ℂ := ⊥
-  (exists_nhds_square (ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.1
-  ((ContinuousMap.comp ⟨_, h.1.continuous⟩ (.mk fun ((a, b), x) ↦ f a (g b x))).curry.2.tendsto (k,
-  k)) _ h.2.1 _ .rfl)).imp (by simp [Set.subset_def]; grind [subset_tsupport φ, Function.support])
-
 open MeasureTheory
-
-lemma integral_mem_of_isLocallyConstant [MeasurableSpace Y] [BorelSpace Y] [CompactSpace Y] (μ :
-  Measure Y) [IsFiniteMeasure μ] {f : Y → Z → ℂ} (l : IsLocallyConstant f) {P : Submodule ℂ _}
-  (h : ∀ g, f g ∈ P) : (∫ g, f g · ∂μ) ∈ P := by
-  convert P.sum_smul_mem (μ.real <| f ⁻¹' {·}) (t := l.range_finite.toFinset) (f := id) (by simpa)
-  simp [← integral_indicator_const, (l _).measurableSet]
-  rw [← integral_finsetSum] <;> simp [Set.indicator, Integrable.indicator, (l _).measurableSet]
 
 /-- Axioms met by a finite product of non-archimedean local fields: a locally compact ring with
 Haar measure, compact open subring O of volume one, and a topologically nilpotent invertible
@@ -76,7 +61,3 @@ attribute [instance] TameLocalChar.finite
 
 lemma isIntegralUnit_iff_isUnit {u : V.O} : IsIntegralUnit u.1 ↔
   IsUnit u := by simp [isUnit_iff_exists_inv', Subtype.ext_iff]
-
-/-- The additive character ψ has conductor O: ψ is trivial on tO exactly when t lies in O. -/
-def HasIntegralConductor (ψ : AddChar F ℂ) := Continuous ψ ∧ ∀ t,
-  (∀ s ∈ SemilocalField.O, ψ (t * s) = 1) ↔ t ∈ SemilocalField.O

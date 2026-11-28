@@ -24,56 +24,6 @@ element adapted to D: the finite part of the constant term. -/
 @[local simp] def zeroTermFin := D.zeroTerm ∘L V.integrated (realWeil
   (blockU (D.exists_isAdapted_and_frame_eq 1).choose.1) vacVector)
 
-unseal finitePart in
-lemma zeroTermFin_spec : (∀ f ∈ V.finitePart, zeroTermFin D f ∈ V₀.finitePart) ∧ ∀ y v, ∃ v₀, ∀ f,
-  D.zeroTerm (V.ϱ y (V.integrated v f)) = V₀.integrated
-  v₀ (zeroTermFin D (V.finHeisOp (finCoord y) f)) := by
-  have h := (D.exists_isAdapted_and_frame_eq 1).choose_spec.1; set g := Exists.choose _
-  cases h.mixedTerm_omega_vacElem
-  use fun f hf ↦ ((D.zeroTerm ∘L V.ω g).1.map_span_le ..).2
-    (by aesop (add simp [rho_finVec_mem_finitePart, finHeisOp,
-    ω_ϱ])) ⟨_, omega_mem_finitePart g.2⁻¹ (projReal_of_mem_finitePart hf ▸ hf), by simp [g]⟩,
-    (V.exists_rho_integrated_eq · · |>.imp' _ fun w e f ↦ by simpa [e, g] using
-    (V.omega_integrated g⁻¹ w _ ▸ (h.exists_real_zeroTerm D.isMixedLaw_mixedTerm).choose_spec .. :))
-
-lemma zeroTermFin_finHeisOp_finFrameVector b {z w} (h : z = D.finFrameVector 1 1 0 w b) f :
-    zeroTermFin D (V.finHeisOp z f) = V₀.finHeisOp w (zeroTermFin D f) :=
-  h ▸ by simp [finHeisOp, ↓Splitting.star_dot_finFrameVector, ← rho_integrated]
-
-/-- Let MM'ᴴ = 1 and let f be fixed by ϱ_f(Mx) for all x ∈ Ô^n. If the constant term
-`zeroTermFin` of ϱ_f(y)f is nonzero, then y ∈ M'Ô^n + k^⊥, k the finite part of the
-isotropic frame of the splitting. -/
-lemma zeroTermFin_support M M' {f y} (h : zeroTermFin D (V.finHeisOp y f) ≠ 0) (m : M * M'ᴴ = 1)
-  (hf : ∀ x ∈ stdLattice E n, V.finHeisOp (M *ᵥ x) f = f) : ∃ l ∈ stdLattice E n, (D.kAdelic.map
-  snd)ᴴ *ᵥ (y - M' *ᵥ l) = 0 := (isValuationPair_Ohat.exists_isPrimitiveMatrix_mul (X := M'ᴴ *
-  D.kAdelic.map snd) ⟨D.kCoord.map snd * M, by simp [← M.mul_assoc, m]⟩).elim fun t ⟨_, hK, L, hL,
-  eL⟩ ↦ ⟨_, hL.isInt_conjTranspose.mulVec (mem_stdLattice_iff_psi₀.2 fun x hx ↦ smul_left_injective
-  ℂ h (by simpa [by simpa using zeroTermFin_finHeisOp_finFrameVector D (t *ᵥ x) (w := 0) rfl,
-  star_mulVec_dotProduct, m, finHeisOp.eq_1 V₀, ← M.mul_assoc] using congrArg (zeroTermFin D) (hf _
-  (hK.mulVec hx) ▸ V.finHeisOp_comm y .. :).symm)), mulVec_injective_of_isUnit t.isUnit.star (by
-    simpa [mulVec_sub, ← mulVec_mulVec] using! congr($eLᴴ *ᵥ _).symm)⟩
-
-/-- If B = ig + kc is integral (i, k the frames of the splitting), some C makes, for all y, the zero
-term of the vacuum translated by y equal to ζC·ω(g)ϱ_f(Bᴴy)vac, with ζ zero or a root of unity. -/
-lemma zeroTermFin_finHeisOp_vacElem g (c : Matrix p _ (𝔸f E)) {B} (e : B =
-  D.iAdelic.map snd * g.1.1 + D.kAdelic.map snd * c) (hB : IsIntMatrix (Ô E) B) : ∃ C, ∀ y, ∃ ζ,
-  (ζ = 0 ∨ IsOfFinOrder ζ) ∧ zeroTermFin D (V.finHeisOp y V.vacElem) = (ζ * C : ℂ) • V₀.ω (1,
-  g) (V₀.finHeisOp (Bᴴ *ᵥ y) V₀.vacElem) := .imp (fun C hC y ↦ by_contra fun H ↦ by
-  choose l hx o using by simpa using zeroTermFin_support D 1 1 (H ⟨0, by simpa using ·⟩) (by simp)
-                           (by simp_all)
-  choose a w b e' using D.exists_eq_finFrameVector 1 1 (y - l)
-  obtain ⟨⟨-, rfl⟩, a₂⟩ := by simpa [Sum.elim_eq_iff, o] using
-    (e' ▸ Splitting.adjoint_mulVec_finFrameVector .. :)
-  exact H ⟨_, .inr ((isOfFinOrder_ψf _).mul (isOfFinOrder_ψf _)), by
-    nth_rw 1 [← finHeisOp_vacElem (neg_mem hx), finHeisOp_finHeisOp, map_smul, ← sub_eq_add_neg,
-      zeroTermFin_finHeisOp_finFrameVector D _ e', hC, map_smul, ← show g *ᵥ Bᴴ *ᵥ (y - l) =
-      w by simp [e, ← mulVec_mulVec, o, a₂]; simp [← U.inv_val_eq_conjTranspose], ← omega_finHeisOp
-      _ (1, g), ← finHeisOp_vacElem (hB.isInt_conjTranspose.mulVec hx), finHeisOp_finHeisOp]
-    simp [mulVec_sub, smul_comm C, mul_smul]; rfl⟩)
-  (exists_eq_smul_omega_vacElem ((zeroTermFin_spec D).1 _ vacElem_mem_finitePart) fun x
-  hx ↦ by rw [← zeroTermFin_finHeisOp_finFrameVector D (c *ᵥ x),
-  finHeisOp_vacElem (hB.mulVec hx)]; simp [e, add_comm])
-
 end
 
 open Finset Fintype Grading Kronecker Matrix Space Splitting
@@ -125,15 +75,6 @@ def GradeZeroPart.hom (Z : GradeZeroPart V V'' w) (hs' : Even s') (hw : ∀ i, E
 Y'' with constant c. -/
 def stackedT := fromRows (V.formAdjoint V' (Y.stringMap Y')) (Y'.stringMap Y'')
 
-/-- The finite part of `stackedT`, in the frame coordinates of Hom(V', V⁻ ⊕ V''),
-multiplied by α⁻¹. -/
-def stackedTFin := finCoord (V'.homAtPoint (flipSum V V'') (stackedT Y Y' Y''))
-
-omit [WeilData E] in
-lemma inclX_mul_stringMap_mul_inclX_inv g g' : V'.ratCoordMatrix (Y'.inclX g') * Y.stringMap Y' *
-  V.ratCoordMatrix (Y.inclX g)⁻¹ = Y.stringMap Y' := by
-  simp [← map_inv, stringMap, reindex_equiv Y.indexEquiv, reindex_equiv Y'.indexEquiv]
-
 variable (X'' q) in
 /-- Data for two consecutive lifts Y → Y' → Y'': an identification of the grade-zero part of V⁻
 ⊕ V'' with X⁻ ⊕ X'' plus q hyperbolic planes, compatible with U(X) × U(X₀) and with (T*,
@@ -153,76 +94,6 @@ structure ArrowPair where
     ite (l = gradeOne k) ↑(zeroPart.incl (zeroPart.index a) (.inl (.inr k)) * Y'.c) 0
 
 variable {Y Y' Y''} (D : ArrowPair X'' q Y Y' Y'')
-
-/-- For a pair D of consecutive lifts, Hom(X', grade-zero part of V⁻ ⊕ V'') as the degree-zero
-part of Hom(V', V⁻ ⊕ V''). -/
-def ArrowPair.homZeroPart := D.zeroPart.hom Y' (by grind [ArrowPair])
-  (by simp [reindex_equiv Y.indexEquiv, reindex_equiv Y''.indexEquiv]; grind [ArrowPair])
-
-/-- The splitting of Hom(V', V⁻ ⊕ V'') that removes first the maps of nonzero degree, then the
-maps into the hyperbolic planes, leaving Hom(X', X⁻ ⊕ X''). -/
-def ArrowPair.splitting := D.homZeroPart.splitting.comp ((removePlanes q _).homTarget _)
-
-/-- The finite evaluation on data for Hom(V', V⁻ ⊕ V''): translate by α⁻¹(T*, T'), take the
-finite zero term along `ArrowPair.splitting`, and apply a left inverse of `arrowTensor`. -/
-def ArrowPair.finEval :=
-  arrowTensor.leftInverse ∘ₗ (zeroTermFin D.splitting ∘L finHeisOp _ (stackedTFin Y Y' Y'')).1
-
-lemma ArrowPair.arrowTensor_finEval (Φ Ψ : finitePart _) : arrowTensor (D.finEval (arrowProduct Φ
-  Ψ.1)) = zeroTermFin D.splitting (finHeisOp _ (stackedTFin Y Y' Y'') (arrowProduct Φ.1 Ψ)) :=
-  Function.LeftInverse.rightInvOn_range leftInverse_arrowTensor (range_arrowTensor.ge
-  ((zeroTermFin_spec _).1 _ (finHeisOp_mem_finitePart _ (range_arrowTensor.le ⟨Φ ⊗ₜ Ψ, rfl⟩))))
-
-/-- The constant term along `ArrowPair.splitting` intertwines the action of U(X) × U(X') × U(X₀)
-through V, V', V'' with the action of (g, g', D.embX k) for X, X', X'', both normalised by the
-splitting characters of a and b. -/
-lemma ArrowPair.zeroTerm_splitting_tripleWeil a b g g' k f :
-    D.splitting.zeroTerm (tripleWeil a b (Y.inclX g, Y'.inclX g', Y''.inclX k) f) =
-  tripleWeil a b (g, g', D.embX k) (D.splitting.zeroTerm f) := by
-  obtain ⟨j, rfl⟩ := D.string_spec.2.1 ▸ D.string_spec.1.tsub_odd odd_one; let w :=
-    Y.gradeOf ⊕ᵥ Y''.gradeOf
-  let x := G.sum ((Y.inclX g).neg, Y''.inclX k); have : ∀ i l, w i ≠ 0 ∨ w l ≠ 0 →
-          (flipSum V V'').ratCoordMatrix x i l =
-    ite (i = l) 1 0 := by simp [w, x, reindex_equiv Y.indexEquiv, reindex_equiv Y''.indexEquiv]
-  have Z := zeroTerm_omega_of_inclMatrix D.homZeroPart.splitting rfl (g := .onHom (Y'.inclX g', x))
-    (g₀ := .onHom (g', .sum (1, .sum (g.neg, D.embX k)))) (u := (g.det * k.det) ^ j * g'.det⁻¹ ^ #{i
-    | 0 < w i}) (C := blockDiagonal (if Y'.gradeOf · < 0 then (flipSum V V'').ratCoordMatrix x else
-    1) * (blockDiagonal (if 0 < w · then (V'.ratCoordMatrix (Y'.inclX g'⁻¹))ᵀ else 1)).submatrix
-    .swap .swap) ?_ ?_ (by simp [(det_classical _).symm.trans (det_blockDiagonal _), x,
-    w, ↓reindex_equiv Y'.indexEquiv, ↓@prod_sum_type X', ↓Fin.prod_univ_add, prod_ite, ite_eq_right,
-    ← two_mul, apply_ite Matrix.det, det_ratCoordMatrix, ← Equiv.coe_prodComm, -inv_pow]) ?_
-  rcases D.zeroPart.splitting.card_eq, card_congr Y'.indexEquiv, D.2, D.3
-  have R r := (removePlanes q (flipSum (stdSpace E X) (stdSpace E X''))).homTarget_zeroTerm_pairWeil
-    (stdSpace E X') 1 1 (.sum (1, r)) _ 1 ?_
-    (.trans (congrArg _ ?_) ((coord_mul_frame_mul _).2.1 r.mat).2.1)
-  simp_all [x, w, pairWeil, inv_smul_eq_iff₀, splitting, zeroTerm_comp, tripleWeil, smul_smul,
-    det_embX, rankTwist, Odd, Even]
-  congr 1; exact mod_cast congrArg _ (Additive.ofMul.injective (by simp; match_scalars <;> omega))
-  iterate 2 simp [kAdelic, iAdelic, Space.ratMap, removePlanes, hypSum, sum,
-    blockGL, -coe_units_inv]
-  all_goals simp [-Sum.forall, ↓reindex_equiv Y'.indexEquiv, ↓@Sum.forall X', ← map_inv,
-    sum_prod_type, HasDegreeGe, blockDiagonal_apply, Matrix.ite_apply, GradeZeroPart.splitting,
-    GradeZeroPart.hom, apply_ite toAdele, -sum_sum_type, homZeroPart]
-  grind; grind; simp [x, hypSum, ← sum_mul, ← mul_right_comm _ (toAdele _), ← mul_assoc,
-    by simpa [-Sum.forall] using D.intertwines g k]
-
-/-- The finite evaluation `ArrowPair.finEval` commutes with the finite points of U(X) × U(X') ×
-U(X₀). -/
-lemma ArrowPair.finEval_inclXFin a b {g g' k k' x} (hx : Y''.inclXFin k = x) (e : D.embX (1, k) =
-  (1, k')) Φ Φ' : D.finEval (arrowProduct (liftWeilFin a (Y.inclXFin g, Y'.inclXFin g') Φ).1
-  (liftWeilFin b (Y'.inclXFin g', x) Φ').1) = .map (liftWeilFin a (g, g'))
-  (liftWeilFin b (g', k')) (D.finEval (arrowProduct Φ Φ')) := by
-  erw [← hx, ← leftInverse_arrowTensor (.map _ _ _), arrowTensor_map_liftWeilFin,
-    arrowTensor_finEval, ← e, ← D.zeroTerm_splitting_tripleWeil,
-    (?_ : Function.Commute (tripleWeil ..) (integrated _ _))]
-  simp [finEval, zeroTermFin, finHeisOp, show finVec (stackedTFin Y Y' Y'') =
-    V'.homAtPoint (flipSum V V'') (fromRows (V.formAdjoint V' (((0, 1) :
-    𝔸 E) • Y.stringMap Y')) (((0, 1) : 𝔸 E) • Y'.stringMap Y'')) by ext <;> simp [finVec,
-    stackedTFin, homAtPoint, matToVec, stackedT, formAdjoint,
-    Prod.fst_sum, Prod.snd_sum], homHeisOp_arrowProduct, ← arrowProduct_twistedPairWeil,
-    pairWeil_homHeisOp, inclX_mul_stringMap_mul_inclX_inv, -ratCoordMatrix_inclX, ← inclX_inr]
-  intro; simp [tripleWeil, omega_integrated, inclX_inr, G.onHom_eq, G.sum, G.neg, ← Pi.one_def,
-    MulEquiv.prodCongr]
 
 attribute [local simp ←] Function.Embedding.toFun_eq_coe
 

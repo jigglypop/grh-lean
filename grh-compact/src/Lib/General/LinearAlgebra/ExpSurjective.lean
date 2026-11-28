@@ -120,13 +120,6 @@ lemma fischer_inequality {n} [Fintype n] {z : Matrix n n ℂ} (hz : z.PosSemidef
     ← det_reindex_self (.trans (.subtypeEquivRight e) (subtypeOrEquiv p q (by tauto)))]
   exact fischer_det_inequality (hz.submatrix _)
 
-/-- Hadamard's inequality: for a positive semidefinite complex matrix z, |det z| is at most the
-product of the |z_ii|. -/
-lemma hadamard_det_inequality {k} {z : Matrix (Fin k) _ ℂ} (h : z.PosSemidef) : ‖z.det‖ ≤ ∏ i, ‖z i
-  i‖ := by induction' k with m i <;> simp [prod_univ_add, prod_univ_zero]
-           grw [← det_reindex_self (@finSumFinEquiv m 1).symm, fischer_det_inequality,
-             i]; aesop; repeat apply h.submatrix
-
 variable {n} [Fintype n] {ε x} (hx : x ∈ @blockDiagAlg n _ ε) (g : USign ε)
 
 lemma mem_blockDiagAlg_iff_commute : x ∈ blockDiagAlg ε ↔ Commute (signMatrix ε) x := forall_eq

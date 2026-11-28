@@ -521,7 +521,3 @@ abbrev exteriorMapSnd := exteriorMap (.snd .. ∘ₛₗ φ)
 @[simp] lemma contraction_iota_mul m x : contraction φ (ExteriorAlgebra.ι T m * x) =
   (φ m).1 • exteriorMapSnd φ x - ExteriorAlgebra.ι T' (φ m).2 * contraction φ x := by
     simp [contraction, contractLeft_ι_mul]; congr 1; induction x using left_induction <;> simp_all
-
-lemma contraction_mul {s : _ →ₗ[_] _} (h : ∀ m, s m = -m) x y : contraction φ (x * y) =
-  exteriorMap s (exteriorMapSnd φ x) * contraction φ y + contraction φ x * exteriorMapSnd φ
-  y := by induction x using left_induction <;> simp_all <;> abel

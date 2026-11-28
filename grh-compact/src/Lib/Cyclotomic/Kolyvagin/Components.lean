@@ -23,11 +23,6 @@ noncomputable def vanishingCocycles (χ : Gal(Ω/ℚ) →* Oˣ) B [AddCommGroup 
   Set _) := locConst (O := O) B ⊓ ⟨⟨⟨{x | (∀ g h, x (g * h) = x g + (χ g).1 • x h) ∧ ∀ g ∈ s,
   x g = 0}, by simp_all; grind⟩, by simp⟩, by simp_all [smul_comm (χ _).1]⟩
 
-/-- The elements of Gal(Ω/ℚ(μ_N)) lying in the inertia group of some place above neither l nor
-any prime of T. -/
-def inertiaOff (N l : ℕ) [NeZero N] (T : Finset Nat.Primes) := {i | ∃ A, (i ∈ cycloGalGroup N ∧
-  A.valuation l = 1 ∧ i ∈ inertiaGroup _ A) ∧ ∀ r ∈ T, ¬A.valuation (r : Ω) < 1}
-
 /-- The locally constant O/l^ν-valued cocycles for (cyc^eψ)⁻¹ vanishing at `cmConj`, on inertia over
 ℚ(μ_N) away from l, and on decomposition groups over ℚ(μ_{Nl^∞}) above l. -/
 noncomputable abbrev component ν := vanishingCocycles (cycPowDirichlet l e ψ)⁻¹ (QuotSpan (l ^ ν :

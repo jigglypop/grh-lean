@@ -60,9 +60,6 @@ lemma cycCharMod_eq_iff : (cycCharMod Ω N g).1 = a ↔ ∀ ζ : Ω, ζ ^ N = 1 
 lemma cycCharMod_eq_of_dvd : M ∣ N → (cycCharMod Ω N g).1 = a → (cycCharMod Ω M g).1 = a := by
   simp_all [cycCharMod_eq_iff, pow_mul, dvd_def]
 
-lemma cycCharMod_eq_one_of_dvd : M ∣ N → cycCharMod Ω N g = 1 →
-  cycCharMod Ω M g = 1 := by simpa using cycCharMod_eq_of_dvd (a := 1)
-
 lemma cycCharMod_eq_iff_unitsRep : (cycCharMod Ω N g).1 = a ↔ ∀ ⦃u : DiscreteUnits Ω⦄, N • u = 0 →
   unitsRep g u = a • u :=
   cycCharMod_eq_iff.trans ⟨(Units.ext ∘ · ·.1 ∘ val_inj.2), (val_inj.2 <| · <| mkOfPowEq · · |>.2)⟩
@@ -96,22 +93,7 @@ lemma cycCharMod_prime_pow_eq r : cycCharMod (Γ := Γ) Ω _ = (Units.map (toZMo
 lemma pow_dvd_cycChar_sub_iff r : l.cast ^ r ∣ (cycChar Ω l σ).1 - q ↔ (cycCharMod Ω (l ^ r) σ).1 =
   q := by simp [← Ideal.mem_span_singleton, ← ker_toZModPow, cycCharMod_prime_pow_eq]
 
-/-- Let Ω be algebraically closed of characteristic 0, A a ℤ_l-module and f : A → B additive
-with image killed by l^r. Then f(χ_l(σ)x) = χ_{l^r}(σ)·f(x), with χ_l the l-adic and χ_{l^r}
-the mod l^r cyclotomic character. -/
-lemma map_cycChar_smul {A B} [AddCommGroup A] [Module ℤ_[l] A] [AddCommGroup B] (f : A →+ B) r (h :
-  ∀ x, l ^ r • f x = 0) x : f ((cycChar Ω l σ).1 • x) = (cycCharMod Ω (l ^ r) σ).1.val • f x := by
-  rw [eq_add_of_sub_eq ((pow_dvd_cycChar_sub_iff r).2 zmod_eq_natCast_val).choose_spec, add_smul,
-    mul_smul]
-  norm_cast; grind
-
 variable (l)
-
-lemma IsFrob.cycChar_eq (h : IsFrob A q σ) : A l = 1 → (_root_.cycChar Ω l σ).1 = q := by
-  simp_all [← ext_of_toZModPow, ← h.cycCharMod_eq, cycCharMod_prime_pow_eq]
-
-lemma cycChar_of_mem_inertiaGroup : σ ∈ inertiaGroup Γ A → A l = 1 → cycChar Ω l σ = 1 :=
-  (Units.ext ∘ ·.cycChar_eq _)
 
 lemma cycCharMod_eq_of_equivariant (e : ∀ x, j (g • x) = g' • j x) : cycCharMod Ω N g =
   cycCharMod Ω' N g' := Units.ext (.trans (cycCharMod_eq_iff.2 fun ζ _ ↦
@@ -154,6 +136,3 @@ instance : IsCyclotomicExtension {N} ℚ (cycloField N) := by
   apply isCyclotomicExtension_adjoin_of_exists_isPrimitiveRoot; simp [prim]; ext
   erw [mem_fixingSubgroup_iff, forall_mem_adjoin_smul_eq_self_iff]
   simpa [ne] using! cycCharMod_eq_iff (a := 1)
-
-lemma cycCharMod_surjective : Surjective (cycCharMod (Γ := Gal(_root_.Ω/ℚ)) _root_.Ω N) := by
-  simp [← range_eq_top, eq_top_of_card_eq, ↓← index_ker, ← finrank_fixedFieldOf, Rat.finrank N]

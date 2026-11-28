@@ -1,7 +1,7 @@
 import Lib.General.NumberTheory.QuadFieldSplitting
-import Lib.Adelic.Adeles.OneSidedPoisson
+import Lib.Adelic.Adeles.AdeleSelfDual
 import Lib.Adelic.Adeles.NormAbsValue
-import Lib.Shimura.TraceFormula.TraceFormula
+import Lib.Shimura.HeckeTower.GroupRingOperators
 import Lib.Adelic.Reduction.MahlerForms
 
 /-! Part of: Integral Kuga–Sato models for GU(1,n−1) with level covers and congruence relation
@@ -25,13 +25,6 @@ variable (E : Type) [Field.{0} E] [NumberField E] [IsCMField E] {n : Type} [Fint
 conjugate x̄. -/
 def IsSplitPrimeToDisc (u : FinPlace (QuadField d)) :=
   ∃ b : ℤ, let x := QuadField.c₀ d - b; x ∈ u.1 ∧ IsCoprime x (star x)
-
-/-- Let the place w of K₀ = ℚ(√−d) satisfy `IsSplitPrimeToDisc` and lie above the prime l.
-Then the residue field of w has order l, and the places of K₀ above l are exactly w and w̄. -/
-lemma IsSplitPrimeToDisc.star_ne_and_prime_norm {w : FinPlace (QuadField d)} : IsSplitPrimeToDisc
-  w → w.IsSplit ∧ w.q.Prime ∧ ∀ u, u = w ∨ u = star w ↔ ↑w.q ∈ u.1 := by grind [IsSplitPrimeToDisc,
-  =_ mem_star_place, star_natCast, (@QuadField.prime_inert_or_eq_mul _ · _ ⟨·⟩ w),
-  → w.2.notMem_of_isCoprime_of_mem, w.1.exists_prime_and_absNorm_eq_pow]
 
 /-- The number d is 3 mod 4, and the field E is an algebra over the imaginary quadratic field
 ℚ(i√d). -/
@@ -165,12 +158,6 @@ def countTerm (c : orbitRel.Quotient (GL n E) (MarkedTriple (levelGU n 𝔑) n))
   ite (IsSignedFrame q.out (eigenReflection ε y μ))
     (heckeCosetFn f (γ y q.out) * ω y.1.charpoly μ) 0
 
-/-- Regularity of f: whenever f(x⁻¹y⁻¹x) ≠ 0 with y in GL_n(E) and x adelic, the characteristic
-polynomial of y is separable. -/
-def IsRegularHecke {E : Type} [Field.{0} E] [NumberField E] [IsCMField E] {n : Type} [Fintype.{0} n]
-    {𝔑 : 𝓞 E} (f : heckeAlgebra n ℂ 𝔑) :=
-  ∀ ⦃y : GL n E⦄ ⦃x⦄, heckeCosetFn f (γ y x) ≠ 0 → y.1.charpoly.Separable
-
 /-- The root r at the embedding t belongs to the Lie algebra: r = μ at t = Φ_{v₀}, r ≠ μ̄ at its
 conjugate, and t = Φ_v above any other place v. -/
 def IsLieRoot (r : ℂ) := if .mk t = v₀ then if t = Φ v₀ then r = μ else r ≠ star μ else t =
@@ -198,18 +185,6 @@ variable {E : Type} [Field.{0} E] [NumberField E] [IsCMField E] {n : Type} [Fint
 instance [h : StablyUnram E] : Nontrivial (InfinitePlace E) :=
   h.1.rec fun _ h ↦ by grind [finrank_eq_two_mul_card_infinitePlace, one_lt_card_iff_nontrivial,
   (totient_mul_totient_le_finrank _ 1 rfl .one h).trans' (by decide +kernel : 3 ≤ _)]
-
-/-- If xᴴx = a·1 with a a finite idele of ℚ, then x is a unitary similitude, and x is a frame
-for the scalar form c·1 whenever the rational number c equals the module |a|. -/
-lemma mem_GU (a : (𝔸f ℚ)ˣ) (h : xᴴ * x.1 = finAdeleIncl ℚ E a • 1) :
-    x ∈ GU E n ∧ ∀ c : ℚ, c = finIdeleAbs a → IsScalarFrame x c := by
-  obtain ⟨s, u, hu, rfl⟩ := by simpa [Subgroup.mem_sup, classNumber_eq] using
-    pow_classNumber_mem_principal_sup a
-  let ν : (Ô ℚ)ˣ := (Ô ℚ).unitsEquivUnitsType ⟨u, coe_idelesUnitOff_empty.le (by simpa)⟩
-  simp [↓map_mul, ↓finIdeleAbs_principalIdele, finIdeleAbs, ideleAbs_eq_prod_of_v_eq_one,
-    hu, -cast_inv]
-  erw [and_iff_right_of_imp (⟨_, by simp, ·⟩)]
-  cases abs_choice s.1 <;> [use ν; use -ν] <;> simp [*, ν, ↓map_smul']
 
 lemma mem_GUPlus_of_mem_levelGU : x ∈ levelGU n 𝔑 → x ∈ GUPlus E n :=
   .imp_right (·.1.isIntMatrix_inv)
@@ -304,20 +279,6 @@ lemma IsSignedFrameFor.eq_one_of_congr_large_norm (h : IsSignedFrameFor x ℓ β
     star_vec_dotProduct_vec, sub_mul, ← mul_assoc, ← map_conjTranspose_mul_mul, -vec_sub,
     P.det_pos.ne', ← map_trace,
     *] using (P.inv.transpose.kronecker P).dotProduct_mulVec_pos (x := vec (y.map (Φ w) - 1))))
-
-variable (n 𝔑) in
-/-- 𝔑 ≠ 0 and, whenever `IsSignedFrame x ℓ` holds, every y in GL_n(E) with x⁻¹yx in K(𝔑) and
-Φ_{v₀}(y) commuting with ℓ (`ratConj y ℓ = ℓ`) equals 1. -/
-def IsNeat := 𝔑 ≠ 0 ∧ ∀ {x ℓ y}, IsSignedFrame x ℓ → x⁻¹ * toFinGL y * x ∈ levelGU n 𝔑 →
-  ratConj y ℓ = ℓ → y = 1
-
-/-- If E⁺ ≠ ℚ and n ≥ 1, then for all but finitely many finite places w of E, every non-zero
-integer 𝔑 in w is a neat level. -/
-lemma eventually_isNeat : ∀ᶠ w : FinPlace E in .cofinite, ∀ 𝔑 ≠ 0, 𝔑 ∈ w.1 → IsNeat n 𝔑 := .mono
-  (Northcott.finite_le (h := FinPlace.q) _).compl_mem_cofinite fun w b _ h₀ a ↦
-  ⟨h₀, fun ⟨_, h⟩ k l ↦ h.eq_one_of_congr_large_norm (span _) (levelGU.isScalarFrame_inv_one k)
-  (by simpa [Submodule.map_span] using! k.2) l
-  (by aesop) fun _ c ↦ mem_of_dvd _ ((dvd_iff_Ô h₀).1 (mem_span_singleton.1 c)) a⟩
 
 omit [Nonempty n] Ψ
 

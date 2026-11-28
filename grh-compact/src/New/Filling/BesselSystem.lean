@@ -17,8 +17,6 @@ variable (𝔰 : Shape)
 vol U(k)/vol U(k−1). -/
 def Shape.openCellConst := volU 𝔰.k / volU 𝔰.r * sphereDensity 𝔰.k 1
 
-lemma Shape.openCellConst_pos : 0 < 𝔰.openCellConst := by simp [openCellConst]; positivity
-
 /-- The constant Θ = π^((2ϱ+1)k)·vol U(k)/vol U(r), with k the rank of X₀ and r the rank of the
 whole space. -/
 def Shape.bandConst := volU 𝔰.k / volU 𝔰.r * π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k)
@@ -38,11 +36,6 @@ def frameBox ρ := {y : 𝔰.G₁ | ∀ a, ‖frameVector y a‖ ≤ ρ}
 /-- For a (ϱ+1)×(ϱ+1) complex matrix Z, the real number 𝗀(Z) = |det Z|² − |D_ϱ|², D_ϱ the
 leading principal minor of order ϱ. -/
 def gramDiscReal (Z : 𝔰.FrameMat) := (frameDisc 1 Z).re
-
-/-- The number (ρ^(9n)/𝗀)^(10⁵n⁴)·d²/(deg·c_G·(𝗀/2)^(k−1)), with n = ϱ+1, k = |κ|, c_G =
-`Shape.openCellConst` and 𝗀 = `gramDiscReal` of the frame matrix Z(y). -/
-def cellMass ρ d := (ρ ^ (9 * 𝔰.n) / gramDiscReal (realFrameGram y)) ^ (10 ^ 5 * 𝔰.n ^ 4) *
-  (d ^ 2 / (deg * 𝔰.openCellConst * (gramDiscReal (realFrameGram y) / 2) ^ (𝔰.k - 1)))
 
 /-- The tensor J(γ) = ∫ W(y) ⊗ W(γ⁻¹y)^* dμ(y), with coordinates ∫ W_i(y) conj(W_j(γ⁻¹y)) dμ(y),
 for a vector-valued function W on a group G. -/

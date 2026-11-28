@@ -132,11 +132,6 @@ lemma map_id : map (𝟭 _) x = x := by ext; simpa using! mapExactFunctor_restri
 lemma naturality (η : Φ ⟶ Ψ) x : comp (map Φ x) (homClass (η F)) = pullbackAlong (η N)
   (map Ψ x) := by apply x.induction_on .. <;> simp_all; solve_by_elim [mapExactFunctor_naturality]
 
-lemma smul_eq_comp : r • y = comp y (homClass (End.asHom (CoeffAction.act r))) := by
-  apply y.induction_on .. <;> simp_all [← of_smul]; tauto
-
-lemma comp_smul : comp x (r • y) = r • comp x y := by simp [smul_eq_comp, comp_assoc]
-
 variable {y}
 
 lemma comp_assoc_of_eq {z} (e : comp x y = z) u : comp x (comp y u) =
@@ -197,57 +192,7 @@ def TotalH.cup := (y.map (abTensor M)).comp (F := abTensor F G) (x.map (abTensor
 lemma TotalH.cup_comp_homClass_left β : cup (comp x (homClass (F := F') β)) y =
   comp (cup x y) (homClass (abTensor.map β G)) := by simp [cup, map_comp, comp_assoc_of_eq]
 
-lemma TotalH.cup_comp_homClass_right γ : cup x (comp y (homClass (F := G') γ)) =
-  comp (cup x y) (homClass ((abTensor F).map γ)) := by
-  erw [cup, map_comp_assoc, ← comp_assoc_of_eq rfl, naturality (abTensor.flip.map _)]; simp
-
 variable {K} (μ : abTensor F G ⟶ K) (x : H M F a) (y : H N G b)
-
-/-- For x in Ext^a(M,F), y in Ext^b(N,G), M and G of flat values, the product in Ext^{a+b}(M ⊗
-N, K): their external product pushed along μ: F ⊗ G → K. -/
-def cup {n} h :=
-  push _ μ n ((y.mapExactFunctor (abTensor M)).comp (x.mapExactFunctor (abTensor.flip G)) h)
-
-lemma TotalH.cup_of h : comp (cup (.of _ a x) (.of _ b y)) (homClass μ) =
-  .of _ n (_root_.cup μ x y h) := by simp [cup, _root_.cup, h]
-
-/-- The external product is natural in both spaces: for α: M' → M, β: N' → N and γ = (α ⊗ β)∘γ',
-with M, M' flat, γ^*(x × y) = γ'^*(α^*x × β^*y). -/
-lemma cup_map {M'} [HasFlatValues M'] e α β {L} {γ γ' : L ⟶ _} (h : γ' ≫ (abTensor.map α).app _ ≫
-    (abTensor.obj M).map β = γ) : (cup μ x y e).map _ γ n =
-  .map _ γ' n (cup μ (.map (N' := M') _ α a x) (.map (N' := N') _ β b y) e) := have :=
-    (congr($(mapExactFunctor_naturality (abTensor.map α) y).precomp · e ·))
-  by simp_all [cup]
 
 variable {N N' : AbFunctor A} {Θ : C ⥤ A} {Θ'} {F' : AbFunctor C'} {c : Comparison F F'} {η :
   Θ' ⟶ c.φ ⋙ Θ}
-
-/-- Let y be the pull-back of x along c = (ψ, β) and A, and φ an endofunctor of C'. If σ: ψ → ψφ
-has βφ∘Fσ = s∘β and Aφ∘α = Nσ∘A, then α^*(y restricted along φ) = s_*y in total Ext(N',
-F'φ). -/
-lemma TotalH.pull_twist {N N' φ x y} {A : N' ⟶ _} {s : F' ⟶ φ ⋙ F'} (h : y = c.pull A n x) (σ : _ ⟶
-    φ ⋙ c.φ) α (e : whiskerRight σ F ≫ φ.whiskerLeft c.coeffHom = c.coeffHom ≫ s) (w :
-  α ≫ φ.whiskerLeft A = A ≫ whiskerRight σ N) : pullbackAlong α (map (restrictAlong φ) y.toTotalH) =
-  comp y.toTotalH (homClass s) := by
-  simpa [h, w, ← e, map] using! congr(toTotalH ($(Comparison.pull_whiskerRight σ ..) x)).symm
-
-/-- Let c = (φ,β) compare F with F' and η: Θ' → Θ∘φ, with Θ, Θ' functors to A. For ξ in
-Ext^a(N',N) on A and x in Ext^b(N∘Θ,F), the pull-back by c, η of the Yoneda composite
-(ξ∘Θ)·x equals (ξ∘Θ')·(pull-back of x). -/
-lemma Comparison.pull_comp_restrictAlong (ξ : H _ N a) x h : TotalH.comp
-  (ξ.mapExactFunctor (restrictAlong Θ')).toTotalH (c.pull (whiskerRight η N) b x).toTotalH =
-  (c.pull (whiskerRight η N') n ((ξ.mapExactFunctor (restrictAlong Θ)).comp x h)).toTotalH := by
-  simpa [h] using! congr(toTotalH
-    ($(mapExactFunctor_naturality ((whiskeringLeft ..).map η) ξ).comp _ h))
-
-/-- The external product is natural in the site: if a comparison (φ,β) from F to F' carries the
-pairing μ on F to μ' on F', its pull-back along η: Θ' → Θ∘φ sends x × y to the product of
-the pull-backs (F, F', N flat). -/
-lemma Comparison.pull_cup [HasFlatValues F] [HasFlatValues F'] [HasFlatValues N] {μ μ'} (hμ :
-  (abTensor.map c.coeffHom).app _ ≫ (abTensor.obj _).map c.coeffHom ≫ μ' = c.φ.whiskerLeft μ ≫
-  c.coeffHom) (x : H (Θ ⋙ N) F a) (y : H (Θ ⋙ N') F b) h : c.pull (whiskerRight η ((abTensor.obj
-  N).obj N')) n (cup μ x y h :) = cup μ' (c.pull (whiskerRight η _) a x) (c.pull (whiskerRight η _)
-  b y) h := have := (congr($(mapExactFunctor_naturality (abTensor.flip.map c.coeffHom)
-    (x.mapExactFunctor (restrictAlong _))).comp (mk₀ (abTensor.map c.coeffHom _ ≫ μ')) rfl))
-  .symm (((cup_map (h := rfl) ..).trans (map_id _)).symm.trans (by
-  simp_all [cup]; congr 2 <;> solve_by_elim [abTensor_hom_ext]))

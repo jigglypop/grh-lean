@@ -48,9 +48,6 @@ def PEL.rescaledBeta := Nat.card D.T • D.β - ↑(Nat.card D.T / 2)
 lemma PEL.lagrangian_le_T : D.lagrangian ≤ D.T :=
   torsionClass_induction (by grind [mem_T, mem_lagrangian, zero_mem])
 
-/-- The r-torsion subgroup of the torsion module (E/O_E)^n. -/
-def PEL.rTorsion := comap (@nsmulAddMonoidHom (_root_.AdelicTorsion E D.Index) _ D.r) ⊥
-
 variable {D g ℓ y z V} [FinComplexSpace V] (x : PeriodMap D g ℓ V) (s t : D.T) {u S S'}
 
 /-- A chosen vector of E^n whose torsion class with respect to g is s, normalised so that the
@@ -172,8 +169,6 @@ instance discreteTopology_latticeOver_lagrangian : DiscreteTopology (x.latticeOv
 lemma sub_mem_periodLattice_iff : x.periodPoint y - x.periodPoint z ∈ x.periodLattice ↔
   frameTorsionClass g y = frameTorsionClass g z := by simp [← map_sub, ← sub_eq_zero]
 
-lemma torsionLift_mem : x.torsionLift s ∈ x.latticeOver D.T := by simp
-
 lemma riemannPhase_rescaledBeta_eq (h : u ∈ x.latticeOver D.T) (t : x.periodPoint y ∈ x.latticeOver
   D.T) (k : frameTorsionClass g z = frameTorsionClass g y) : x.B.riemannPhase
   (x.intAction D.rescaledBeta u) (x.periodPoint y) =
@@ -189,21 +184,6 @@ def bicharacter (h : u ∈ x.latticeOver D.T) : AddChar D.T ℂ :=
   ⟨(x.B.riemannPhase (x.intAction D.rescaledBeta u) <| x.torsionLift ·), by simp [ratLift],
   fun s t ↦ by simp [riemannPhase_rescaledBeta_eq (z := ratLift g s + ratLift g t),
   riemannPhase_rescaledBeta_eq _ h _ rfl, add_mem, h]⟩
-
-lemma bicharacter_neg_eq_swap : x.bicharacter (x.torsionLift_mem s) (-t) =
-  x.bicharacter (x.torsionLift_mem t) s := by simp [bicharacter,
-  x.riemannPhase_rescaledBeta_eq _ _ rfl, riemannForm_swap (x.periodPoint (ratLift g t))]
-
-/-- If s in T has `bicharacter`(s)(l)² = 1 for all l in T in the Lagrangian of D, then s lies in the
-Lagrangian. -/
-lemma mem_lagrangian_of_bicharacter_sq (h : ∀ l : D.lagrangian.addSubgroupOf D.T, x.bicharacter
-  (x.torsionLift_mem s) l ^ 2 = 1) : ↑s ∈ D.lagrangian := frameTorsionClass_ratLift s.1 ▸
-  x.mem_latticeOver.1 (x.dualLattice_inf_latticeOver_top D.mem_lagrangian ▸ ⟨fun l ⟨y, hy, e⟩ ↦
-  D.lagrangian_le_T (x := frameTorsionClass g y) hy |> fun k ↦ by
-  obtain ⟨⟨⟩⟩ := D.odd_card, x.dualLattice_periodLattice.ge (by tauto) _
-    (x.card_nsmul_mem_periodLattice (x.torsionLift_mem s)), h ⟨⟨_, k⟩, hy⟩
-  simp_all [bicharacter, riemannPhase_rescaledBeta_eq (z := y), sq, @two_mul ℝ, riemannForm_swap l,
-    Circle.ext_iff, -coe_fourierChar_eq_exp], by simp⟩)
 
 /-- A chosen non-zero theta function for B, the canonical multiplier of β₁ and the lattice over
 the self-annihilating subgroup L, of which every such theta function is a complex multiple. -/
@@ -222,91 +202,10 @@ def thetaCoord := normalizedShift x.B (x.intAction D.rescaledBeta) (x.torsionLif
   smul_mem _ _ (thetaShift_mem_of_dual (by simp [dualLattice_periodLattice])
   (x.exists_thetaSpace_lagrangian_le_span.1.2.imp id (· · <| x.latticeOver_mono bot_le ·)))
 
-lemma thetaCoord_mem_thetaSpace_lagrangian : x.thetaCoord t ∈ x.B.thetaSpace (L :=
-  x.latticeOver D.lagrangian) fun l ↦ x.multiplier l * x.B.riemannPhase l (x.torsionLift t) :=
-  smul_mem _ _ (by simp [↓thetaShift_mem])
-
 lemma thetaCoord_ne_zero : x.thetaCoord t ≠ 0 :=
   ne_of_apply_ne (x.B.thetaShift (-x.torsionLift t)) (by simp [thetaCoord, normalizedShift,
   x.isAppellHumbert_periodLattice.thetaShift_thetaShift, x.exists_thetaSpace_lagrangian_le_span.2])
 
-lemma thetaCoord_eq_of_mem_lagrangian (h : ↑s ∈ D.lagrangian) : x.thetaCoord s =
-  x.thetaCoord 0 := by simp [thetaCoord,
-  mem_thetaSpace_iff_normalizedShift.1 x.exists_thetaSpace_lagrangian_le_span.1.2, h]
-
 variable {s t}
 
-lemma thetaCoord_eq_normalizedShift y (hy : frameTorsionClass g y = t) : x.thetaCoord t =
-  normalizedShift x.B (x.intAction D.rescaledBeta) (x.periodPoint y)
-  x.exists_thetaSpace_lagrangian_le_span := by
-  have h := x.sub_mem_periodLattice_iff.2 (frameTorsionClass_ratLift (frameTorsionClass g y)).symm
-  obtain := x.dualLattice_periodLattice.ge (x.torsionLift_mem t) _
-    (x.intAction_rescaledBeta_mem_latticeOver bot_le h),
-    (mem_thetaSpace_iff_normalizedShift.1 (x.thetaCoord_mem_thetaSpace t)).2 _ h
-  simp_all [thetaCoord, x.isAppellHumbert_periodLattice.normalizedShift_normalizedShift
-    x.riemannForm_intAction_rescaledBeta, riemannForm_swap (x.Q _), -map_sub]
-
-lemma thetaShift_thetaCoord (hy : frameTorsionClass g y = s) t :
-  x.B.thetaShift (x.periodPoint y) (x.thetaCoord t) = (x.multiplier (x.periodPoint y) *
-  x.bicharacter (x.mem_latticeOver.2 (hy ▸ s.2)) t) • x.thetaCoord (s + t) := by
-  simpa [bicharacter, x.thetaCoord_eq_normalizedShift (y + ratLift g t), *, mul_smul,
-    ← inv_smul_eq_iff₀] using! x.isAppellHumbert_periodLattice.normalizedShift_normalizedShift
-    x.riemannForm_intAction_rescaledBeta
-
-/-- Symmetry of the theta coordinates: there is a complex number ε such that θ_t(−z) = ε
-θ_{−t}(z) for all z in V and all t in T. -/
-lemma exists_thetaCoord_sign_smul (m : ℤˣ) : ∃ ε, ∀ z t, x.thetaCoord t (m.1 • z) =
-  ε * x.thetaCoord (m.1 • t) z := (Int.units_eq_one_or m).rec (⟨1, by simp [·]⟩) fun _ ↦
-  (x.exists_thetaSpace_lagrangian_le_span.2.2 ⟨_, x.exists_thetaSpace_lagrangian_le_span.1.2.imp
-  (·.comp differentiable_fun_id.neg) (by simp_all [↓neg_add])⟩).imp (by
-  simp_all [Subtype.ext_iff, funext_iff, ↓x.thetaCoord_eq_normalizedShift (-ratLift g _),
-    thetaCoord, normalizedShift, add_comm, field])
-
 attribute [irreducible] thetaCoord bicharacter
-
-lemma valuation_multiplier_mul_bicharacter (h : u ∈ x.latticeOver D.T) :
-  v (x.multiplier u * x.bicharacter h t) = 1 := by simp_all [bicharacter, two_mul, exp_add,
-  valuation_eq_one_of_pow_eq_one _ (x.isAppellHumbert_periodLattice.exp_riemannForm_pow_eq_one
-  (card_nsmul_mem_periodLattice ..) (card_nsmul_mem_periodLattice ..)),
-  intAction_rescaledBeta_mem_latticeOver]
-
-/-- Good reduction for the trivial valuation on ℂ: the lattice, form and multiplier of a
-polarised period map satisfy `HasGoodReduction` for the integer r ≥ 3 of D; in particular the
-sup norm is multiplicative. -/
-lemma hasGoodReduction_trivial : HasGoodReduction x.B x.multiplier 1 D.r := ⟨{finite_order :=
-  ⟨2 * 1 * 1, nofun, fun _ _ ↦ x.isAppellHumbert_periodLattice.exp_riemannForm_pow_eq_one
-  (by simp [intAction_mem_periodLattice, *]) (by simpa)⟩}, by
-  simp [x.isAppellHumbert_periodLattice.exists_nsmul_mem_of_mem_dualLattice], by
-  simp [D.three_le_r.trans_lt'], Nat.le_of_lt D.three_le_r, fun _ _ _ _ ⟨_, a, _⟩ ⟨_, b, _⟩ ↦ by
-  have (B : LatticeForm x.periodLattice) f hf (H : B.thetaNorm 1 f ≠ 1) := eq_zero_of_torsionPoints
-    hf (by simpa [IsGreatest, LatticeForm.sizeAt,
-    upperBounds, -map_mul, Valuation.one_apply_le_one] using H ∘ IsGreatest.csSup_eq)
-  grind +splitImp [thetaNorm_zero, =_ sizeAt_mul, eq_zero_of_entire_mul_eq_zero a, a.mul b]⟩
-
-lemma thetaNorm_thetaCoord i : x.B.thetaNorm v (x.thetaCoord i) =
-  x.B.thetaNorm v (x.thetaCoord 0) :=
-  .trans (by simp [thetaShift_thetaCoord, thetaNorm_smul, valuation_multiplier_mul_bicharacter,
-  -canonicalMultiplier, -map_zero_eq_one]) (x.hasGoodReduction_trivial.thetaNorm_thetaShift
-  (x.dualLattice_periodLattice ▸ x.torsionLift_mem i))
-
-lemma formSpan_eq_normBall (G : HasGoodReduction x.B x.multiplier v D.r) bicharacter j :
-  _root_.formSpan _ x.thetaCoord (D.r ^ j) = (G.pow j).normBall (x.thetaCoord bicharacter ^ D.r ^
-  j) := G.normBall_pow_pow (x.thetaCoord_mem_thetaSpace bicharacter) inferInstance
-  (x.thetaCoord_mem_thetaSpace_lagrangian bicharacter) (fun _ h ↦
-  x.latticeOver_mono D.torsion_mem_lagrangian ((x.nsmul_mem_latticeOver G.one_lt.ne_bot).1 h)) j ▸
-  congrArg (· ^ _) (span_eq_of_le _ (by simp [G.mem_normBall, thetaNorm_thetaCoord]) fun _ h ↦
-  G.mem_of_mem_normBall (x.thetaCoord_mem_thetaSpace bicharacter) le_rfl G.isAppellHumbert
-  (x.thetaCoord_mem_thetaSpace bicharacter) h.1 (x.dualLattice_periodLattice ▸ fun _ ⟨_, a, e⟩ ↦ e ▸
-  x.thetaShift_thetaCoord (s := ⟨_, a⟩) rfl bicharacter ▸ smul_mem _ (⟨_,
-  (x.valuation_multiplier_mul_bicharacter _).le⟩ : v.integer) (by aesop)) h)
-
-/-- The theta functions θ_t, t in T, have no common zero: for every z in V the vector (θ_t(z))_t
-is non-zero. -/
-lemma thetaCoord_vector_ne_zero z : (x.thetaCoord · z) ≠ 0 :=
-  (x.isAppellHumbert_periodLattice.exists_apply_ne_zero z _ x.hasGoodReduction_trivial.4).rec fun _
-  ⟨_, _⟩ h ↦ by
-  obtain ⟨c, _, H, ⟨⟩⟩ := (x.hasGoodReduction_trivial.pow 1).exists_eq_smul_normBall
-    (pow (x.thetaCoord_mem_thetaSpace 0) _) (by simp [thetaCoord_ne_zero]) (by simpa)
-  have := (map_pow (mapHom (Pi.evalAlgHom _ _ z)) ..).le ⟨_,
-    x.formSpan_eq_normBall x.hasGoodReduction_trivial .. ▸ H, rfl⟩
-  simp_all [map_span, ← range_comp', bot_pow x.hasGoodReduction_trivial.4.ne_bot]

@@ -68,8 +68,6 @@ section
 
 omit [CompleteSpace X]
 
-lemma fixesLeft_lift : T.Γ.FixesLeft (lift K φ y) := fun _ ↦ (by simp [← K.4 (one_mem _) · _ ·])
-
 lemma lift_equivariant (hy : S.IsAutomorphic y) φ k l h : lift K φ y (h * l) =
   lift K (K.ω (k, l) φ) (y <| · * k) h
   := by cases hy; simpa using (integral_comp_mul_right k (by grind [theta_rat_mul])).1.symm

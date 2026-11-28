@@ -110,10 +110,6 @@ lemma IsBijective.trans_iff (h : c'.IsBijective α') {γ} (e : α' ≫ whiskerLe
 lemma IsBijective.trans (h : c.IsBijective α) (h' : c'.IsBijective α') {γ} (e : α' ≫ whiskerLeft _
   α = γ := by exact freeAb.hom_ext) : (c.trans c').IsBijective γ := (h'.trans_iff e).2 h
 
-lemma isBijective_iff_of_coeff_iso {β} (γ : F ⟶ G) (γ' : _ ⟶ G') [IsIso γ] [IsIso γ'] (w :
-  whiskerLeft _ γ ≫ β = c.coeffHom ≫ γ') : c.IsBijective α ↔ IsBijective ⟨_, β⟩ α := by
-  simp [IsBijective, bijective_iff_of_comm_sq (c.pull_push _ _ _ w _), push_bijective_of_isIso]
-
 lemma homOfValue_app x B y : c.homOfValue u x B (.of y) = c.coeffHom B (F.map (u B y).down x) :=
   add_zero (F.map ..) ▸ rfl
 
@@ -201,11 +197,6 @@ lemma HasUnivPoints.isCohomEquiv_incl_iff (h : c.HasUnivPoints u) U {S} (e : S =
   (whisker U _).preimage u) : IsCohomEquiv F (freeAb.map U.ι) ↔ IsCohomEquiv F' (freeAb.map
   S.ι) := e ▸ forall_congr' (bijective_iff_of_comm_sq (map_pull_eq_pull_map (n := _))
   (h.isBijective _) ∘' h.isBijective_subfunctor U)
-
-lemma isBijective_of_adj {U} (a : φ ⊣ U) : IsBijective (F := φ ⋙ F) ⟨U,
-  whiskerRight a.2 F⟩ (freeAbMap (𝟙 (U ⋙ Y'))) := HasUnivPoints.isBijective
-  fun A y ↦ ⟨_, _, a.1 A, rfl, fun _ _ f _ ↦ ((a.homEquiv ..).bijective.existsUnique f).imp (by
-  aesop (add simp a.homEquiv_unit)), by simpa [← map_comp_apply] using! bijective_id⟩
 
 include w e e'
 

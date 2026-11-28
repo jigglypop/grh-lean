@@ -1,4 +1,3 @@
-import New.Curve.DepthPairs
 import New.Exchange.LValueRatio
 import New.Seesaw.NamesAtSplitLevel
 import New.Curve.IntegralVacuum
@@ -49,18 +48,6 @@ lemma principalLevel_le_columnLevel : principalLevel _ (D.piGBar * D.π) ≤ D.c
 instance isLevel_columnLevel {j} : IsLevel (D.columnLevel j) := ⟨inf_le_of_left_le levelOf_le_Kf,
   isOpen_mono (principalLevel_le_columnLevel ..) (isOpen_principalLevel (by simp))⟩
 
-/-- A chosen bijection between Y_m and the indices of X_m other than the last, which have the same
-cardinality. -/
-def lastIndexEquiv : D.Y D.m ≃ D.InitIndex D.m := equivOfCardEq (by simp; grind [ϱ])
-
-/-- An integer matrix from weight κ on X_m to weight `Data.columnsY` on Y_m, chosen with the
-branching properties (GL_{n+1} to GL_n) of `exists_branching_matrix`. -/
-def branching := Classical.indefiniteDescription _ (exists_branching_matrix (fun _ ↦
-  D.lastIndexEquiv.sumCongr (.refl _)) D.columnsY D.k (D.lastEntry D.m) (D.lastEntry D.m)
-  (tsub_add_cancel_of_le (by grind [Pi.le_def] : (fun _ ↦ D.keptColumns) ≤ D.κ))
-  (by bound) (by grind) (by simp (disch := grind [dvd_mul_left]) [ite_eq_right, card_congr
-  D.lastIndexEquiv, keptColumns, reducedHalfGap, n, Nat.sub_right_comm _ 1, Nat.dvd_sub_iff_right]))
-
 lemma card_X : card (D.X j) = D.n j := by simp; grind
 
 lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 0) g = ⊥ :=
@@ -69,33 +56,3 @@ lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 
 /-- The space of columns: algebraic forms on X_0 of weight (κ, 0) fixed by the level
 `Data.columnLevel` of stage 0. -/
 abbrev Column := levelSpace (algFormRep D.κ (D.lastEntry 0)) (D.columnLevel 0)
-
-/-- The space of smooth algebraic forms on X_j of weight (κ, e_j), with e_j = `Data.lastEntry` j. -/
-abbrev Stage := AlgForm (D.X j) D.κ (D.lastEntry j)
-
-/-- The branching exponent n_τ: the sum over heights 1 ≤ h < 𝗇_m of κ_τ(h) − `Data.keptColumns` h,
-plus the determinant exponent `Data.lastEntry` at stage m. -/
-def branchExp τ :=
-  diagramWeight (rankAt (D.X D.m)) (D.κ - fun _ ↦ D.keptColumns) (τ, 0) + D.lastEntry D.m τ
-
-/-- At every infinite place τ, the exponent n_τ (`Data.branchExp`) is at least κ_τ(1) − 2b, where
-κ_τ(1) is the number of columns of height one at τ. -/
-lemma le_branchExp τ : D.κ τ 1 - 2 * D.b ≤ D.branchExp τ := by grw [branchExp,
-  PolyRep.diagramWeight_eq_succ_add, ← D.w_le_two_mul_b .refl τ]; simp; norm_cast; grind
-
-/-- The homomorphism g ↦ diag(g, 1) from the finite adelic unitary group of Y_m to that of X_m,
-along the bijection `Data.lastIndexEquiv`. -/
-def borderU := (U.block (R := 𝔸f D.E) (D.lastIndexEquiv.sumCongr (.refl Unit))).comp (.inl ..)
-
-seal Finset.univ Finset.sum Finset.prod in
-/-- The restriction of algebraic forms from X_m to Y_m: restrict to points diag(h,1), apply the
-branching matrix, and multiply by ∏_τ τ(π̄)^{−n_τ}. -/
-def restrictToY := (∏ τ, Φ τ (star ↑D.π) ^ (-D.branchExp τ)) •
-  ((D.branching.1.map (↑)).mulVecLin.compLeft _ ∘ₗ .funLeft ℂ _ D.borderU).restrict (p :=
-  AlgForm ..) (q := AlgForm ..) (id fun ψ ↦ .imp (((rightStab ψ).comap
-  D.borderU).isOpen_mono (fun _ ↦ (by simp [· _])) <| ·.preimage ((U.isClosedEmbedding_mat
-  isUnit_one).continuous_iff.2 (.matrix_reindex (by simp [U.sum]; fun_prop) ..))) fun k _ _ ↦ by
-  simp [stdSpace_weightRep_apply]
-  erw [block_embFin, k, stdSpace_weightRep_apply, mulVec_mulVec, D.branching.2.1 _ _ 1,
-    Finset.prod_eq_one, one_smul] <;>
-    simp [← ext_iff, PolyRep.blockScalar])

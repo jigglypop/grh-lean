@@ -15,35 +15,10 @@ variable {p} [ThePrime p] {d : Type} (c : Chart) [Fintype d] (U : Matrix d d BPl
 
 @[simp] lemma tau_ne_zero : tau ≠ 0 := ne_zero_of_map theta_tau_ne_zero
 
-/-- Lifting the exponent. Let f: A_inf → R be a surjective ring map, v a non-unit dividing x −
-1, with p·f(x − 1)·f(v) dividing f(x − 1)^p. For n ≠ 0, f(x^n − 1) divides p^{v_p(n)} f(x −
-1). -/
-lemma lifting_the_exponent {R} [CommRing R] {f : Ainf →+* R} (hf : Surjective f) x v {n}
-    (hv : ¬IsUnit v) (h : v ∣ x - 1) (H : p * f (x - 1) * f v ∣ f (x - 1) ^ p) (hn : n ≠ 0) :
-    f (x ^ n - 1) ∣ p ^ padicValNat p n * f (x - 1) := by
-  set s := ∑ i ∈ .range (n.divMaxPow p), x ^ i
-  have ⟨y, H⟩ := hf.exists.1 (ZMod.exists_one_add_mul_pow_prime_pow_eq out
-    (by gcongr) H (f s) (padicValNat p n))
-  have := (@isUnit_of_dvd_sub _ _ _ (s + v * y) (n.divMaxPow p) (isAdicComplete_span_singleton hv)
-    (by simp [Ainf.isUnit_iff_isUnit_constantCoeff, CharP.isUnit_natCast_iff out,
-    p.not_dvd_divMaxPow out hn]) (by simp_all [s, ← Quotient.eq_zero_iff_dvd])).map f
-  simp_all [s, mul_geom_sum, ← pow_mul]
-
 namespace Chart
 
 lemma associated_E_mul_tau_mu : Associated (c.E * tau) mu :=
   xi_mul_tau ▸ c.associated_E_xi.mul_right _
-
-lemma associated_smul_E g : Associated c.E.1 ((g : Gp p) • c.E) := (associated_smul_of_dvd g
-  (by simp [c.associated_E_xi.dvd_iff_dvd_left, ← theta_eq_zero_iff_xi_dvd, theta_E])).symm
-
-lemma exists_tau_mul_E_eq_mul_epsTilt_pow_sub {n} (hn : n ≠ 0) : ∃ α β, tau * c.E * (p ^ padicValNat
-  p n + β * c.z) = α * (.teichmuller p epsTilt ^ n - 1) := match c.associated_E_mul_tau_mu.dvd',
-  c.xi_mem_span_p_z with | ⟨v, _⟩, ⟨u, s, _⟩ => (lifting_the_exponent
-  (Quotient.mkₐ_surjective ℤ (span {-c.z * mu})) _ _ (·.map _ |>.ne_zero toWittResidue_tau)
-  (Dvd.intro_left _ xi_mul_tau) (.trans ⟨u, mk_span_eq_iff_dvd_sub.2
-  ⟨-tau * s, by grind [mu, xi_mul_tau]⟩⟩ (pow_dvd_pow _ (out : 1 < p))) hn).rec (Quot.ind fun α ↦
-  (⟨α * v, ·.imp (by grind [mu])⟩) ∘ mk_span_eq_iff_dvd_sub.1)
 
 /-- U over B^+ is a period matrix: UW = (Eτ)^h for some W; φU = vUF, F over S_B invertible over
 B^+; each g fixing Λ and θ(z) has ρ over A_inf with ρ·gU = U; E^h ∣ Uy implies E^h ∣ U·f̂(y)

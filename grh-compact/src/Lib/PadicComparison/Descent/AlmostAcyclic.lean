@@ -1,5 +1,5 @@
 import Lib.PadicComparison.Descent.VDescent
-import Lib.PadicComparison.Crystalline.PeriodLifting
+import Lib.PadicComparison.Crystalline.TestGenericFibre
 
 /-! Known result: Almost acyclicity of the structure sheaf for the v-topology. It is stated here for
 any perfect algebra over the tilt of O_C, as cohomology on products of complete absolutely

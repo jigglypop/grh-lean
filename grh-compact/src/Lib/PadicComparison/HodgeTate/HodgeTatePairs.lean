@@ -40,7 +40,7 @@ set_option backward.isDefEq.respectTransparency false
 the rank n. -/
 structure HodgeTatePair {p k} [Field k] [EmbeddedInQpBar p k] where (test : PadicTest) (rank : ℕ)
 
-seal thickeningOver PadicTest.genericAlg
+seal PadicTest.genericAlg
 
 variable {p k} [Field k] [EmbeddedInQpBar p k] (X : HodgeTatePair) (t : k)
 
@@ -62,31 +62,6 @@ def HodgeTatePair.toTest : HodgeTatePair ⥤ PadicTest := .mk test (·.1)
 induced by f and the second component of φ. -/
 def HodgeTatePair.toHodgeTest : HodgeTatePair ⥤ HodgeTest k := by refine ⟨(⟨·.GenericRing, _⟩),
   (⟨_, .snd .. ∘ₛₗ ·.2⟩), ?_, ?_⟩ <;> intros <;> apply HodgeTest.hom_ext <;> aesop
-
-/-- For a pair (S,M), the k-algebra B_S ×_T (T ⊕ M), with B_S as in `thickeningOver` and T ⊕ M the
-trivial square-zero extension. -/
-abbrev HodgeTatePair.PairRing :=
-  (thickeningOver.proj X.test).1.pullback (TrivSqZeroExt.fstHom k _ (Fin X.rank → X.GenericRing))
-
-/-- The functor (S,M) ↦ B_{S,M} = B_S ×_T (T ⊕ M) to k-algebras; a morphism (f,(φ₀,φ₁)) acts by
-(b,m) ↦ (f(b) + μφ₀(m), φ₁(m)). -/
-def HodgeTatePair.pairAlg :
-  HodgeTatePair ⥤ CommAlg k := by refine ⟨(.of k ·.PairRing), @fun X _ f ↦ CommAlgCat.ofHom (by
-  have e (x : X.PairRing) := x.2 ▸ thickeningOver.proj.naturality_apply f.1 x.1.1
-  refine' .codRestrict (.prod { toFun (x :
-    X.PairRing) := thickeningOver.map f.1 x.1.1 + thickeningOver.mulMu _ (f.2 x.1.2.snd).1, .. }
-    (((toHodgeTest ⋙ sqZeroExt).map f).1.comp (.pullbackSnd ..))) _ fun x ↦ (map_add ..).trans
-    ((add_eq_left.2 (proj_mulMu ..)).trans (e x)) <;> as_aux_lemma => intros; simp [*, add_mul,
-    mul_add, ← mulMu_proj_mul _, proj_mulMu, TrivSqZeroExt.algebraMap_eq_inl',
-    mul_comm (mulMu _ _)] <;> abel), ?_, ?_⟩ <;> intros <;> ext : 4 <;>
-  (try show _ = thickeningOver.map _ (_ + _) + _) <;> simp [← map_mulMu, add_assoc] <;> rfl
-
-/-- The natural projection of k-algebras B_S ×_T (T ⊕ M) → T ⊕ M. -/
-def HodgeTatePair.toSqZero :
-  pairAlg ⟶ toHodgeTest ⋙ sqZeroExt where app _ := CommAlgCat.ofHom (.pullbackSnd ..)
-
-/-- The natural map of k-algebras B_S ×_T (T ⊕ M) → T. -/
-def HodgeTatePair.toGeneric : pairAlg ⟶ toTest ⋙ genericOver := toSqZero ≫ {app _ := baseProj _}
 
 /-- The functor sending a pair (S,M) to the abelian group ⋀_T M, the restriction of the
 coefficients of Hodge cohomology. -/
@@ -116,30 +91,3 @@ def HodgeTatePair.contractionPow : ℕ → TotalH formCoeff scalarCoeff
   | 0 => .homClass ⟨fun X ↦ AddCommGrpCat.uliftFunctor.map (ofHom (@algebraMapInv _ _ (_ →
     X.GenericRing) ..).toAddMonoidHom), fun _ _ f ↦ ext (congr(⟨$(algebraMapInv_exteriorMap
     (toHodgeTest.map f).2 ·.1)⟩))⟩ | h + 1 => .comp contractionCocycle.cohomClass (contractionPow h)
-
-/-- The natural map Λ ⊗ Λ → Λ given by the wedge product in ⋀_T M. -/
-abbrev HodgeTatePair.wedgePairing : abTensor formCoeff formCoeff ⟶ formCoeff :=
-  toHodgeTest.whiskerLeft exteriorAlg.mulPairing
-
-lemma HodgeTatePair.act_comp_contractionPow h : comp (.homClass
-  (toHodgeTest.whiskerLeft (End.asHom (CoeffAction.act t))))
-  (contractionPow h) = t • contractionPow h := by
-  induction' h with _ e; simp [smul_eq_comp, contractionPow, ← homClass_comp]; congr 1 with X
-  exact congr(⟨$((@algebraMapInv X.GenericRing ..).map_smul_of_tower t _)⟩)
-  rw [contractionPow, ← TotalH.comp_assoc_of_sq (contractionCocycle.cohomClass_naturality ..), e,
-    comp_smul]
-  intro _ _ f; ext; exact congr(⟨$(by simpa using! (contraction f.2).2 (t • 1) _)⟩)
-
-lemma HodgeTatePair.scaleModule_comp_contractionPow h : pullbackAlong
-  (toHodgeTest.whiskerLeft (scaleModule t _)) (contractionPow h) = t ^ h • contractionPow h := by
-  induction' h with _ e
-  simp [contractionPow, ← homClass_comp]; congr with _
-    x; exact congr(⟨$(algebraMapInv_exteriorMap (scaleModule t (𝟭 _) _).2 x.1)⟩)
-  rw [contractionPow, ← TotalH.comp_assoc_of_sq (contractionCocycle.cohomClass_naturality ..),
-    ← homClass_comp_homClass_comp, act_comp_contractionPow, comp_smul, e, smul_smul, comp_smul,
-    pow_succ']
-  intro _ _ f; have := f.2.2 (t • 1)
-  refine ext (congrArg _ <| (fun x ↦ ?_ : ∀ x, contraction f.2 (exteriorMap (t • .id) x) =
-    t • exteriorMap (t • .id) (contraction f.2 x) ∧ exteriorMapSnd f.2 (exteriorMap (t • .id) x) =
-    exteriorMap (t • .id) (exteriorMapSnd f.2 x)) ·.1 |>.1)
-  induction x using left_induction <;> simp_all [-LinearMap.map_smul_of_tower]; module

@@ -27,10 +27,6 @@ lemma heckeFun_sum v : heckeFun π K f v = ∑ q ∈ h.toFinset, f q.out • π 
 
 attribute [local simp] indicator heckeFun_sum mem_doubleCoset
 
-include h in
-lemma map_heckeFun : (∀ g, L (π g v) = π' g (L v)) →
-    L (heckeFun π K f v) = heckeFun π' K f (L v) := by aesop
-
 lemma levelSpace_anti : K ≤ K' → levelSpace π K' ≤ levelSpace π K := by aesop_cat
 
 attribute [local simp ←] mul_assoc smul_finsum' smul_smul
@@ -78,17 +74,6 @@ include h
 lemma apply_heckeFun x : HasFiniteCosets K (f <| x⁻¹ * ·) ∧ heckeFun π K (f <| x⁻¹ * ·) v = π x
   (heckeFun π K f v) := by simp_all [heckeFun_eq_sum_pullback _ h1 h.toFinset (x * ·) (fun _ ↦
   ⟨x⁻¹ * ·, _⟩)]
-
-/-- Let f, f' be nonzero at finitely many representatives of G/K, f right K-invariant, v fixed
-by K. Then f'(fv) = (f' ∗ f)v for the action `heckeFun`, where (f' ∗ f)(x) = ∑
-f'(g)f(g⁻¹x) over the representatives g.
-
-Known result: Abstract Hecke operators of a pair (G,K), level eigenspaces, weighted class sums. -/
-lemma heckeFun_heckeFun {f'} (h' : HasFiniteCosets K f') : heckeFun π K f' (heckeFun π K f v) =
-  heckeFun π K
-  (fun x ↦ ∑ q ∈ h'.toFinset, f' q.out * f (q.out⁻¹ * x)) v := have := apply_heckeFun h hf h1
-  by simp_all [↓heckeFun_sum, heckeFun, sum_smul, finsum_sum_comm, fun_smul_left (this _).1,
-    fun_smul_right]
 
 include hf'
 

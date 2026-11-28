@@ -89,6 +89,3 @@ def toAlgebraic := IsHeckeOfType.toAlgebraic (m := fun σ ↦ j + ite (σ = Φ (
   (-e (.mk σ))) (k := 2 * j - k) (by simp; lia) ((ν.baseChange * (υ ^ k)⁻¹).isHeckeOfType_finPart
   fun z ↦ by cases k <;> simp [h.baseChange_apply_inf, field, upsilon_eq_prod_mul_of_v_eq 1,
   two_mul, zpow_add₀, zpow_sub₀, (z.isUnit.apply _).ne_zero, prod_pow])
-
-lemma charUnramifiedAt_toAlgebraic : CharUnramifiedAt (h.toAlgebraic k j).1.1 w :=
-  fun _ _ ↦ by ext; simp [toAlgebraic, h.charUnramifiedAt .., charUnramifiedAt_upsilon .., *]

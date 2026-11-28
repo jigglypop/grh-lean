@@ -1,5 +1,5 @@
 import New.Exchange.TriangleNorms
-import New.SiegelWeil.DescentsVanishPlanes
+import New.SiegelWeil.AuxPairVanishing
 import New.Exchange.TriangleLevelExponent
 
 /-! Set-up for this proof: general results applied to the objects of this proof.

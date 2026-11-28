@@ -173,19 +173,12 @@ variable {n R : Type*} [Fintype n] [CommRing R]
 to e_{σ(i)}. -/
 abbrev permGL : Perm n →* GL n R := permMatrixHom.toHomUnits
 
-lemma permGL_mem_intGL σ {O : Subring R} : permGL σ ∈ intGL n O := ⟨permGL σ, by aesop⟩
-
-lemma diagGL_mul_permGL (t : n → Rˣ) σ : diagGL t * permGL σ = permGL σ * diagGL (t ∘ σ) := by aesop
-
 attribute [local simp] Perm.inv_def BlockTriangular diagonal_apply Matrix.single transvection
   PEquiv.mul_toMatrix_toPEquiv PEquiv.toMatrix_mul_apply Units.val_inj mem_intGL_iff_det zero_lt_iff
 
 attribute [simp] Representation.inv_apply_eq_iff
 
 variable (σ : Perm n) {i j : n} (h : i ≠ j) {F : Type*} [Field F] [Valued F ℤᵐ⁰]
-
-lemma permGL_mul_transvectionGL (a : R) : permGL σ * transvectionGL h a =
-  transvectionGL (σ.injective.ne h) a * permGL σ := by aesop
 
 instance : IsLocalRing 𝒪[F] := inferInstance
 
@@ -337,12 +330,6 @@ subgroup I₁, the operators U_t = (mean over I₁)∘ρ(diag t) satisfy U_t U_{
   (exists_unipotent_conj_mem_proIwahori ht' k).imp fun _ ↦
   .imp (conj_unitriangular_mem_proIwahori ht) (by simpa using hx ⟨_, ·⟩)] <;> simp_all
 
-/-- The monoid homomorphism t ↦ U_t from dominant torus elements to endomorphisms of the vectors
-fixed by the pro-p Iwahori subgroup. -/
-def iwahoriHeckeHom : @dominantTorus n F _ _ _ →* Module.End ℂ (levelSpace ρ.ρ proIwahori) :=
-    ⟨⟨fun t ↦ (compactMean .. * ρ (diagGL t)).restrict fun _ _ ↦
-  compactMean_mem_levelSpace _, by aesop⟩, by aesop⟩
-
 end
 
 attribute [-simp] IsUnit.dvd
@@ -387,16 +374,3 @@ lemma bijective_quot_Ô {I J} (k : Ideal.comap (algebraMap _ (Ô E)) I = J) (ha 
 lemma map_under_Ô {I} (hI : algebraMap _ (Ô E) a ∈ I) : (under (𝓞 E) I).map (algebraMap ..) = I :=
   map_comap_le.antisymm fun x ↦ by grind [exists_dvd_sub_algebraMap h x, dvd_def, sub_sub_self,
     Submodule.sub_mem_iff_left, mul_mem_right, Ideal.mem_map_of_mem, mem_under]
-
-lemma card_Ohat_quot_span : .card (_ ⧸ span {(a : Ô E)}) = (span {a}).absNorm :=
-  (card_eq_of_bijective _ (bijective_quot_Ô h (ext (by simp_all [↓dvd_iff_Ô])) (by simp))).symm
-
-/-- For a nonzero integer a of the CM field E, the index of the principal level K(a) in K₀
-(`Subgroup.relIndex`, 0 if infinite) is at most N(a)^(n²), with N(a) the absolute norm of
-(a) and n the rank. -/
-lemma relIndex_principalLevel_le [IsCMField E] : (principalLevel n a).relIndex (Kf ..) ≤
-  absNorm (span {a}) ^ Fintype.card
-  n ^ 2 := have := finite_of_card_ne_zero ((card_Ohat_quot_span h).trans_ne (by simpa))
-  by grw [← card_Ohat_quot_span h, ← card_GL_le, ← (map n (mk _)).range.card_le_card_group,
-       ← index_ker]
-     exact index_antitone fun _ ↦ by simpa [↓eq_zero_iff_dvd] using! id

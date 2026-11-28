@@ -93,42 +93,6 @@ variable {p : ℕ} [hp :
 instance : CharP (ResidueField (valRingCp p)) p :=
   .of_eq_zero hp.1 (residue_eq_iff_valuation_sub_lt_one.2 (by simpa using! norm_p_lt_one))
 
-omit [PrimeSevenModEight d] in
-lemma map_sqrt_neg_sq : ιₚ (I * √d) ^ 2 = -d := by simpa using congr(ιₚ $(sqrtNegD_sq d))
-
-/-- The closure in ℂ_p × ℂ_p of the set of pairs (ι(a), ι(a ā)), for a in ℤ[(1 + √−d)/2]. -/
-def normPairClosure := closure {(ιₚ a, ιₚ (a * conj a)) | a ∈ quadInt d}
-
-lemma sqrt_neg_mem_quadInt : I * √d ∈ quadInt d := ⟨sqrtNegDInt d, by simp [two_mul]⟩
-
-omit [PadicPlace p] in
-lemma QuadField.exists_map_eq_and_map_star_eq_pow {k} [Field k] [CharP k p]
-  (φ : 𝓞 (QuadField d) →+* k) z (h : z ^ primeNorm d p = z) :
-  ∃ a, φ a = z ∧ φ (star a) = z ^ p := have E x := mem_bot_iff_intCast p k (x := x).1
-  by rcases (eq_map_c₀_pow_iff · φ 1 (φ (star (c₀ d)))),
-       (legendreSym_eq_pow_of_sq_eq_neg · (map_sqrtNegDInt_sq φ))
-     refine (E ((z - z ^ p) / φ (sqrtNegDInt d)) ?_).elim fun n _ ↦ (E (z - n * φ (c₀ d)) ?_).imp'
-       (↑· + n * c₀ d) ?_ <;> simp_all [Subfield.mem_bot_iff_pow_eq_self _ p, map_ofNat, sq,
-       pow_mul, ← frobenius_def] <;> split at h <;> simp_all <;>
-       grind [hp.1.one_lt, zero_pow, chiK_two]
-
-lemma mem_normPairClosure_of_pow_eq {ζ} (N : ‖ζ‖ = 1) (h : ζ ^ primeNorm d p = ζ) :
-  (ζ, ζ ^ (p + 1)) ∈ normPairClosure d := by
-  have ⟨a, e, f⟩ := exists_map_eq_and_map_star_eq_pow d ((residue _).comp (.codRestrict (.comp _ _)
-    (valRingCp p) (norm_ringOfIntegers_le (ιₚ.domRestrict _)))) ⟦⟨ζ, N.le⟩⟧ congr(⟦⟨$h, _⟩⟧)
-  set q := primeNorm d p
-  have T {x y} (e : residue (valRingCp p) x = ⟦y⟧) (N : ‖y.1‖ = 1) :=
-    (((@continuousAddCharEquiv_of_norm_mul p _ ℂ_[p] _ (.compHom _ Coe.ringHom)
-    ⟨(dist_smul_pair ·.1), (dist_pair_smul ·.1 ·.1)⟩).2 ⟨(x - y) / y, by
-    simpa [N] using! residue_eq_iff_valuation_sub_lt_one.1 e⟩).2.seqContinuous
-    (@tendsto_pow_atTop_nhds_zero_of_norm_lt_one _ _
-    ↑q (by simp [q, apply_ite, ↓norm_natCast_lt_one_iff]))).mul_const y.1
-  use mem_closure_iff_seq_limit.2 ⟨_, (⟨_, ⟨a ^ q ^ ·, rfl⟩,
-    rfl⟩), by simpa [pow_right_comm _ p, *,
-    (by simpa using @iterate_fixed _ (· ^ q) _ h), AddChar.map_nsmul_eq_pow, smul_pow, add_div',
-    ← nsmul_one, -nsmul_eq_mul, norm_pos_iff.1, RingHom.codRestrict, div_pow,
-    pow_succ'] using ((T e N).prodMk_nhds ((T e N).mul (T f (by simp [N]))))⟩
-
 attribute [-simp] RingHom.mem_range map_smul
 
 @[simp] lemma mv_constantCoeff_eq (g : ℂ_[p']⟦X⟧) : MvPowerSeries.constantCoeff g =
@@ -137,42 +101,3 @@ attribute [-simp] RingHom.mem_range map_smul
 attribute [local simp ←] CMLattice.derivative_taylorVia subst_pow expSubst_add mul_assoc
 
 attribute [local simp] derivative_exp derivative_subst rescale_subst
-
-/-- In ℂ_p, θ = exp(−L) with L = O(z²), L″ = L₂ + ξ and √−d·L₂ integral. For each limit (a, N)
-of pairs (ιδ, ι(δδ̄)), δ ∈ 𝓞_K, the series φ(az), exp(NL − L(az)) and (NL − L(az))′ lie in
-𝔬[[φ]]. -/
-lemma CMLattice.exists_log_theta {p : ℕ} {d} [Fact p.Prime] [PrimeSevenModEight d] (C :
-  CMLattice d) [PadicPlace p] : ∃ L L₂, L.constantCoeff = 0 ∧ coeff 1 L = 0 ∧ taylorVia ιₚ C.θ =
-  expSubst (-L) ∧ d⁄dX (d⁄dX L) = .C L₂
-  + taylorVia ιₚ C.translatedWp ∧ ‖ιₚ (.I * √d) * L₂‖ ≤ 1 ∧ ∀ x ∈ normPairClosure d, rescale x.1
-  (taylorVia ιₚ C.translatedWpDeriv) ∈ C.phiSeriesRing ∧ expSubst (x.2 • L) * rescale x.1
-  (taylorVia ιₚ C.θ) ∈ C.phiSeriesRing ∧ d⁄dX (x.2 • L - rescale x.1 L) ∈ C.phiSeriesRing := by
-  let θ := taylorVia ιₚ C.θ
-  obtain ⟨h, t, ⟨Z⟩, i, L, hL0, e⟩ := fun z h ↦ congr(deriv (deriv $(funext
-    (@C.theta_add_mul_theta_sub _ z h)) ·) 0), by simpa [self_eq_neg] using deriv_comp_neg C.θ 0,
-    C.isSeriesGenerator_translatedWpDeriv.exists_subst_inverse, θ.inv_mul_cancel
-    (by aesop), ((⟨.mk fun n ↦ coeff n.pred · / n, by simp, PowerSeries.ext (by simp [field,
-    coeff_derivative])⟩) : ∀ f : ℂ_[p]⟦X⟧, ∃ L, L.constantCoeff = 0 ∧ d⁄dX L = f)
-    (-d⁄dX θ * θ⁻¹)
-  simp (disch := fun_prop) [deriv_comp_const_add, deriv_comp_const_sub] at h
-  ring_nf at h
-  refine have hθ := by apply inv_unique i (derivative.ext ..) <;>
-      simp [*, θ, -MvPowerSeries.inv_pow]; ring
-    have hDD := by simp_all [sub_eq_sub_iff_add_eq_add, ← add_mul,
-      -MvPowerSeries.inv_pow]; grind [by
-      simpa (disch := fun_prop) using congr(map ιₚ $(C.taylorAtZero_congr h))]
-    have H := forall₂_imp (fun _ _ ↦ .imp_right fun h ↦ ⟨h,
-      (C.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one h (by simp [*])).elim fun _ k ↦ by
-      convert mul_mem (C.deriv_mem_phiSeriesRing h) k.1; simp_all; grind⟩) (closure_minimal ?_ ?_)
-    ⟨L, -ιₚ (deriv (deriv C.θ) 0), hL0, by simpa [t, hL0] using congr(coeff 1 $hθ), hθ, hDD, ?_, H⟩
-  rintro _ ⟨a, k, ⟨⟩⟩
-  cases exists_isIsogeny_of_mul_mem_lattice (C.5 k)
-  apply (C.rescale_translatedWpDeriv_mem ‹_›).imp_right (·.elim _)
-  simp_all [ne_of_gt, exp_pow_eq_rescale_exp, subst_zero_eq_C_constantCoeff]
-  simp [← subst_rescale_eq_subst_smul, *, mem_range_seriesToCp, ← Pi.le_def, rescale,
-    ← Prod.mk_le_mk]
-  apply isClosed_le <;> fun_prop (disch := simp [*]) [PowerSeries.mk, coeff]
-  have {a} k := C.deriv_mem_phiSeriesRing (H _ (subset_closure ⟨a, k, rfl⟩)).2.2
-  convert (C.isSeriesGenerator_translatedWpDeriv.norm_coeff_le_one (sub_mem (this (conj_mem_quadInt
-    quadGen_mem_quadInt)) (this quadGen_mem_quadInt))).1
-  simp [quadGen, map_ofNat, hDD, translatedWp, rescale_eq_subst]; ring

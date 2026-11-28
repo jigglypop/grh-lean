@@ -52,14 +52,6 @@ lemma projOn_mem_finitePart {S} : f ∈ V.finitePart →
 lemma omega_mem_finitePart g : f ∈ V.finitePart → V.ω (1, g) f ∈ V.finitePart := by
   apply span_induction <;> simp_all (maxDischargeDepth := 5) [omega_vacElem_sum, finsum_induction]
 
-/-- Let g be in G_f and f in the finite part 𝒲_f. If all operators `Space.finHeisOp` at gy, y in
-Ô^n, fix f, then f is a complex multiple of ω(g)vac. -/
-lemma exists_eq_smul_omega_vacElem {g} (hf : f ∈ V.finitePart) (h : ∀ y ∈ stdLattice E n,
-  V.finHeisOp (g.1.1 *ᵥ y) f = f) : ∃ c : ℂ, f =
-  c • V.ω (1, g) V.vacElem := ⟨V.dataInner V.vacElem (V.ω g⁻¹ f), by simp +contextual [← map_smul,
-  dataInner_vacElem_smul_vacElem, hf, map_projOn_eq_const, omega_mem_finitePart,
-  rep_apply_apply, by simpa using (congrArg (V.ω g⁻¹) <| h · ·)]⟩
-
 /-- Vectors of the finite part are smooth: for f in 𝒲_f, ω(1,k)f = f for all k in a
 neighbourhood of 1 in the finite adelic unitary group. -/
 lemma eventually_omega_eq_self : f ∈ V.finitePart → ∀ᶠ k in nhds 1, V.ω (1, k) f = f := by

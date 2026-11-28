@@ -26,8 +26,6 @@ dimension. -/
 lemma isCuspidal_greenTau : (greenTau T P).IsCuspidal := fun _ ↦ by
   simp_intro ..; split <;> simp; apply_rules [isCuspidal_greenCuspidal]
 
-lemma greenTau_eq_zero_of_dim_ne c : c.dim ≠ P.natDegree → greenTau T P c = 0 := by aesop
-
 variable [IsFaithfulMulChar K T]
 
 /-- If the endomorphism σ of L is y ↦ y^(q^i) with q = |k|, then the roots of σP in the

@@ -22,10 +22,6 @@ lemma isSignedFrame_mul_iff z (h : g ∈ GU E n) : IsSignedFrame (x * g) ℓ ↔
   IsSignedFrame (toFinGL z * x) (ratConj z ℓ) :=
   ⟨(by simpa [mul_assoc] using ·.mul z (inv_mem h)), (by simpa [ratConj] using ·.mul z⁻¹ h)⟩
 
-lemma finsum_countTerm_eq_sum w (h : (countTerm ε f 1).support.Finite) : ∑ᶠ c, countTerm ε f w c =
-  ∑ c ∈ h.toFinset, countTerm ε f 1 c * w c.out.2.1.1.charpoly c.out.2.2 := by
-  convert finsum_eq_sum_of_support_subset .. <;> simp [countTerm] <;> grind
-
 /-- Let P = det(X − y) be separable, J_ν = `eigenReflection` True y ν. For roots μ of Φ_{v₀}P, J_μ
 is a reflection; each reflection J commuting with Φ_{v₀}(y) has a root μ: Φ_{v₀}(y)(J+1) = μ(J+1),
 and J = J_ν iff ν = μ. -/
@@ -46,10 +42,6 @@ lemma isReflection_eigenReflection {y : GL n E} (hz : y.1.charpoly.Separable) :
 
 lemma heckeAlgebra.heckeCosetFn_conj (h : x ∈ levelGU n 𝔑) : heckeCosetFn f (x⁻¹ * g * x) =
   heckeCosetFn f g := by simpa [h] using! congr($(f.2.2 single_one_mem_levelSpace ⟨x, h⟩).1 g)
-
-lemma heckeAlgebra.mem_GUPlus_of_ne_zero : heckeCosetFn f g ≠ 0 → g ∈ GUPlus E n :=
-    (spanOn.exists_mem_of_cosetFn_ne_zero f.2.1 · |>.rec fun _ ⟨d,
-  e⟩ ↦ by simpa using mul_mem d (mem_GUPlus_of_mem_levelGU (QuotientGroup.eq.1 e)))
 
 lemma countTerm_mk {μ w y} : countTerm ε f w ⟦(x, y, μ)⟧ =
   ite (IsSignedFrame x (eigenReflection ε y μ)) (heckeCosetFn f (γ y x) * w

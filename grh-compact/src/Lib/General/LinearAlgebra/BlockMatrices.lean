@@ -21,9 +21,6 @@ lemma map_inclMatrix [CommRing ι] (f : R →+* ι) (u : r' → n') : (inclMatri
   inclMatrix ι u := by aesop
 
 omit [Fintype r] in
-lemma inclMatrix_transpose_mul : (inclMatrix R u)ᵀ * T = T.submatrix u id := by aesop
-
-omit [Fintype r] in
 @[simp] lemma inclMatrix_transpose_mul_self : (inclMatrix R u)ᵀ * inclMatrix R u = 1 := by aesop
 
 /-- The function on adelic matrices x equal to f of the family of reductions modulo the places w
@@ -38,9 +35,6 @@ acting on the indices in the image of u. -/
 
 @[simp] lemma extendGL_mul_inclMatrix : (extendGL u g).1 * inclMatrix R u =
   inclMatrix R u * g.1 := by aesop
-
-lemma extendGL_spec : (extendGL u g).1.submatrix u u = g ∧ ∀ i ∉ range u, ∀ j, extendGL u g i j =
-    (1 : Matrix ..) i j := by simp [eq_comm]; aesop
 
 lemma mem_stabilizer_col_iff : x ∈ MulAction.stabilizer _ T.col ↔ x.1 * T = T := transpose_inj
 

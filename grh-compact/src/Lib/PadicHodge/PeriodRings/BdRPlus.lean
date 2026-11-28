@@ -150,7 +150,3 @@ instance : IsDomain Bcris := isDomain _ mu_ne_zero
 /-- The localisation map B^+ → B = B^+[1/μ] is injective. -/
 lemma injective_BPlus_Bcris : Injective ((↑) : BPlus → Bcris) :=
   IsLocalization.injective _ (powers_le_nonZeroDivisors_of_noZeroDivisors mu_ne_zero)
-
-lemma Amax.nonempty_adicBasis (Λ : Type) [CommRing Λ] [Algebra Λ Amax] {I} (h : I = span {(p : Λ)})
-    [I.IsMaximal] [IsAdicComplete I Λ] : Nonempty (Lift.AdicBasis I Amax) :=
-  (Lift.exists_adicBasis (h ▸ span_insert_zero.symm) (by simp [NeZero.ne])).nonempty

@@ -51,28 +51,5 @@ def JumpsRelAt := ∀ ⦃L : PadicPlaceEmbedding E A ℓ⦄ ⦃γ⦄ ⦃g : Gp �
 of r, with multiplicity, are J(τ). -/
 abbrev HasJumpsAt := JumpsRelAt r A Eq J
 
-/-- Occurrence, as a relation between multiplicities: if m is nonzero, so is n. -/
-abbrev OccursIn m n := m ≠ 0 → n ≠ 0
-
-/-- At every A above w: r is unramified or crystalline, its jump multiplicities are related to J
-by R, and P kills every geometric Frobenius. -/
-def SphericalClause P := ∀ ⦃A⦄, IsPlaceOver A w → IsGoodAt r A ∧ JumpsRelAt r A R J ∧
-  ∀ s, IsFrob A w.q s⁻¹ → PolyKillsAt r A s P
-
 variable {ℓ : _} [ThePrime ℓ] {E : _} [Field E] [Algebra E Ω] {A : _} [h :
   PadicPlaceEmbedding E A ℓ]
-
-/-- For s in the decomposition group of A and j = h.toGp, the map to Gal(ℚ̄_ℓ/ℚ_ℓ): j(s) induces
-x ↦ x^q on the residue field of ℚ̄_ℓ if and only if s induces x ↦ x^q on that of A. -/
-lemma PadicPlaceEmbedding.isFrob_iff {q s} : IsFrob (intQpBar ℓ) q (h.toGp s) ↔ IsFrob A q s.1 := by
-  obtain @⟨_, e, ⟨⟨⟩, k⟩, -⟩ := h
-  simpa [IsFrob, isLocalGalois_padic.4, val_comap_lt_one, ← k,
-    ← mem_ball_zero_iff, -Metric.mem_ball, -AlgEquiv.smul_def] using
-    ⟨by tauto, (isClosed_property (denseRange_emb_padicAlgCl e) (isClosed_imp (Valued.isOpen_integer
-    (PadicAlgCl ℓ)) (IsUltrametricDist.isClosed_ball ..).preimage_of_continuous) ·)⟩
-
-lemma PadicPlaceEmbedding.isWeilPair_zero_iff {s} : IsWeilPair (h.toGp s) 0 ↔
-  s ∈ inertiaGroup _ A := _root_.isWeilPair_zero_iff.trans isFrob_iff
-
-lemma PadicPlaceEmbedding.cyclotomicGp_eq_cycChar g : cyclotomicGp (h.toGp g) = cycChar Ω ℓ g.1 :=
-  (cycChar_eq_of_equivariant ℓ (symm ∘' h.inducesPlace.1.2 g)).symm

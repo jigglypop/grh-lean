@@ -25,9 +25,6 @@ noncomputable def weightedNorm := ∫⁻ y, (1 + ‖y‖ₑ) ^ N * ‖v y‖ₑ 
 lemma weightedNorm_zero : weightedNorm 0 v = ‖v‖ₑ := by simpa [weightedNorm] using!
   v.2.1.enorm_toL1.symm
 
-lemma weightedNorm_smul :
-  weightedNorm N (c • v') = ‖c‖ₑ * weightedNorm N v' := by simp [weightedNorm, mul_comm]
-
 lemma weightedNorm_eq : weightedNorm N v = ∫⁻ y, .ofReal ((1 + ‖y‖) ^ N * ‖v y‖) ∂realMeasure
   ι := by simp (disch := bound) [weightedNorm, ofReal_add]
 
@@ -63,19 +60,6 @@ lemma weightedNorm_integral_le : weightedNorm N (integral ν F) ≤ ∫⁻ t, we
   grw [enorm_integral_le_lintegral_enorm, lintegral_lintegral_swap]; simp
   refine' .mul _ (Continuous.comp_aestronglyMeasurable₂ (g := (modelInner <| heisOp · vacElem)) _ _
     hF.1.comp_fst).enorm <;> fun_prop
-
-lemma isRapidDatum_integral (hF : AEStronglyMeasurable F ν) (h : ∀ N, ∫⁻ y, weightedNorm N
-  (F y) ∂ν ≠ ⊤) : Integrable F ν ∧ IsRapidDatum (integral ν F) := ⟨⟨hF, (h 0).lt_top.trans_eq'
-  (by simp [weightedNorm_zero])⟩, (h · ∘ eq_top_mono (weightedNorm_integral_le _))⟩
-
-/-- If F maps ℂ^ι to a Fock space with mom_{N'}(F(y)) ≤ C(1 + ‖y‖)^N for all y (sup norm), then
-∫ mom_{N'}(v(y)F(y)) dy ≤ C·mom_N(v) for v in the Fock space on ℂ^ι; dy is Lebesgue measure
-divided by π^|ι|. -/
-lemma lintegral_weightedNorm_smul_le {κ} [Fintype κ] {η} {F : _ → @fockSpace κ _ η} {N N' C} (h :
-  ∀ y, weightedNorm N' (F y) ≤ C *
-  (1 + ‖y‖ₑ) ^ N) : ∫⁻ y, weightedNorm N' (v y • F y) ∂realMeasure ι ≤ C * weightedNorm N v := by
-  grw [(weightedNorm_smul ..).le, h, weightedNorm, ← lintegral_const_mul]
-  ac_nf; fun_prop
 
 /-- If s, t ≥ 0 and s ≤ (‖u‖ + 1)t, with ‖u‖ the sup norm of u in ℂ^ι, then s^N · exp(−|u|²/2) ≤
 exp(N²) · t^N. -/
@@ -114,15 +98,6 @@ lemma exists_tendsto_weightedNorm (hv : IsRapidDatum v) : ∃ P :
 
 open Norms.Operator
 
-lemma one_add_enorm_mulVec_le {p} [Fintype p] (A : Matrix ι p ℂ) y : 1 + ‖A *ᵥ y‖ₑ ≤ (1 + ‖A‖ₑ) *
-    (1 + ‖y‖ₑ) := by grw [enorm_eq_nnnorm, linfty_opNNNorm_mulVec, mul_one_add, coe_mul]; bound
-
-lemma weightedNorm_realWeil_le u : weightedNorm N (realWeil u v) ≤ ‖realMultiplier u‖ₑ *
-  ((1 + ‖u.1.1‖ₑ) ^ N * weightedNorm N (vacVector : fockSpace ε) *
-  weightedNorm N v) := by grw [← lintegral_weightedNorm_smul_le fun _ ↦ by grw [mul_right_comm,
-  ← mul_pow, ← one_add_enorm_mulVec_le, ← weightedNorm_realHeisOp_le], ← weightedNorm_integral_le,
-  ← weightedNorm_smul, realWeil, weilRep]; rfl
-
 end
 
 variable {ι ι' : Type} [Fintype ι] [Fintype ι'] {ε' : ι' → _} {ε : ι → _} {p} [Fintype p]
@@ -137,26 +112,3 @@ structure MixedModel (ε' : ι' → _) (ε : ι → _) (p) [Fintype p] where
   slice_realHeisOp a a' w b v : slice a (realHeisOp (L *ᵥ a' + I *ᵥ w + K *ᵥ b) v) =
     (realHeis 1).β (a + (a + a')) b • realHeisOp w (slice (a + a') v)
   slice_vac a : slice a vacVector = (-(Star.star a ⬝ᵥ a)).exp • vacVector
-
-/-- Rapid decay in a mixed model: for all N, M there is a finite C with (1 + ‖a‖)^M mom_N(v[a])
-≤ C mom_{N+M}(v) for all a and v. -/
-lemma MixedModel.exists_weightedNorm_slice_le (h : MixedModel ε' ε p) N M : ∃ C ≠ ⊤, ∀ a v,
-  (1 + ‖a‖ₑ) ^ M * weightedNorm N (h.slice a v) ≤ C * weightedNorm (N + M) v :=
-  h.exists_decomp.rec fun _ ⟨_, _, e⟩ ↦ ⟨_, .symm ⟨fun a v ↦ by
-    have g b := ofReal_le_ofReal (pow_mul_realVac_le M (by
-      grw [norm_le_add_norm_add a b]; ring; bound : 1 + ‖a‖ ≤ _ * (1 + ‖b‖)))
-    grw [mul_le_iff_le_inv, ← mul_assoc, isVacuum_realVac.map_eq_integral, weightedNorm_integral_le,
-      lintegral_weightedNorm_smul_le]
-    intro y
-    rw [mul_assoc, ← mul_le_iff_le_inv, ← e y, slice_realHeisOp, e]
-    all_goals simp (disch := bound) [ofReal_add, realVac, neg_div, weightedNorm_smul, slice_vac,
-      ↓star_dot_self_eq_norm_sq, sq, ← @ofReal_norm ℂ, ← mul_assoc] at *
-    grw [← half_le_self (mul_self_nonneg _), g, one_add_enorm_mulVec_le, mul_pow, ← mul_assoc,
-      weightedNorm_realHeisOp_le, mul_left_comm, mul_right_comm, one_add_enorm_mulVec_le, mul_pow,
-      mul_mul_mul_comm, pow_add], by simp [isRapidDatum_vacVector N, mul_eq_top]⟩⟩
-
-/-- In a mixed model, if all weighted norms mom_N(v) are finite, then so are those of v[a] for
-every point a. -/
-lemma MixedModel.isRapidDatum_slice (h : MixedModel ε' ε p) a {v} (_ : IsRapidDatum v) :
-    IsRapidDatum (h.slice a v) :=
-  (by grind [h.exists_weightedNorm_slice_le · 0, IsRapidDatum, mul_ne_top])

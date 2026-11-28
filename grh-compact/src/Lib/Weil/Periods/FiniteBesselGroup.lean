@@ -23,15 +23,6 @@ def Grading.stringReversal i := Y.indexEquiv ((Y.indexEquiv.symm i).map id .rev)
 noncomputable def Grading.stringMap := (gradedBlocks Y'.indexEquiv Y.indexEquiv 0 (.of fun b a ↦
   ite (b.1 = a) (ite (Odd s ↔ 2 * a + 1 < s) 1 ↑Y.c * ite (2 * a + 1 = s) (-N) 1) 0)).map toAdele
 
-/-- The condition that the matrix w agrees with 𝖳 (`Grading.stringMap`) at all entries (b, a) where
-a has positive grade and b has grade below that of a. -/
-abbrev Grading.AgreesWithT (w : Matrix ..) := ∀ b a, 0 < Y.gradeOf a → Y'.gradeOf b < Y.gradeOf a →
-  w b a = Y.stringMap Y' b a
-
-/-- For weights d on the target basis and an index pair (b,a), the integer d(b) minus the grade
-of a in Y. -/
-abbrev Grading.mapDegree (r : _ × _) := d r.1 - Y.gradeOf r.2
-
 /-- For a grading d of the target indices, the additive group of rational matrices whose entry
 (b, a) vanishes whenever d(b) is less than the grade of a. -/
 def Grading.nonnegMaps : AddSubgroup
@@ -117,11 +108,6 @@ lemma Grading.exists_besselGroup_proj : ∃ p : Y.besselGroup →* _, Continuous
     mem_besselGroup_iff, Y.2, ratCoordMatrix_inclX, toBlocks₁₁] <;>
     first | fun_prop | simp [Space.ratCoordMatrix]; grind -funext [star_zero, sum_eq_zero]
 
-/-- Every g in `Grading.besselGroup` is a product n·a with n in the grade-raising unipotent group
-`Grading.unipotent` and a in the image of the adelic group U(X). -/
-lemma Grading.exists_unipotent_mul_inclX : g ∈ Y.besselGroup → ∃ n ∈ Y.unipotent, ∃ a, g =
-  n * Y.inclX a := (⟨_, Y.exists_besselGroup_proj.choose_spec.2.1 ⟨g, ·⟩, _, eq_mul_of_div_eq rfl⟩)
-
 end
 
 /-- For g in G_f, the matrix x_f g x_f⁻¹ of g in rational coordinates. -/
@@ -158,15 +144,7 @@ noncomputable def inclXFin := (MonoidHom.snd ..).comp (Y.inclX.comp (.inr ..))
 attribute [local simp] besselFin inclXFin ratCoordMatrix_inclX mem_besselGroup_iff
   Space.ratCoordMatrix_inr Space.ratCoordMatrixFin_snd
 
-lemma ratCoordMatrixFin_inclXFin : V.ratCoordMatrixFin (Y₁.inclXFin h) = gradedBlocks Y₁.indexEquiv
-  Y₁.indexEquiv h 1 := ext (by simp [reindex_equiv Y₁.indexEquiv, apply_ite])
-
-lemma inclX_inr : Y₁.inclX (1, h) = (1, Y₁.inclXFin h) :=
-  V.isEmbedding_ratCoordMatrix.2 (ext (by simp [reindex_equiv Y₁.indexEquiv]; aesop))
-
 open MatMul
-
-lemma snd_mem_besselFin {g} : g ∈ Y₁.besselGroup → g.2 ∈ Y₁.besselFin := by aesop
 
 instance : IsClosed (SetLike.coe Y.besselFin) :=
   Y.instIsClosedGCoeSubgroupRg.preimage_of_continuous (f := (1, ·))

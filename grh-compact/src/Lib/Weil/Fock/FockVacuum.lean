@@ -29,10 +29,6 @@ attribute [simp] signMatrix_mul_self
 negative–negative block d of u. -/
 noncomputable def realMultiplier := starRingEnd _ (principalMinor u (ε · = -1))
 
-lemma norm_realMultiplier_le : ‖realMultiplier u‖ ≤ ‖u.1.1‖ ^ Fintype.card
-  ι := by cases isEmpty_or_nonempty ι <;> simp [realMultiplier, norm_principalMinor_le_pow.trans,
-  pow_le_pow_right₀, U.one_le_norm, card_subtype_le]
-
 end
 
 variable {ι} [Fintype ι] {ε : ι → _} (x y) (P : MvPolynomial ι ℂ)

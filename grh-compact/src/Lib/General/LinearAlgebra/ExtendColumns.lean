@@ -179,14 +179,3 @@ def levi :=
 lies in the maximal ideal whenever τ(i) < τ(j). -/
 def parahoric :=
   (parabolic (OrderDual.toDual ∘ τ)).comap (GeneralLinearGroup.map (IsLocalRing.residue W))
-
-lemma inclMatrix_mulVecLin_injective k [Field k] : (⇑(inclMatrix k ι).mulVecLin).Injective :=
-  mulVec_injective_iff.2 ((linearIndependent_cols_of_isUnit isUnit_one).comp ι ι.2)
-
-/-- A matrix b over a field with linearly independent columns extends to an invertible matrix u:
-column ι(j) of u is column j of b. -/
-lemma exists_GL_mul_inclMatrix {k} [Field k] {b} (h : (⇑b.mulVecLin).Injective) : ∃ u : GL n k,
-  u.1 * inclMatrix k ι = b := (Submodule.exists_linearEquiv_restrict_eq
-  ((ofInjective _ (inclMatrix_mulVecLin_injective ι k)).symm ≪≫ₗ
-  ofInjective _ h)).imp' (.mk'' ·.toMatrix' (by simp [← coe_det])) (by simp_all [ext_iff_mulVec,
-  ← mulVec_mulVec, ↓reindex_equiv (ofInjective ..), inclMatrix_mulVecLin_injective])

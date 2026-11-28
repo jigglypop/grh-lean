@@ -107,14 +107,6 @@ include free in
 omit [IsTopologicalGroup G] in
 lemma card_classes_eq_classSum : (Nat.card (DoubleCosets Γ K) : ℝ) = classSum Γ K 1 := by aesop
 
-include hK free in
-omit [IsTopologicalGroup G] in
-/-- If all stabilisers of points gK in Γ are trivial and f is right K-invariant with values in A,
-the integral of f over Γ\G is a sum of elements of A, one for each double coset in Γ\G/K. -/
-lemma classIntegral_mem_nsmul {A : Set W} (h : ∀ g, f g ∈ A) :
-  classIntegral Γ K f ∈ Nat.card (DoubleCosets Γ K) • A := by
-  simpa [↓classIntegral_eq_classSum hK, *] using Set.finsetSum_mem_finsetSum univ _ _ fun q _ ↦ h _
-
 attribute [-simp] mem_classAut
 
 /-- Assume `HasFiniteType` for K and K', and let L = a⁻¹K'a have finite index in K. If F(g) is

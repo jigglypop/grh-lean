@@ -171,9 +171,6 @@ lemma exists_v_locMap_eq_pow : ∃ e ≠ 0, ∀ x, v (locMap f h x) = v x ^ e :=
 @[simp] lemma v_locMap_le_one {x} : v (locMap f h x) ≤ 1 ↔ v x ≤ 1 := by
   grind [exists_v_locMap_eq_pow f h, pow_le_one_iff]
 
-lemma isEquiv_comap_locMap : (v.comap (locMap f h)).IsEquiv v :=
-  Valuation.isEquiv_of_val_le_one (by simp)
-
 lemma v_locMap_eq_of_isUnit_log (s : ∃ z, IsUnit (v (locMap f h z)).log) x : v (locMap f h x) =
   v x := by cases exists_v_locMap_eq_pow f h; simp_all [Int.isUnit_iff]
 

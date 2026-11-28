@@ -22,14 +22,6 @@ attribute [local simp low] diagChar diagTorus mem_blockDiagAlg BlockTriangular.e
 and replacing all other entries by zero. -/
 @[simp] noncomputable abbrev lowerMask := entryMask fun i j ↦ o j < o i ∧ ε i = ε j
 
-/-- The real-linear map X ↦ N − JN*J on complex matrices, J = diag ε, N = `lowerMask` ε' o X plus c
-times the diagonal of X (default c = ½). -/
-noncomputable def lowerLiePart (c : ℂ := 2⁻¹) := (1 - mulLeftRight ℝ _ (signMatrix ε) (signMatrix
-  ε) * starL' (A := Matrix n n ℂ) ℝ) * (lowerMask ε' o + c • entryMask Eq).restrictScalars ℝ
-
-lemma lowerLiePart_mem_unitaryLie c Z : lowerLiePart ε ε' o c Z ∈ unitaryLie (signMatrix ε) :=
-  ext (by simp [lowerLiePart, signMatrix]; ring; norm_cast; simp)
-
 lemma exists_borel_chart (L : _ →L[ℝ] _) {E} (hE : HasStrictFDerivAt E (.id ℝ _) 0) (m : ∀ Z,
   E (L Z) ∈ blockDiagAlg ε ∧ lowerMask ε o (L Z) = lowerMask ε o Z) (z : E 0 = 1 := by simp) : ∃ ψ,
   (HasFDerivAt ψ (.id ℝ _) 1 ∧ ψ 1 = 0)
@@ -45,15 +37,6 @@ lemma exists_borel_chart (L : _ →L[ℝ] _) {E} (hE : HasStrictFDerivAt E (.id 
 
 variable {ε ε' o M X} [AddCommGroup M] [Module ℂ M] {u ρ x : Φ → _} {F w P g}
   [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] (ho : o.Injective)
-
-/-- Let D be a continuous family of ℂ-linear maps from E to a Banach space X. If t ↦ f(tY) has
-derivative D(tY)Y at every real t, for all Y, then f is complex differentiable at 0 with
-derivative D(0). -/
-lemma hasFDerivAt_of_rays {E} [NormedAddCommGroup E] [NormedSpace ℂ E] f (D : E → E →L[ℂ] X)
-    (hD : Continuous D) (h : ∀ Y t, HasDerivAt (fun t : ℝ ↦ f (t • Y)) (D (t • Y) Y) t) :
-    HasFDerivAt f (D 0) 0 := by simpa [curveIntegral_segment, AffineMap.lineMap, fun Y ↦
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h Y t) (Continuous.intervalIntegrable
-    (by fun_prop) 0 1)] using HasFDerivAt.curveIntegral_segment_source (a := 0) hD
 
 @[fun_prop] lemma continuous_weightMinors {X w} [TopologicalSpace X] {f : X → Matrix n n ℂ} (hf :
   Continuous f) (h : ∀ a, (f a).det ≠ 0) : Continuous (weightMinors w <| f ·) :=
@@ -77,68 +60,12 @@ lemma IsHolOfWeight.continuous : IsHolOfWeight ε o u F → Continuous F := fun 
   choose a e using by simpa using (f · 1)
   exact ((AnalyticOnNhd.continuousOn fun _ ↦ id).comp_continuous (by fun_prop) a).congr e
 
-lemma IsHolOfWeight.apply_mul_diagTorus (hF : IsHolOfWeight ε o u F) h t :
-  F (h * fun _ ↦ diagTorus ε t) = (∏ τ, ∏ i, (t i).1 ^ u τ i) * F h :=
-  hF.elim fun _ f ↦ by rcases f h fun _ ↦ diagTorus ε t, f (h * fun _ ↦ diagTorus ε t) 1; simp_all
-
 include ho
 
 lemma isHolOfWeight_weightMinors a (hw : ∀ τ, IsKDominant ε' o (u τ)) (ha : a.det ≠ 0 := by simp) :
   IsHolOfWeight ε o u (fun g ↦ ∏ τ, weightMinors (u τ) (a * g τ)) ε' := ⟨∏ τ, (weightMinors (u τ) <|
   a * proj (R := ℂ) τ ·), fun h b T k ↦ ⟨by fun_prop (disch := aesop), by simp_all [← mul_assoc,
   (hw _).weightMinors_mul_borel ho, field, -IsBorelMatrix]⟩⟩
-
-lemma IsBorelMatrix.exists_eq_diagonal_exp {t : USign ε} (h : IsBorelMatrix o t) : ∃ θ : n → ℝ, t =
-  diagonal (cexp <| θ · * I) := ⟨fun i ↦ (t.1 i i).arg, by ext i j; grind [diagonal_apply,
-  ofReal_one, norm_mul_exp_arg_mul_I, norm_nonneg, @h.1 i j, by simpa [signMatrix, h.diag_ne_zero,
-  field, inv_mat] using (And.intro congr(‖$(h.inv_apply_diag ho i)‖) (@h.inv.1 j i))]⟩
-
-/-- Let o be injective, x_τ of weight u_τ and killed by the E_ab with ε'_a = ε'_b, o_a < o_b,
-c_τ continuous coefficient maps, ℓ a bounded multilinear form. Then h ↦ ℓ((c_τ(h_τ)x_τ)_τ)
-is holomorphic of weight u (`IsHolOfWeight`, for ε'). -/
-lemma HCParam.IsKHighest.isHolOfWeight_coeffMap {c : Φ → USign ε → M →ₗ[ℂ] X} (hx : ∀ τ,
-  (toHCParam ε' (-o)).IsKHighest (ρ τ) (u τ) (x τ)) (hd : ∀ τ, (ρ τ).IsCoeffMap (c τ)) (ℓ :
-  ContinuousMultilinearMap ℂ _ ℂ) (hc : ∀ τ y, Continuous (c τ · y)
-  := by dsimp; fun_prop) : IsHolOfWeight ε o u (fun h ↦ ℓ fun τ ↦ c τ (h τ) (x τ)) ε' := by
-  have hD τ Y (_ : Y ∈ blockDiagAlg ε' ∧ Y.BlockTriangular o) : ρ τ Y (x τ) = (∑ a, u τ a * Y a a) •
-    x τ := by simp [(ρ τ).apply_eq_sum Y, sum_smul]; rcongr a; rw [sum_eq_single a] <;>
-    simp_all [IsKHighest]; module; grind
-  let P x := {(h, b) : USign ε × _ | IsBorelMatrix o b ∧
-    (↑h ∈ blockDiagAlg ε' ∧ b ∈ blockDiagAlg ε') ∧ blockDiagPart ε' x = h * b}
-  choose G hG using fun τ y ↦ ((P y).pairwise_eq_iff_exists_eq fun (h, b) ↦ diagChar (u τ) b • c τ h
-      (x τ)).1 fun (h', _) ⟨q, _, f⟩ (h, _) ⟨p, _, e⟩ _ ↦ by
-    obtain ⟨t, rfl⟩ := mul_left_surjective h h'; simp [e, mul_assoc] at f
-    have ⟨θ, z⟩ := (by simpa [q.2, f, -IsBorelMatrix] using p.mul q.inv :).exists_eq_diagonal_exp ho
-    let Y : unitaryLie (signMatrix ε) :=
-      ⟨diagonal (θ · * I), by simp [unitaryLie, signMatrix, mul_comm]⟩
-    have d {c} s := ((hasDerivAt_mul_const c).const_sub c).cexp.comp_ofReal.smul (hd τ h Y (x τ) s)
-    have := is_const_of_deriv_eq_zero (d · |>.differentiableAt) (d · |>.deriv.trans (by
-      simp [*, Y]; module)) 1 0
-    simp_all [exp_sum, exp_int_mul, show expU Y = t by
-      ext : 2; simp [*, Y, exp_diagonal, exp_eq_exp_ℂ]]; module
-  obtain ⟨V, ψ, ⟨d, z⟩, r⟩ := lowerLiePart_mem_unitaryLie ε ε' o 0,
-    exists_borel_chart ε' o (lowerLiePart ε ε' o 0) hasStrictFDerivAt_exp_zero
-    fun Z ↦ by use mem_blockDiagAlg_iff_commute.2 (.exp_right (ext ?_)) <;> simp [lowerLiePart,
-    signMatrix] <;> grind
-  have K τ y := fun (⟨(h, b), p, m, f⟩ : (P y).Nonempty) ↦
-    let A := blockDiagPart ε' ∘L mulLeftRight ℂ _ h.1.1⁻¹ b⁻¹
-    have a : A y = 1 := by simp_all [A, -mem_blockDiagAlg]
-    And.imp_left ((a ▸ (z ▸ DifferentiableAt.smul (c := fun Z ↦ diagChar (u τ) ((1 + Z) ⊙ b))
-    (by simp; fun_prop (disch := simp)) (hasFDerivAt_of_rays (fun Z ↦ c τ (h * expU ⟨_, V Z⟩) (x τ))
-      (fun Z ↦ (c τ (h * expU ⟨_, V Z⟩) ∘ₗ (ρ τ).ρ.flip (x τ)).toContinuousLinearMap ∘L lowerMask ε'
-    o) (by simp [continuous_clm_apply]; fun_prop)
-      (by simpa (disch := simp; lia) [lowerLiePart, hD τ (_ * _), signMatrix] using!
-      (hd τ h ⟨_, V ·⟩ (x τ)))).differentiableAt).comp 1 ⟨1, .of_isLittleO d.isLittleO⟩
-    ).comp y A.differentiableAt).congr_of_eventuallyEq (eventually_and.1 (.mono (A.cont.tendsto' y 1
-    a r) fun y r ↦ have ⟨t, k, e⟩ := r (blockDiagPart_mem _)
-      have q : (h * expU ⟨_, V _⟩, _) ∈ P y := ⟨t.mul p, k.imp (mul_mem m.1) (mul_mem · m.2),
-        by simpa [A, m, p.2, mul_assoc] using congr(h * $e * b)⟩
-      ⟨(hG τ _ _ q).symm.trans (by simp [↓t.mul_apply_diag ho p, lowerLiePart, signMatrix, a]),
-        Exists.intro _ q⟩))
-  use (ℓ fun τ ↦ G τ <| · τ), fun h b c k ↦ have q τ : (_, _) ∈ P _ := ⟨c τ, k τ, by simp [k]⟩
-    ⟨analyticAt_of_eventually_differentiable (nhds_pi.le ((eventually_pi fun τ ↦
-      (K τ _ ⟨_, q τ⟩).2.mono (K τ · · |>.1)).mono fun y d ↦ ℓ.analyticAt.differentiableAt.comp y
-      (by fun_prop))), by simp [← hG _ _ _ (q _), ℓ.map_smul_univ]⟩
 
 /-- For o injective and P true near 1, each block diagonal x near 1 has diag(s^o)x =
 A(s)diag(s^o)b on |s| = 1, with A entire, A(0) = 1, P(A(s)) on |s| ≤ 1, b block diagonal,

@@ -58,10 +58,6 @@ abbrev isotropicFramePair := (framePair γ).submatrix id (.map castSucc castSucc
 of middle blocks (coordinates on V_ϱ) of t and of γ⁻¹t. -/
 def linkMatrix := let m (x : T.G) := x.1.1.toRows₂.toRows₁; (m 1).fromRows (m γ⁻¹)
 
-/-- The link of γ: the module of pairs (class of y, class of γ⁻¹y) in (X^⊥/X)², for y orthogonal
-to X and γX, where X is spanned by e₁, …, e_ϱ. -/
-def link := ((isotropicFramePair γ)ᴴ * T.splitGram).mulVecLin.ker.map (linkMatrix γ).mulVecLin
-
 end
 
 /-- The real number ℓ_k(r) = r^k·min(1, r)⁶. -/
@@ -111,39 +107,7 @@ lemma SieveSystem.pi (K : SieveSystem u ι n J ψ En Λ β) [SFinite (@volume C 
   solve_by_elim* (maxDepth := 40) [norm_mul_le_of_le, (norm_prod ..).trans_le, prod_le_prod₀,
     off_diagonal, norm_bot_le, norm_nonneg]
 
-/-- For i ≤ n and a finite family a_p, F(c) = ∑_{p,q} J_{i+1}((a_p, c), (a_q, c)) is integrable,
-∫F = ∑ J_i(a_p, a_q), and |∫ψ(ξc)F(c) dc| ≤ β(ξ)(∑_p Λ_i(a_p))² for units ξ. -/
-lemma SieveSystem.step_sum (K : SieveSystem u ι n J ψ En Λ β) {i} (hi : i ≤ n) (a : τ → _) :
-  let F c := ∑ p, ∑ q, J (i + 1) (update (a p) i (u c)) (update (a q) i (u c))
-  Integrable F ∧ ∫ c, F c = ∑ p, ∑ q, J i (a p) (a q) ∧ ∀ ξ, IsUnit ξ → ‖∫ c, ψ (ξ * c) * F c‖ ≤
-    β ξ * (∑ p, Λ i (a p)) ^ 2 := by obtain ⟨⟨⟩⟩ := K, K.2 (ξ := 0); simp_all [integrable_finsetSum,
-  integral_finsetSum, sq, mul_sum, ↓sum_mul, ← sum_product', norm_sum_le_of_le]
-
-/-- If finitely many sequences b_p(x) share their entry i ≤ n at each x, then F(x) = ∑_{p,q}
-J_{i+1}(b_p(x), b_q(x)) is real and nonnegative, and lower semicontinuous wherever all b_p
-are continuous. -/
-lemma SieveSystem.nonneg_and_lowerSemicontinuous [TopologicalSpace C] [FirstCountableTopology C]
-    (K : SieveSystem u ι n J ψ En Λ β) {i} (h : i ≤
-  n) (b : C → τ → ℕ → U) {c : C → U}
-  (e : ∀ x p, b x p i = c x) : let F x := ∑ p, ∑ q, J (i + 1) (b x p) (b x q); 0 ≤ F ∧ ∀ x, (∀ p,
-    ContinuousAt (b · p) x) → LowerSemicontinuousAt (ENNReal.ofReal <| RCLike.re <| F ·) x := by
-  induction' h using Nat.decreasingInduction with i hi ih generalizing b c
-  choose N L using fun z ↦ ih _ (update_self _ _ <| b · ·)
-  choose I e _ using (K.step_sum hi <| b ·)
-  simp_rw [← e, ← integral_re (I _), lowerSemicontinuousAt_iff_le_liminf,
-    ofReal_integral_eq_lintegral_ofReal (I _).re (.of_forall (N · _ |>.1))] at *
-  use (integral_nonneg <| Function.swap N ·), fun x _ ↦ by
-    grw [← lintegral_liminf_le' (I · |>.re.aemeasurable.ennreal_ofReal), L]; fun_prop
-  use by simpa [entrywise] using! (e · |> K.3 _ _ |>.dotProduct_mulVec_nonneg 1),
-    fun x _ ↦ ContinuousAt.lowerSemicontinuousAt (ENNReal.continuous_ofReal.continuousAt.comp
-      (by cases K; fun_prop))
-
 attribute [-simp] Finset.sum_sub_distrib
-
-/-- The product over l < i of [R : D_l R]^(K/2), D_l = p_0⋯p_l, which is taken to be 0 as soon
-as some D_l is not in R. -/
-def finHeadWeight {A} [SemilocalField A] K i (p : ℕ → Aˣ) := ∏ l ∈ .range i,
-  let D := ∏ a ∈ .range (l + 1), (p a).1; if D ∈ SemilocalField.O then √(genIndex D) ^ K else 0
 
 lemma isUnimodular_latMiddleGram [StarRing A] 𝔰 {N : A} (h : N ∈ R ∧ star N = N) : IsUnimodular R
   (latMiddleGram 𝔰 N) := by use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single
@@ -154,22 +118,3 @@ lemma frameImage_one_mulVec : @frameImage A 𝔰 1 *ᵥ i' = init i' ⊕ᵥ ((0 
 
 lemma frameImage_mulVec γ x : @frameImage A 𝔰 γ *ᵥ x =
   γ *ᵥ frameImage 1 *ᵥ x := by simp [← mul_inclMatrix]
-
-lemma exists_star_vecMul_eq [StarRing A] (J : Matrix 𝔰.BesselIndex _ A) [h : IsHermUnit J] l :
-    ∃ v, star v ᵥ* J = l := ⟨star (l ᵥ* ↑h.2.unit⁻¹), by simp [-coe_units_inv]⟩
-
-variable {A : Type} [CommRing A] [StarRing A] {T : Shape.Form 𝔰 A} {v} in
-/-- Let x = r∑_b j_b f_b with j_b = 0 for b ≥ a, and m = h(v, ·) vanish at f_b for b < a. The
-Eichler map 1 + x h(v, ·) − (v + τh(v,v)x) h(x, ·) is an element u of 𝖴 with σ(u) = r∑_b j_b
-m(f_{b+1}); f is the frame, σ = `simpleRootSum`, τ = `TraceOne.τ` has trace 1. -/
-lemma exists_mem_besselU_eq_eichlerMap [h : IsHermUnit T.splitGram] [TraceOne A] a j r {m} (Z :
-  star v ᵥ* T.splitGram = m) (l : ∀ b ≥ a, j b = 0) (H : ∀ b < a, m (𝔰.besselFrame b) = 0) :
-  ∃ u ∈ T.besselU, simpleRootSum u = r * m ∘ 𝔰.besselFrame ⬝ᵥ cons 0 (init j) ∧ u.1.1 =
-  eichlerMap T.splitGram (r • frameImage 1 *ᵥ j) v (TraceOne.τ * star v ⬝ᵥ T.splitGram *ᵥ v) := by
-  refine (exists_unitary_eq_eichlerMap h.1 ?_ ?_ (by simp [star_form h.1, ← add_mul])).imp fun u e ↦
-    ⟨?_, ?_, e⟩ <;> simp_all [← Z, eichlerMap, frameImage_one_mulVec, le_last, simpleRootSum,
-    vecMulVec, FI.level, mem_besselU, init, splitGram, vecMul,
-    entrywise, forall_fin_succ', sum_univ_succ, mul_sum]
-  iterate 2 grind [sum_eq_zero, star_zero]
-  congr with x
-  cases h : x.succ using lastCases <;> simp <;> grind

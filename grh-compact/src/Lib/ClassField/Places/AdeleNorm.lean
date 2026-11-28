@@ -131,10 +131,6 @@ noncomputable abbrev adeleNorm := norm (S := 𝔸f L) (𝔸f K')
 lemma adeleNorm_finAdeleIncl : ∀ a, adeleNorm K' L (finAdeleIncl K' L a) = a ^ finrank K' L :=
   denseRange_algebraMap_finAdele.eq
 
-lemma finAdeleIncl_adeleNorm [IsGalois K' L] : ∀ y, finAdeleIncl K' L (adeleNorm K' L y) = ∏ σ :
-    Gal(L/K'), adeleMap σ y :=
-  denseRange_algebraMap_finAdele.eq (by simp [norm_eq_prod_automorphisms])
-
 variable {L}
 
 /-- For an extension L/K and a finite place w of L above v, the local norm L_w^× → K_v^×: the
@@ -162,6 +158,3 @@ variable [IsCMField K] [IsCMField L]
 
 @[simp] lemma adeleNorm_star w : adeleNorm K L (star w) = star (adeleNorm K L w) := .trans
     (norm_eq_of_equiv_equiv starRingAut starRingAut (RingHom.ext (adeleMap_star _)) _) (by aesop)
-
-lemma units_map_adeleNorm_star w : Units.map (adeleNorm K L) (star w) =
-  star (w.map (adeleNorm ..)) := by aesop

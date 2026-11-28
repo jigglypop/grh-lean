@@ -87,9 +87,6 @@ lemma mem_decompGroup_iff : σ ∈ decompGroup Γ A ↔ ∀ x, σ • x ∈ A �
 
 lemma smul_eq_comap : g • A = A.comap (toRingHom _ _ g⁻¹) := ext' (Set.preimage_smul_inv ..).symm
 
-lemma conj_mem_decompGroup_smul : σ ∈ decompGroup Γ A →
-  g * σ * g⁻¹ ∈ decompGroup Γ (g • A) := by simp_all [mul_smul]
-
 lemma isEquiv_comap : (comap A' j).valuation.IsEquiv (A'.valuation.comap j) :=
     Valuation.isEquiv_of_val_le_one (by simp)
 

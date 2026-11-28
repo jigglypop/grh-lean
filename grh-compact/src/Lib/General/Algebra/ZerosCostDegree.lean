@@ -206,11 +206,6 @@ def weylEval := (nablaBasis R n κ i).eval y
 those indexed by m sending X_b to ∑_t z_{tb} X_t. -/
 def linSubst : MvPolynomial σ R →ₐ[R] MvPolynomial m R := aeval (∑ t, z t · • X t)
 
-lemma fockPairing_linSubst f : ∀ g, fockPairing R f (linSubst z g) = fockPairing R (linSubst zᵀ f)
-  g := by have ⦃f i⦄ : (linSubst z f).pderiv i = ∑ a, z i a • linSubst z (f.pderiv a) <;> apply
-  f.induction_on <;> simp_all [linSubst, fockPairing_C, fockPairing_mul_X,
-  @Finset.mul_sum σ, -fockPairing, hom_bind₁, apply_ite]
-
 variable {n} (a : ℕ) (ψ : R →+* R') (A B : Matrix σ σ R)
 
 /-- The integer Gram matrix `weylGram` of Weyl's lattice for the ranks n and column counts κ,
@@ -228,9 +223,6 @@ attribute [local simp ←] ext_iff toMvPolynomial_mul C_mul' degree_eq_sum
 
 lemma linSubst_mul : linSubst (A * B) f =
   linSubst A (linSubst B f) := by simp [linSubst_eq_bind₁, bind₁_bind₁]
-
-lemma map_linSubst : MvPolynomial.map ψ (linSubst A f) =
-  linSubst (A.map ψ) (MvPolynomial.map ψ f) := by simp [linSubst, map_bind₁]
 
 variable {a f} {S} [Fintype S] (α : Monomials σ a)
 
@@ -259,55 +251,3 @@ def exponentOf : (S → Monomials σ a) ↪ σ × S →₀ ℕ :=
 /-- For a coefficient function F on families β of degree-a exponents, the polynomial ∑_β F(β)
 x^β in the variables (b,s). -/
 def polyOfCoeffs := ∑ β : S → Monomials σ a, monomial (R := R) (exponentOf β) ∘ₗ .proj β
-
-lemma symPowMatrix_map : symPowMatrix a (A.map ψ) = (symPowMatrix a A).map ψ := by
-  simp [symPowMatrix, ← coeff_map, map_linSubst]
-
-/-- Give the variable u the cost 1/κ_u. Take at least ∏κ_u distinct points at which each u^{κ_u}
-agrees with a polynomial whose monomials cost less than 1. Then every f ≠ 0 vanishing to
-order d at these points has a monomial of cost at least d.
-
-Known result: Combinatorial Nullstellensatz with multiplicity. -/
-lemma exists_le_cost_of_vanishing {K ι S : Type} [Field K] [Fintype ι] [Fintype S] (κ : ι → ℕ)
-    (κ0 : ∀ u, 0 < κ u) (z : S → _) (inj : z.Injective) (card : ∏ u, κ u ≤ Fintype.card S)
-    (hz : ∀ u, ∃ g : MvPolynomial ι K, (∀ α ∈ g.support, weight (κ · : ι → ℝ)⁻¹ α < 1) ∧
-      ∀ t, MvPolynomial.eval (z t) g = z t u ^ κ u) (d : ℕ) f (f0 : f ≠ 0) (hf : ∀ t,
-    f ∈ vanishingIdeal K {z t} ^ d) : ∃ α ∈ f.support, d ≤ weight (κ · : ι → ℝ)⁻¹ α := by
-  choose g hg h0 using hz
-  have ⟨Γ, hΓ⟩ := (@finite_of_degree_lt ι _ d).exists_finset_coe
-  -- the jets of order below `d` at the points
-  let T (w : ι → K) := bind₁ (X + C ∘ w)
-  let J := LinearMap.pi fun y : S × Γ ↦ lcoeff K y.2 ∘ₗ (T (z y.1)).toLinearMap
-  have hJ {p} y h : J p y = 0 := (mem_pow_idealOfVars_iff' ..).1 (le_comap_pow (T _) d
-    (pow_right_mono (fun p ↦ by simpa [T, degree_eq_zero_iff, hom_bind₁, ← constantCoeff_eq] using
-    (mem_pow_idealOfVars_iff' 1 (T _ p)).2) (I := vanishingIdeal K {z y.1}) d h)) _ (hΓ.le y.2.2)
-  -- the products `b α γ` = x^α ∏_u (x_u^κ_u − g_u)^γ_u
-  let b α γ := monomial α 1 * bind₁ (fun u ↦ X u ^ κ u - g u) (monomial γ 1)
-  let v (x : univ.finsupp (range ∘ κ) × Γ) := b x.1 x.2
-  have lin {N p} h : p ∈ N := span_le.2 (Set.forall_mem_image.2 h)
-    ((basisMonomials ι K).mem_span_image.2 (le_refl ↑p.support))
-  -- those with `α < κ` span, triangularly for the cost; they vanish to order `|γ|`
-  have div M : ∀ α γ, (d ≤ γ.degree + weight (κ · : ι → ℝ)⁻¹ α → J.ker ≤ M) → b α γ ∈ span K (.range
-      v) ⊔ M := (wellQuasiOrdered_le.of_surjective (s := weight (κ · : ι → ℝ)⁻¹ ⁻¹'o LE.le) ⟨id, fun
-      e ↦ by simp [weight_eq_sum]; grw [e _]⟩ (⟨·, rfl⟩)).wellFounded.fix fun α ih γ hγ ↦ by
-    by_cases! e : ∀ u, α u < κ u
-    exact (lt_or_ge _ d).elim (mem_sup_left <| subset_span ⟨⟨⟨_, by simpa [mem_finsupp_iff]⟩,
-      γ, hΓ.ge ·⟩, rfl⟩) fun o ↦ mem_sup_right (hγ (by grw [o, weight_eq_sum]; simp; positivity)
-      (funext (hJ · (mul_mem_left _ _ (le_comap_pow _ d (pow_right_mono (by simp [Ideal.span_le,
-      h0]) d ((mem_pow_idealOfVars_iff ..).2 (by simpa))))))))
-    obtain ⟨u, β, rfl⟩ := e.imp fun _ ↦ exists_add_of_le ∘ single_le_iff.2
-    simp [weight, κ0, ne_of_gt] at *
-    convert add_mem (ih β ?_ ?_ (Finsupp.single u 1 + γ) ?_)
-      (@lin (.comap (.mulRight K (b β γ)) (_ ⊔ M))
-      (g u) fun δ e ↦ by simp [b]; apply ih <;> grind) <;> simp [b, monomial_single_add] <;> grind
-  -- those with `|γ| < d` are as many as the jets, so they are independent modulo the kernel
-  refine f0.imp_symm fun H ↦ (range_ker_disjoint (v := v)
-    (linearIndependent_of_top_le_span_of_card_le_finrank (fun y _ ↦ ?_) (by simp; bound))).le_bot
-    ⟨lin fun α e ↦ by simpa [b, mt (⟨α, e, ·⟩) H] using div ⊥ α 0, funext (hJ · (hf _))⟩
-  -- Chinese remainders: the jets at the points are arbitrary
-  have ⟨p, h⟩ := exists_forall_sub_mem_ideal (I := (vanishingIdeal K {z ·} ^ d)) (fun t t' ↦
-    .pow ∘ isCoprime_of_isMaximal ∘ mt fun h ↦ inj (by ext u; simpa using h.ge (by simp :
-    X u - C (z t' u) ∈ _))) fun t ↦ T (-z t) (∑ γ, monomial γ.1 (y (t, γ)))
-  rw [Set.range_comp, span_image, ← show J p = y by
-    ext x; simpa [J, T, bind₁_bind₁, coeff_sum] using hJ x (h _)]
-  exact (comap_map_eq ..).ge (lin fun α _ ↦ by simpa [b] using div J.ker α 0)

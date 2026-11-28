@@ -17,23 +17,7 @@ lemma LValueData.fitsParams_auxPair (X : LValueData E n) : X.auxPair.FitsParams 
     _)⟩) .. <;> simp [AuxPair.paramV, hcParameter, diagramWeight_apply, AuxPair.detExp,
     IsMatchedPair, pairSign, Function.Injective] <;> grind [X.one_lt_card]
 
-/-- Let w be split, w and w̄ off M and Q, r = rk W. If a form y on V satisfies `AuxPair.Lifts`, so
-is spherical at every such place
-with Hecke eigenvalue ∏_{0≤l<n−r}(1 − q_w^l νX)·p(X), ν = `AutChar.frobValue` a r w, the Hecke
-polynomial at X = `AuxPair.testValue` w kills y. -/
-lemma AuxPair.heckePolyOnForms_testValue_eq_zero [WeilData E] {y z} (h : O.Lifts y z) :
-  O.heckePolyOnForms hw hS (O.testValue w) y = 0 := by
-  cases Nat.exists_eq_add_of_lt O.rank_lt
-  simp [O.heckePolyOnForms_eq_smul _ _ (h w hw hS), testValue, rankDiff, *, Finset.prod_range_succ,
-    add_assoc, field, AutChar.frobValue, HeckeChar.atUnif]
-
 namespace Data
-
-/-- The natural number N_* = 2ft³, where f is the number of infinite places of E and t = 5r. -/
-noncomputable abbrev nStar := D.f * (2 * D.t ^ 3)
-
-lemma nStar_bounds : 2 * D.r ≤ D.b ∧ 300 * nStar D + D.t ≤ D.h₂ ∧ 0 < nStar D :=
-  ⟨D.le_of_hasLogBound, D.nat_le_of_hasLogBound, D.nat_le_of_hasLogBound⟩
 
 variable {D}
 
@@ -56,14 +40,6 @@ attribute [local grind .] card_rowIndex auxPair orderW signsW rowParameter Finty
 
 attribute [local simp] kernelWeight paramW_lt_iff vacuumWeight staircaseWeight
 
-lemma rank_bounds_card_bigIndex : 6 * D.r ≤ D.n D.m ∧ 100 * D.m + 9 < D.k ∧ D.r + 1 = D.k + D.m ∧
-  D.t = 5 * D.r ∧ Fintype.card D.RowIndex = D.r ∧ Fintype.card (BigIndex j) = D.r + 9 * D.m + 1 :=
-  ⟨D.nat_le_of_hasLogBound, D.nat_lt_of_hasLogBound, by grind⟩
-
-lemma two_mul_card_detIndex_add_le τ :
-  (2 * (Fintype.card (DetIndex j τ) + Fintype.card (BigIndex j) + D.m) : ℕ) ≤ 5 * D.b := by
-  grw [(?_ : _ + D.m ≤ D.w j τ)] <;> grind [card_detIndex_add_bigCharExp, w_le_two_mul_b]
-
 /-- For 1 ≤ j ≤ m, the lowest K-type Λ at τ for the signs of W_j and the parameter −ς is the
 weight of `Data.fNatural` (a staircase weight for V″) plus the weight `Data.kernelWeight` of the
 kernel on V°. -/
@@ -75,24 +51,7 @@ kernel on V°. -/
   cases Int.units_eq_one_or (D.signsW j c) <;> simp [*, -Fintype.card_sum, auxPair] <;>
     rw [Finset.sum_subset (s₂ := .Ioo ((untwistedAuxPair j).ord c) (6 * D.r))] <;> grind
 
-lemma conjHolWeight_kernelWeight_bounds τ : let s := D.signsW j; let k := conjHolWeight j τ; (∀ i,
-      |↑(k i)| ≤ 5 * D.b) ∧ IsKDominant s (orderW j) k ∧ IsKDominant s (orderW j) (kernelWeight j
-      τ) ∧ HasHolGap s k (300 * nStar D) ∧ HasHolGap s (kernelWeight j τ) (300 * nStar D) := by
-  and_intros <;> repeat intro
-  grw [← Int.cast_abs, abs_lowestKType_le (D.hasGap_paramW _ τ).neg (L := 2 * D.w (D.m + 1) τ)
-    (by grind [Pi.neg_apply, paramW]), card_rowIndex]; simp; grind [nStar_bounds, w_le_two_mul_b]
-  iterate 2 cases Int.units_eq_one_or (D.signsW j ‹_›) <;> simp_all
-    [orderW, -tsub_le_iff_right] <;> gcongr
-  all_goals simp [*, -Nat.cast_sum]; grw [← Finset.single_le_sum (f := (untwistedAuxPair
-    j).colsMinus τ) (a := D.m - j)] <;> grind [-Sum, Int.ofNat_le.2 D.nStar_bounds.2.1]
-
 variable {j}
-
-lemma isPosFirstOrder_orderW : IsPosFirstOrder (D.signsW j) (orderW j) := by grind [IsPosFirstOrder,
-  Function.Injective, D.basisNumber.injective]
-
-lemma paramW_lt_of_orderW_lt τ a b : D.signsW j a = D.signsW j b → orderW j a < orderW j b →
-  D.paramW τ a < D.paramW τ b := by simp; grind
 
 instance instFactNeRingOfIntegersEHPowGbOfNat (c) : Fact (D.piGBar ^ c ≠ 0) := ⟨by simp⟩
 
@@ -106,13 +65,6 @@ lemma isTameFor_of_hasWeight {ν γ ψ} (ϑ : D.Twist) (H : ν.HasWeight γ (ψ 
   D.IsChosen w) : IsTameFor (D.𝔪 ϑ c) ν γ (Modulus.charOfTamePart _ (ψ * ϑ.ψ)) :=
   ⟨nonempty_modulus_places, _, H, by grind [places_modulus_eq_union, Pi.mul_def, Twist, TameChar,
   IsChosen, → levelNorm_mem_and_notMem_of_mem_Q], rfl⟩
-
-/-- For 1 ≤ j ≤ m, c ≥ 1 and a twist ϑ, the character χ^j·ϑ has weight 0 and is tame
-(`IsTameFor`) for the modulus (π̄₀π̄₁)^c·Q, with the character ∏_w ω_w^j ϑ_w of the
-residue ring. -/
-lemma isTameFor_twistedChi j (ϑ : D.Twist) :
-    IsTameFor (D.𝔪 ϑ c) (twistedChi ϑ j) 0 (Modulus.charOfTamePart _ (D.liftTamePart ϑ j)) :=
-  isTameFor_of_hasWeight _ (twistedChi_hasWeight ..) (omega_zpow_ne_one j (by grind))
 
 instance instNeZeroNatB₁ : NeZero D.b₁ := .of_pos D.nat_le_of_hasLogBound
 
@@ -138,5 +90,3 @@ noncomputable abbrev reduceToTriangle z := Ideal.Quotient.factor
     (z.rec (Ideal.mul_mono_left (Ideal.pow_le_pow_right NeZero.one_le)) (Ideal.mul_mono_right
     (by with_unfolding_all use Ideal.le_of_dvd (one_dvd _))) : (gridModulus ϑ).ideal ≤
   (triangleModulus z ϑ).ideal)
-
-lemma piGBar_dvd_gridLevelGen : D.piGBar ∣ gridLevelGen := by simp [NeZero.ne]

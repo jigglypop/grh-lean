@@ -105,30 +105,6 @@ variable {Φ n a S : Type} [Fintype Φ] [Fintype n] [CommRing S] [Algebra ℂ S]
 complex a×n matrices η_{τk}. -/
 noncomputable def pairedDetProd := ∏ τ, ∏ k, ((η τ k).map (algebraMap ℂ S) * of (Y τ)).det
 
-/-- Polarisation: suppose M(q(uᵀY)) = K(u) for all tuples u of unitary n×n matrices. Then ⟨q,
-∏_τ det(rows r)^{#ι_τ}⟩·M(∏ det(η_{τk}Y_τ)) = ⟨K, ∏ det(η_{τk}X_τ)⟩ in the Fock pairing, X_τ
-being the columns r of the generic n×n matrix. -/
-lemma fockPairing_polarisation (M : S →ₗ[ℂ] ℂ) {r} q K (h : ∀ u : Φ → USign 1, M (aeval (fun (τ, j,
-  k) ↦ ∑ i, (u τ).1.1 i j • Y τ i k) q) = eval (fun (τ, i, j) ↦ (u τ).1.1 i j) K) : fockPairing ℂ q
-  (∏ τ, letterMinor τ r id ^ Fintype.card (ι τ)) * M (pairedDetProd Y η) =
-  fockPairing ℂ K (pairedDetProd (X ⟨·, ·, r ·⟩) η) := by
-  choose t e using (algebraTensorAlgEquiv ℂ S).surjective (linSubst (of fun (σ, j, k)
-    (τ, c, i) ↦ ite (σ = τ ∧ j = i) (Y τ c k) 0)ᵀ (MvPolynomial.map (algebraMap ..) q))
-  obtain ⟨s, rfl⟩ := t.exists_finset
-  have e P x := congr((M (fockPairing S $e (MvPolynomial.map (algebraMap ℂ S) P)),
-    M (aeval (algebraMap ℂ S ∘ x) $e)))
-  simp [← eval₂_comp, ← map_fockPairing, ↓← fockPairing_linSubst, linSubst, Fintype.sum_prod_type,
-    ite_and, aeval_bind₁, Algebra.algebraMap_eq_smul_one, forall_and] at *
-  rw [← (sub_eq_zero.1 (funext fun x ↦ .trans ((eval_rename (Prod.rec .mk) ..).symm.trans
-    (PolyRep.zariski_dense_unitary (x ⟨·, ·, ·⟩) _ fun u hu ↦ ?_) :) ?_) : ∑ i ∈ s, M i.1 • i.2 =
-    K)] <;> simp [*, mul_comm (M _), eval_rename]
-  rw [← smul_eq_mul, ← map_smul, Algebra.smul_def, map_fockPairing, mul_comm,
-    ← (fockPairing S).smul_right]
-  simp only [letterMinor, pairedDetProd, map_prod, ← card_univ, ← prod_const, ← C_mul',
-    RingHom.map_det, ← prod_mul_distrib, ← det_mul, ← (of _).det_transpose]
-  simp [det_apply', Matrix.mul_apply]
-  exact h (U.of (by simp) _ <| by simp [hu ·])
-
 omit [IsCMField E]
 
 lemma prod_places_le_iff {ι} [Fintype ι] {u : ι → FinPlace E} {w} : ∏ i, (u i).1 ≤ w.1 ↔ ∃ i, u i =

@@ -1,5 +1,4 @@
 import New.Rows.SemiInvariantNorm
-import New.Rows.PartnerCut
 import Lib.ClassField.HeckeCharacter.LevelModulus
 
 /-! Records of the data and parameters used below, and names for their objects.
@@ -169,23 +168,12 @@ def heckePolyOnForms (X : ℂ) : Module.End ℂ O.FormV :=
     hw · (LevelPlaces.LevelForm.mem_sphericalAt ⟨_, h⟩ hS) levelOf_le_Kf h)
   by simp [heckePolyOp, heckePolyEval, sum_mem, Submodule.smul_mem, *]
 
-omit [WeilData E] in
-lemma heckePolyOnForms_eq_smul {y p} (h : IsSphericalWith (rightRegular ..) hw p y.1.1) X :
-  O.heckePolyOnForms hw hS X y = p X • y := Subtype.ext
-  (Subtype.ext ((map_heckePolyOp (Submodule.subtype _) _).trans (h.2 X)))
-
 /-- The difference of ranks t = n − r = dim V − dim W (truncated at zero) of the auxiliary pair. -/
 abbrev rankDiff (_ : AuxPair E r n) := card n - card r
 
 /-- The complex number q^{1−n+r/2} υ(ϖ_w)^{r−2r₋}, with q the norm of w, ϖ_w the chosen
 uniformiser, r₋ the number of minus signs of W. -/
 def testValue w := (O.a.frobValue r w * w.q ^ (O.rankDiff - 1))⁻¹
-
-/-- At each split w with w, w̄ off the places, y is spherical with Hecke polynomial ∏_{l<n−r}(1
-− q^l νT) · H_{z(w)}(q^{n−r} νT/ν'), ν, ν' the `AutChar.frobValue` of a, b in ranks r, n. -/
-def Lifts (y : O.FormV) (z : _ → _) := ∀ w (hw : _ ≠ w), w ∉ O.places.conjClosure →
-  IsSphericalWith (rightRegular ..) hw (fun T ↦ trivialHecke w.q O.rankDiff (O.a.frobValue r w *
-  T) * heckePolyEval r w (z w) (w.q ^ O.rankDiff * O.a.frobValue r w / O.b.frobValue n w * T)) y.1.1
 
 end AuxPair
 
@@ -198,31 +186,10 @@ variable {E r n N m a : Type} [Field E] [NumberField E] [IsCMField E] [Fintype r
 /-- The modulus M², where M is the product of the primes of the family M of S. -/
 abbrev LevelPlaces.chosenModulusSq (S : LevelPlaces E) := S.levelModulus 2 false
 
-lemma map_block_eq_blockGL {R} [CommRing R] f ε (k : Kf E N) (l : Kf E m) : ∃ h, Kf.map (S := R) n f
-  ⟨U.block ε (k, l), h⟩ = reindexGL ε (blockGL (Kf.map N f k, Kf.map m f l)) := by simp [mem_Kf,
-  mem_Kf.1, Units.ext_iff, ← ext_iff, reindex_equiv ε, ← ZeroMemClass.zero_def]
-
-lemma levelModulus_ideal_le : (S.levelModulus 2).ideal ≤ S.chosenModulusSq.ideal :=
-  mul_mono_right (by simp)
-
-lemma places_levelModulus_false {c} [NeZero c] : (S.levelModulus c false).places =
-  Set.range S.chosenPlace := Set.ext (by simp [Modulus.places, levelModulus,
-  IsPrime.pow_le_iff NeZero.out, _root_.prod_places_le_iff])
-
-/-- The reduction homomorphism from the ring R₁ modulo M²Q to the ring R₀ modulo M². -/
-abbrev reduceToR₀ : (S.levelModulus 2).ResRing →+* S.chosenModulusSq.ResRing :=
-  factor levelModulus_ideal_le
-
-lemma liftMod_mem_supportedOn (B : GL n S.chosenModulusSq.ResRing) : ↑(liftMod B) ∈ supportedOn n
-  (Set.range S.chosenPlace) := by grind [places_levelModulus_false, liftMod]
-
 end
 
 variable {E r n : Type} (N m a : Type) [Field E] [CMType E] [Fintype r] [Fintype n] [Fintype N]
   [Fintype m] {S : LevelPlaces E} (O : AuxPair E r n)
-
-lemma atPlace_twistPlace_eq_one {k} (h : k ∈ supportedOn n (Set.range S.chosenPlace)) i :
-  k.atPlace (S.twistPlace i) = 1 := S.7.rec (by simp_all [eq_comm])
 
 /-- A splitting N ⊕ m ≃ n carrying z to `O.incl`, embeddings of r and of a in N, and
 `HasColumnsBelow` for k⁺ on N and k⁻ on m. -/
@@ -241,29 +208,11 @@ abbrev AuxPair.genIntAdele : Ô E := ⟨O.genIdele, (generator_spec _).1⟩
 
 variable {N} {m} {a} {O} {z : r ↪ m} (V : DividedSplitting N m a O z)
 
-lemma genIdele_apply_of_notMem {w} : w ∉ Set.range O.chosenPlace →
-  O.genIdele.1 w = 1 := by simp_all [generator_spec, AuxPair.genIdele, places_levelModulus_false]
-
-lemma reduction_levelModulus_eq_zero_iff {c x} : (O.levelModulus c false).reduction x = 0 ↔
-  O.genIdele⁻¹.1 ^ c * x ∈ Ô E := by have := (O.levelModulus 1).2; simp_all [↓generator_spec, mem_Ô,
-  v_inv, AuxPair.genIdele, valued_generator, levelModulus,
-  FiniteMultiplicity.multiplicity_pow, FiniteMultiplicity.of_prime_left, (_ : FinPlace E).prime]
-
 namespace DividedSplitting
 
 /-- The image in the residue ring R₀ = O_E/M² of the idele `AuxPair.genIdele` generating M; it
 depends on O only, not on V. -/
 abbrev genResidue (_ : DividedSplitting N m a O z) := O.chosenModulusSq.reduction O.genIntAdele
-
-lemma genResidue_smul_eq_iff {k c} (S : Matrix k c (O.levelModulus 2).ResRing) u :
-    V.genResidue • S.map reduceToR₀ = V.genResidue • inclMatrix _ u ↔ ∀ i,
-  S.map (levelResidueAt (inl i)) = inclMatrix _ u := by
-  choose X e using fun a b ↦
-    (add_left_surjective (inclMatrix _ u a b)).comp (reduction_surjective _) (S a b)
-  simpa [inclMatrix, apply_ite (_ : _ →+* _), ← ext_iff, ← e, ← map_mul,
-    reduction_levelModulus_eq_zero_iff, sq, mul_add, mul_assoc,
-    -elim_inl] using! matrix_ext_modulusResidue O.isConjApart_chosenPlace.1 (x :=
-    (of X).map (O.levelModulus 1 false).reduction) (y := 0)
 
 end DividedSplitting
 
@@ -301,53 +250,6 @@ variable {Φ a L N : Type} [Fintype a] [Fintype N] [Fintype L] (e : a ⊕ N ≃ 
   {ι : Φ → Type} [∀ τ, Fintype (ι τ)] (M : ∀ τ, ι τ → _) (c : Φ → Matrix N N ℂ)
   (g : Φ → Matrix L L ℂ)
 
-lemma exists_det_fromCols (e : L ≃ a ⊕ N) Z : ∃ (Y : Matrix a L ℂ) (γ : ℂ), (∀ X, ((fromCols X
-  Z).submatrix id e).det = γ * (Y * X)ᵀ.det) ∧ ‖γ‖ ^ 2 * ‖(Y * Yᴴ).det‖ ≤ ‖(Zᴴ * Z).det‖ :=
-  (isValuationPair_top.exists_mul_clear_cols Zᴴ (.trans .inr e.symm.toEmbedding)).elim fun V _ ↦ by
-  let U := V.1.submatrix id e.symm
-  have G W X := ((U.toCols₁.fromCols W).submatrix id e)ᴴ.det_mul ((fromCols X Z).submatrix id e)
-  simp [↓det_conjTranspose, ← submatrix_mul, ↓det_transpose, mul_comm,
-    (conjTranspose_injective (by aesop) : U.toCols₁ᴴ * Z = 0)] at *
-  have H X := by simpa [← eq_div_iff, U, mul_div_right_comm] using (G U.toCols₂ X).symm
-  exact ⟨_, _, H, by cases (by simpa [H, ← mul_assoc, U] using congr(‖$(G Z U.toCols₁)‖)) <;>
-    simp [*, field]⟩
-
-/-- The substitution x_τ ↦ c_τᵀ x_τ g_τᵀ on complex polynomials in the entries of N×L matrices
-x_τ. -/
-abbrev twoSidedSubst := aeval (R := ℂ) fun (τ, a, b) ↦ ∑ i, ∑ j,
-  (c τ i a * g τ b j) • @X ℂ _ _ (τ, i, j)
-
-/-- Rewrites a polynomial in matrix entries x_{τ,i,c} as a polynomial in the first p columns,
-with coefficients polynomials in the entries of the columns indexed by L. -/
-def inFirstCols := aeval (R := ℂ) fun (τ, a, b) ↦ (Sum.elim (X ⟨⟨τ, a⟩, @Fin.val p ·⟩)
-  (C <| @X ℂ (Φ × N × L) _ ⟨τ, a, ·⟩) b : MatrixPoly (Σ _, N) _)
-
 /-- The product over τ and k of the determinants of M_{τk} stacked over the variable matrix x_τ
 (`stackedDet`), columns ordered by e. -/
 def stackedDetProd := ∏ τ, ∏ k, stackedDet τ (M τ k) e
-
-/-- The substitution x_τ ↦ c_τᵀ x_τ g_τᵀ sends the product over τ, k of the determinants of
-M_{τk} g_τᵀ stacked over x_τ to ∏_τ (det c_τ · det g_τ)^{#ι(τ)} times the same product for
-the matrices M_{τk}. -/
-lemma twoSidedSubst_stackedDetProd : twoSidedSubst c g (stackedDetProd e fun τ k ↦ M τ k * (g τ)ᵀ) =
-    (∏ τ, ((c τ).det * (g τ).det) ^ card (ι τ)) • stackedDetProd e M := funext (by
-  simp [-prod_mul_distrib, stackedDetProd, stackedDet, ← prod_smul, ← card_univ, smul_prod,
-    hom_bind₁, ↓RingHom.map_det]; congr!
-  rw [show ∀ M, _ * det M = det (fromBlocks 1 0 0 _ᵀ * (M * _ᵀ.submatrix e e)) by simp [field]]
-  congr 1 with ⟨⟩ <;> simp [mul_apply, mul_sum, ← submatrix_map]; ac_nf)
-
-/-- The l-th coordinate of F in the first p columns: the Fock pairing of inFirstCols F with the
-basis polynomial l of weight κ, divided by the hook number; a polynomial in the remaining
-variables. -/
-def firstColsCoord κ F l :=
-  (hookNumber κ (rankAt N) : ℂ)⁻¹ • fockPairing _ (@inFirstCols Φ L N p F) (nablaBasis _ _ κ l)
-
-lemma twoSidedSubst_firstColsCoord {F F'} {s : ℂ} (H : twoSidedSubst c (fromBlocks 1 0 0 <|
-  g ·) F' = s • F) κ l : twoSidedSubst c g (∑ l', schur κ c l l' • firstColsCoord κ F' l') =
-  s • firstColsCoord (p := p) κ F l := by
-  obtain ⟨_, H⟩ :=
-    map_fockPairing (twoSidedSubst c g).1 (inFirstCols F'), congr(firstColsCoord κ $H l)
-  rw [firstColsCoord, comp_aeval_apply, (MvPolynomial.algHom_ext (by simp [inFirstCols, rowSubst,
-    ← C_mul']) : aeval _ = ((rowSubst fun τ ↦ ((c τ).map C)ᵀ).restrictScalars ℂ).comp
-    ((mapAlgHom (twoSidedSubst c g)).comp inFirstCols))] at H
-  simp_all [fockPairing_rowSubst, schur_map, C_mul', firstColsCoord, smul_comm _ _⁻¹, smul_sum]

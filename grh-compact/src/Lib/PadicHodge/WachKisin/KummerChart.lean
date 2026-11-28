@@ -1,4 +1,3 @@
-import Lib.General.Groups.ResidualIrreducibility
 import Lib.PadicHodge.Crystalline.Jumps
 import Lib.PadicHodge.WachKisin.KummerChartExists
 
@@ -113,71 +112,15 @@ lemma p_not_dvd_frobE : ¬↑p ∣ (k.frobE a).1 := fun ⟨_, h⟩ ↦ not_p_dvd
 is invertible because p does not divide φ^a(E). -/
 def frobEUnit := (isUnit_WittCFlat_of_not_p_dvd (p_not_dvd_frobE a)).unit
 
-/-- The image in W(C^♭) of δ = zτ, as a unit; it is invertible because p divides neither z nor τ
-in A_inf. -/
-def zTauUnit :=
-  (isUnit_WittCFlat_of_not_p_dvd (Ainf.prime_p.not_dvd_mul not_p_dvd_tau k.not_p_dvd_z)).unit
-
 variable {a} {b : ℕ} (g : k.galMonoid)
 
 attribute [local simp] Chart.theta_z_ne_zero ne frobE_dvd_iff zTau coeff_derivative
 
 @[simp high] lemma frobE_ne_zero : (k.frobE a).1 ≠ 0 := p_not_dvd_frobE a ∘ by aesop
 
-/-- For a Kummer chart there is a polynomial P over Λ with E dividing P(z) in S and θ(P'(z))
-dividing p^d in the integers of C_p, where d = 0 if e = 1 and d = v_p(e) + 1 otherwise. -/
-lemma exists_derivative_dvd_p_pow : ∃ P : (WittFq k.f)[X], k.E ∣ aeval k.z P ∧
-  theta (aeval k.z P.derivative).1 ∣ p ^ differentExp := by
-  choose r h u using k.weierstrass_division 0 (one_mul _)
-  obtain ⟨⟨R, D⟩, _, -⟩ :=
-    k.weierstrass_division 0 rfl (k.z ^ k.e); simp [degreeLT, differentExp] at D ⊢
-  use X ^ k.e - R, by simpa
-  split; simp [*, (by aesop : R.derivative = 0)]
-  refine (dvd_total ..).resolve_right fun e ↦ ?_
-  choose x H using k.coord₀_coe _ ▸ k.exists_frobE_dvd_sub_of_dvd 0 _ (p ^ _) _ (by simpa)
-  have t := u _ (p ^ _ • _) (by simpa [mul_sub] using (h x).mul_left _) ▸ u _ ⟨_, by
-    simp [degreeLT]; grind⟩ (dvd_sub_comm.1 H)
-  simpa [by simpa [Padic.norm_eq_zpow_neg_valuation] using PadicComplex.norm_extends' p k.e, D,
-    OC.dvd_iff_norm_le, norm_p_eq_inv, NeZero.one_le, inv_le_inv₀, pos, pow_le_pow_iff_right₀,
-    Fact.out] using
-    (theta.comp (algebraMap ..)).map_dvd ⟨_, congr($(t).1.coeff k.e.pred).trans (nsmul_eq_mul ..)⟩
-
 /-- `Γ'` is a group over `G_p`. -/
 @[simps] instance : OverGp Γ' p := ⟨toGp.comp _, ⟨Subgroup.isOpen_of_mem_nhds _
   (nhds_one_le_map_nearOne Γ (nearOne_le (⟨·, rfl⟩)))⟩⟩
 
-/-- For a Kummer chart and a ≥ 0, the element p of A_inf is prime to φ^a(E), that is, not
-divisible by it. -/
-lemma not_frobE_dvd_p a : ¬(k.frobE a).1 ∣ p := by simp
-
-lemma frobE_dvd_phi_pow_tau (h : a < b) :
-  (k.frobE a).1 ∣ φ ^ b • tau := have ⟨b, e⟩ := a.exists_eq_add_of_lt h
-  by simp [e, pow_add, mul_smul, frobGroup_phi_smul, phi_pow_smul b]
-
-/-- For a Kummer chart and a ≠ b, the element φ^b(E) of A_inf is prime to φ^a(E), that is, not
-divisible by it. -/
-lemma not_frobE_dvd_frobE_of_ne (h : a ≠ b) : ¬(k.frobE a).1 ∣ k.frobE b := fun d ↦ by
-  refine h.lt_or_gt.elim (?_ ∘ (Prime.associated_of_dvd ?_ ?_ d).dvd'.trans ∘ frobE_dvd_phi_pow_tau)
-    (?_ ∘ d.trans ∘ frobE_dvd_phi_pow_tau) <;> simp [Prime, isUnit_iff_dvd_one]
-
 lemma smul_phi_pow_comm {X} [MulAction (FrobGroup Γ) X] (x : X) : g • φ ^ a • x = φ ^ a • g • x :=
   by erw [smul_smul, smul_smul, Commute.pow_right (.prod (.all ..) (.one_right _))]
-
-lemma phi_pow_smul_z : φ ^ a • k.z.1 = k.z ^ p ^ a := by simp [phi_pow_smul, k.z_eq_teichmuller]
-
-lemma zTau_dvd_phi_pow_smul a : k.zTau ∣ φ ^ a • k.zTau := by simp [k.z_eq_teichmuller,
-  phi_pow_smul, mul_dvd_mul, tau, sub_one_dvd_pow_sub_one]
-
-/-- For a Kummer chart and a ≥ 0, the element δ = zτ of A_inf is prime to φ^a(E), that is, not
-divisible by it. -/
-lemma not_frobE_dvd_zTau a : ¬↑(k.frobE a) ∣ k.zTau :=
-  (·.trans (zTau_dvd_phi_pow_smul a)).mt (by simp)
-
-/-- For a Kummer chart, g in its group Γ' and s ∈ S, the element zτE divides gs − s in A_inf. -/
-lemma zTau_mul_E_dvd_smul_sub (s : k.S) : zTau * k.E ∣ g • s - s := let ⟨_, g, rfl⟩ := g
-  by obtain ⟨⟨h, hg⟩, _⟩ := fixes g, k.theta_z_ne_zero
-     grw [zTau, mul_rotate, mul_assoc,
-       k.associated_E_mul_tau_mu.dvd]; apply k.dvd_smul_sub_of_fixesLambda _ h
-     erw [← theta_smul, k.z_eq_teichmuller, smul_teichmuller] at *
-     cases untilt_dvd_iff.1 (by simpa using hg.symm.dvd)
-     simp_all [mu_dvd_of_theta_frobEnd, mul_dvd_mul, ← mul_sub_one]

@@ -81,9 +81,6 @@ lemma orderOf_ω (h : D.IsChosen w) : orderOf (D.ω w) = P.Mω D.s := by
 
 @[simp] lemma omega_eq_one_of_not_isChosen : ¬D.IsChosen w → D.ω w = 1 := (dite_eq_right ·)
 
-lemma omega_zpow_mul_pow_eq_one {ψ} (n : ℤ) (h : ψ w = 1) : (D.ω ^ n * ψ) w ^ P.Mω D.s = 1 := by
-  by_cases D.IsChosen w <;> simp_all [← @orderOf_ω _ _ w]
-
 /-- For all natural numbers a and n there is a unitary automorphic character of U(1)(𝔸) of
 weight σ ↦ −a·w₀(σ) and tame part (ω_w^n)_w. -/
 lemma exists_char_hasWeight : ∃ μ, HasWeight μ (-a * D.w 0 ·) (D.ω ^ n) :=

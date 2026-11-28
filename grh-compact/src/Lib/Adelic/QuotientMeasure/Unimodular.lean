@@ -27,9 +27,6 @@ open Module Classical ENNReal Matrix MeasureTheory NeZero ProbabilityTheory Set 
 variable {I H X G} [MeasurableSpace I] [MeasurableSpace H] [Countable I] [Group G]
   [MeasurableSingletonClass I] [MeasurableSingletonClass H] [MeasurableSpace X] [TopologicalSpace G]
 
-lemma measurePreserving_count (e : I ≃ H) : MeasurePreserving e count count :=
-    ⟨.of_discrete, .trans (map_sum .of_discrete) (by simp [count, ← Function.comp_def])⟩
-
 variable [Group H] [MeasurableMul H] [TopologicalSpace H] (Γ N : Subgroup G) [DiscreteTopology Γ]
 
 lemma integral_count_eq_tsum (f : I → ℂ) : ∫ x, f x ∂count = ∑' x, f x := by

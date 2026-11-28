@@ -31,31 +31,10 @@ def localCongruence (m : ℕ) : Subgroup (GL n (LocField w)) :=
 variable {n w π j g i g' m} {ϖ : (LocField w)ˣ} {z : Matrix m n (LocField w)}
   (U : Submodule (ResField w) (n → ResField w)) (hg : g ∈ basicDoubleCoset n w j)
 
-lemma isOpen_localCongruence {m} : (localCongruence n w m).IsOpen := isOpen_congruenceGL
-  (isOpen_integer _) ((ext fun _ ↦ lt_mul_exp_iff_le (by simp)).subst (isOpen_v_lt ..))
-
 lemma mem_localCongruence_zero : g ∈ localCongruence n w 0 ↔ ∃ h, reduceGL ⟨g, h⟩ = 1 :=
   exists_prop.symm.trans (by
   congr!; erw [intGL.map_eq_one, forall₂_congr fun _ _ ↦ residue_eq_iff_valuation_sub_lt_one]
   simp [← lt_mul_exp_iff_le])
-
-/-- Every neighbourhood s of 1 contains, for all sufficiently large m, the group `localCongruence`
-of matrices congruent to 1 modulo 𝔭^(m+1), 𝔭 the prime at w. -/
-lemma eventually_localCongruence_subset {s} : s ∈ nhds 1 → ∀ᶠ m in .atTop,
-  SetLike.coe (localCongruence n w m) ⊆ s :=
-  eventually_congruenceGL_subset ((hasBasis_nhds_zero ..).smallSets.tendsto_right_iff.2 fun _ _ ↦
-  Filter.mem_atTop_sets.2 ((exists_exp_neg_natCast_lt (by simp)).imp fun _ hm _ _ _ x ↦
-  v.restrict_lt_iff_lt_embedding.2 ((x.trans (by grind [exp_le_exp])).trans_lt hm)))
-
-/-- Lifting the exponent in GL_n(E_w): if the natural number q lies in the prime 𝔭 of w and g ≡
-1 mod 𝔭, then g^(q^k) ≡ 1 mod 𝔭^(k+1). -/
-lemma pow_pow_mem_localCongruence {q : ℕ} (hq : ↑q ∈ w.1) (h : g ∈ localCongruence n w 0) k :
-    g ^ q ^ k ∈ localCongruence n w k := k.rec (by simpa) fun k ih ↦ ⟨pow_mem h.1 _, by
-  erw [pow_mul, ← mul_geom_sum]
-  use v_matrix_mul_le (d := exp (-1)) ih.2
-    (by simpa using! (v.leSubmodule _).matrix.add_mem (sum_mem (t := range q) fun _ _ ↦
-    (pow_mem (pow_mem h _) _).2) (y := q) (by erw [diagonal_mem_matrix_iff] <;> simp_all
-    [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]))⟩
 
 /-- The map from E_w to the residue field at w that reduces integral elements and sends all
 others to 0. -/
@@ -183,15 +162,3 @@ lemma heckeGL_eq_sum : heckeGL π j v = ∑ U with finrank (ResField w) (Submodu
   π.comp invTransposeGL.toMonoidHom) _).subst (heckeFun_comp invTransposeGL.toMonoidHom
   _ _ _ invTransposeGL.surjective _ (by tauto) fun _ ↦
   if_congr transposeGL_mem_basicDoubleCoset.symm _ _) <;> simp_all
-
-/-- Let ϖ be a uniformiser of E_w, n = i + j, and v fixed by GL_n(O_w). Acting on v by the
-indicator of the inverse of the double coset of T_i and then by the scalar matrix ϖ gives
-T_j v. -/
-lemma heckeGL_dual (h : Valued.v ϖ.1 = exp (-1)) (e : Fintype.card n = i + j) : π (.scalar n ϖ)
-    (heckeFun π (Kw ..) ((basicDoubleCoset n w i).indicator 1 ·⁻¹) v) = heckeGL π j v := by
-  erw [eq_comm, ← π.inv_apply_eq_iff, ← (apply_heckeFun (by simp) (by simp) hv _).2]
-  simp [indicator, basicDoubleCoset, -coe_units_inv, ← map_inv, *]; simp [field]; ac_rfl
-
-lemma heckeGL_zero : heckeGL π 0 v = v := by simp [filter_eq', heckeGL_eq_sum hv,
-  hv ⟨_, mem_intGL_iff_det.2
-  ((transposeGL_mem_basicDoubleCoset.2 (basicCosetRep_spec ⊥).1).imp_right (by simp))⟩]

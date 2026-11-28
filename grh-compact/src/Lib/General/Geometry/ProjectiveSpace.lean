@@ -43,13 +43,6 @@ lemma LineBundle.exists_section_mul {u} (hu : ((M.mul L.inv).pull π).IsSection 
   intros; apply (((isRegularOn_ofSection _).mono _).ext_of_dominant π ((regular ..).mul
     (isRegularOn_ofSection _)) (L.pull π)) <;> simp_all [inf_assoc]; grind⟩
 
-/-- fpqc descent: a line bundle L on X has a nowhere vanishing global section if its pull-back
-along a flat, surjective, quasi-compact π: Y → X has one whose values at ring-valued points
-depend only on their images under π. -/
-lemma LineBundle.exists_isFrame_of_fpqc {u} (hu : (L.pull π).IsFrame u) (H : ∀ i B t s, t ≫ π =
-  s ≫ π → LandsIn (t ≫ π) (L.opens i) → u i B t = u i B s) : ∃ s, L.IsFrame s := by
-  apply (@exists_section_mul _ _ _ _ one _ 1 π _ _ _ (u ·.1) ..).imp fun _ e ↦ e.2.2 ?_ ?_ <;> aesop
-
 lemma LineBundle.IsIsomorphic.refl : K.IsIsomorphic K :=
   ⟨K.transition.uncurry, by simp; grind [isUnit_transition, IsRegularOn]⟩
 

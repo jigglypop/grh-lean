@@ -39,10 +39,6 @@ lemma isOrthoIntegral_hypSpace : IsOrthoIntegral (hypSpace E p).x.1 ∧ IsOrthoI
   p).x⁻¹.1 := by simp [hypSpace, ← map_inv, ite_mem, star_mem_Ô, traceOneAdele_mem]; grind
 
 omit [WeilData E] in
-lemma IsOrthoIntegral.of_stdForm s :
-  IsOrthoIntegral (n := n) (stdForm E s) := by simp [stdForm, apply_ite]
-
-omit [WeilData E] in
 lemma IsOrthoIntegral.one : IsOrthoIntegral (1 : Matrix n n (𝔸 E)) := by aesop
 
 variable {A : Matrix m n (𝔸 E)} (hA : IsOrthoIntegral A)

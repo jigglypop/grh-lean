@@ -115,19 +115,9 @@ lemma exists_smul_eq_or_star (hw : ↑p ∈ w.1) (h : ↑p ∈ w'.1) : ∃ v : P
 include hw hL
 
 /-- Let p be a prime with (p/d) = −1 and w a place of E above p. An element v of Φ = Gal(E/K)
-fixes w if and only if v is an even power of the class of −p. -/
-lemma smul_eq_iff_inert : v • w = w ↔ ∃ n, v = P.placeOfInt s (-p) ^ n ∧ Even n := by
-  simpa [*] using! smul_eq_iff_exists_frobElem_pow (.inl ⟨rfl, rfl⟩) hw
-
-/-- Let p be a prime with (p/d) = −1 and w a place of E above p. An element v of Φ = Gal(E/K)
 sends w to w̄ if and only if v is an odd power of the class of −p. -/
 lemma smul_eq_star_iff_inert : v • w = star w ↔ ∃ n, v = P.placeOfInt s (-p) ^ n ∧ Odd n := by
   simpa [*] using! smul_eq_iff_exists_frobElem_pow (.inr ⟨rfl, rfl⟩) hw
-
-/-- Let p be a prime with (p/d) = −1 and w a place of E above p. Then Nw = p^{lcm(o, 2)}, where
-o is the order of the class of −p in Φ = (ℤ/N₁)^×. -/
-lemma q_eq_inert : w.q =
-  p ^ (orderOf (P.placeOfInt s (-p))).lcm 2 := by simp [q_eq_pow hw, *, Prod.orderOf]
 
 omit hw hL
 
@@ -215,9 +205,6 @@ lemma Parameters.v_alpha_mul_relDifferentGen w :
     valuation_star w _, one_notMem, mt (w.2.2 ∘ (c₀InE_mul_one_sub ..).substr ∘ w.2.mem_of_pow_mem
     (P.N₁ s) ∘ mem_of_dvd _ (.trans relDifferentGen_dvd_N₁
     (mod_cast .natCast (by grind [(N₁ ..).dvd_pow_self_iff out, dvd_norm_c₀, lt_d]))))]
-
-lemma Parameters.N₁_mul_α_mem : P.N₁ s * (P.α s).1 ∈ Ô _ := by simp_all [field, apply_ite,
-  ite_apply, by simpa using congr(($((@relDifferentGen_dvd_N₁ P s).choose_spec).val : 𝔸f (P.E s)))]
 
 /-- `-1/√(-d)`, `P.α s` and a splitting character `υ` are Weil data for `E`. For `υ`: every root of
 unity is `δ/δ̄` for a unit `δ` of norm `1` over `K`; `i (ζ - 1)` is such a unit, and its conjugate

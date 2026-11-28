@@ -255,76 +255,10 @@ abbrev TimesBNat := C × SingleObj (Multiplicative ℕ)
 /-- The projection functor from the product category C × Bℕ to its first factor C. -/
 abbrev TimesBNat.fst : TimesBNat C ⥤ C := .mk (·.1) (·.1)
 
-/-- The functor C → C × Bℕ sending an object A to (A, ∗) and a morphism f to (f, identity). -/
-abbrev TimesBNat.incl : C ⥤ TimesBNat C := .mk (·, ⟨⟩) (·, 𝟙 _)
-
 open TimesBNat Abelian.Ext Comparison freeAb ShortComplex LongExactSeq MonoidalCategory
   CartesianMonoidalCategory AddChar
 variable {C} (Y : TimesBNat C ⥤ Type 1)
 
-/-- The functor on C × Bℕ represented in the factor Bℕ: the set ℕ, constant on C, with the
-generator acting by the shift. -/
-abbrev TimesBNat.natWithShift : TimesBNat C ⥤ Type 1 := .mk (·.2) (·.2) ⋙ uliftCoyoneda ⟨⟨⟩⟩
-
-/-- For a set-valued functor Y on C × Bℕ and a natural number k, the endomorphism of the
-restriction of Y to C given at A by Y(id_A, k). -/
-def TimesBNat.shiftEnd : AddChar ℕ (End (incl C ⋙ Y)) :=
-  toMonoidHomEquiv.2 ((Y.curryObj.flip.mapEnd _).comp (SingleObj.toEnd _).toMonoidHom)
-
-variable {Y} (F) in /-- the cohomology of U is that of the homotopy quotient Y -/
-
-abbrev IsLine (a : Y ⟶ TimesBNat.fst C ⋙ U) := IsBijective (.restrict _ F) (freeAbMap a)
-
-/-- For a set-valued functor X on C, the projection X(A) × ℕ → X(A) induces bijections from
-Hⁿ(X, F) to the cohomology of X × ℕ on C × Bℕ, ℕ acting by translation, with coefficients F
-pulled back. -/
-lemma TimesBNat.isBijective_induced {X} : IsLine F (SemiCartesianMonoidalCategory.fst (fst C ⋙ X)
-  natWithShift) := HasUnivPoints.isBijective (⟨⟨·, ⟨⟩⟩, ⟨·, ⟨.zero⟩⟩, 𝟙 _, by aesop,
-  fun _ _ f e ↦ ⟨(f, _), ⟨congr(($e.symm, _)), by simp⟩, by bound⟩, by simpa using! bijective_id⟩)
-
-/-- Known result: Faltings' toric towers and their Koszul complexes. -/
-lemma TimesBNat.shortExact_induced : ∃ w, ShortExact ⟨Sub.sub (freeAb.map
-  ((fst C).whiskerLeft (shiftEnd Y 1).asHom ▷ natWithShift))
-    (freeAb.map (_ ◁ {app _ := ↾.map .succ})),
-  freeAb.map ⟨fun _ ↦ ↾fun x ↦ (shiftEnd Y x.2.1).asHom.app _ x.1, fun _ _ f ↦ by
-    ext; exact congr($((Y.map_commSq ⟨by simp; rfl⟩).w) _)⟩, w⟩ := by
-  refine have h A : ShortExact ⟨ofHom (map (Prod.map ((shiftEnd Y 1).asHom.app A) id) - map
-    (Prod.map id
-    (ULift.map .succ))), ofHom (map fun (x, ⟨k⟩) ↦ (shiftEnd Y k).asHom.app A x), ?_⟩ :=
-      Splitting.shortExact ⟨ofHom (lift fun x ↦ x.2.1.rec 0 (fun k h x ↦
-      h ((shiftEnd Y 1).asHom.app A x) - of (x, ⟨k⟩)) x.1), ofHom (map (·, ⟨0⟩)), ?_, by
-        ext; simp, ?_⟩
-    shortExact_of_app (h ·.1 |>.ab_injective_f) (exact_of_shortComplex_exact <|
-      h ·.1 |>.1) (h ·.1 |>.ab_surjective_g) <;> ext ⟨x, ⟨k⟩⟩ <;> revert x <;> induction k <;>
-    simp_all [map_add_eq_mul, sub_add, sub_eq_iff_comm]
-
-/-- The map i is injective, every fixed point of g lies in its image, and z ↦ g(z) − z is onto. -/
-abbrev KoszulExact {A B} [Sub B] (i : A → B) g :=
-  Injective i ∧ fixedPoints g ⊆ .range i ∧ Surjective (g - id)
-
-/-- Let Y restricted to C be Hom(E, ψ−), with q: Y → h_A induced by i: ψA → E and the generator
-of ℕ acting by g. If restriction along ψ preserves H(h_E, F') and F'(i), F'(g) satisfy
-`KoszulExact`, then q^* is bijective for F'∘ψ. -/
-lemma IsLine.of_acyclic {Y ψ A E} {q : Y ⟶ TimesBNat.fst C ⋙ reprBy A} (e : ψ ⋙ reprBy E ≅ incl C ⋙
-  Y) (a : IsAcyclicAt ψ F' E) i g (hi : ∀ D f, ψ.map (q _ (e.1 D f)).1 = i ≫ f.1) (hg : CommSq
-  (ψ.whiskerLeft (reprMap g)) e.1 e.1 (shiftEnd Y 1).asHom)
-    (h : KoszulExact (F'.map i) (F'.map g)) :
-  IsLine (ψ ⋙ F') q := let r := homOfValue (.restrict (_ ⋙ ψ) F') (SemiCartesianMonoidalCategory.fst
-    _ natWithShift ≫ (TimesBNat.fst C).whiskerLeft e.2)
-  have ⟨(b : Bijective r), o⟩ := isBijective_reprBy_iff.1 ((a.precomp_of_bijective _ rfl (e.app ·
-    |>.toEquiv.symm.bijective)).trans isBijective_induced)
-  let S := mk _ _ (shortExact_induced Y).1
-  have E z : S.f ≫ r z = r (F'.map g z - z) :=
-    hom_ext fun D x ↦ by erw [map_sub (r z D).1, homOfValue_app,
-    homOfValue_app, homOfValue_app, congr($(hg.vert_inv.w) _ x.1), map_sub, F'.map_comp_apply]; rfl
-  have t y : S.g ≫ homOfValue (.restrict _ (_ ⋙ _)) q y = r (F'.map i y) := hom_ext fun D x ↦ by
-    erw [homOfValue_app (c := .restrict ..) q y D, q.naturality_apply, homOfValue_app,
-      ← F'.map_comp_apply, ← hi, e.inv_hom_id_app_apply]; aesop
-  isBijective_reprBy_iff.2 ⟨⟨fun _ _ k ↦ h.1 (b.1 (t _ ▸ k ▸ t _)), (S.g ≫ · |> b.2 |>.elim fun z
-    k ↦ (@h.2.1 z (sub_eq_zero.1 (b.1 (by simp [← E, k])))).imp fun _ _ ↦ (shortExact_induced
-    Y).2.3.1 _ _ (by aesop))⟩, (o · |> @Injective.subsingleton _ _ _ ((contravariant
-    (shortExact_induced Y).2 _).f_injective_of_g_surjective fun m _ ↦ m.casesOn ((((mk₀_bijective
-    ..).2.comp b.2).comp h.2.2).forall.2 (⟨_, E · ▸ mk₀_comp_mk₀ ..⟩)) (⟨0, o · |>.1 _ ·⟩)))⟩
 
 end
 

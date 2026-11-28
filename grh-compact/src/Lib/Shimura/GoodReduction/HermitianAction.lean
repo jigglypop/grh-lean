@@ -71,22 +71,6 @@ section
 
 omit [IsDomain R] [Module.Finite ℤ R]
 
-lemma riemannForm_beta u w : B.riemannForm (F β u) w =
-  B.riemannForm u w - B.riemannForm u (F β w) := by simp [riemannForm, h.4, h.6]; ring
-
-lemma isAppellHumbert : IsAppellHumbert B h.multiplier := by grind
-  [isAppellHumbert_canonicalMultiplier, riemannForm_beta, IsHermitianAction, conj_re]
-
-lemma riemannPhase_eq_one {a} (hx : x ∈ B.dualLattice) (hy : F (star a) y ∈ L) :
-  B.riemannPhase (F a x) y = 1 :=
-  by grind [hx _ hy, riemannForm_def, IsHermitianAction, Circle.coe_eq_one, fourierChar_eq_one]
-
-lemma multiplier_eq_exp : h.multiplier x = exp (B x (F (star β) x) - B x x / 2) := by grind
-  [canonicalMultiplier, h.isAppellHumbert.sub_eq_riemannForm, IsHermitianAction]
-
-lemma nsmul {m} (hm : m ≠ 0) : IsHermitianAction L (m • B) F β := by use h.1, ?_, ?_, ?_,
-  (h.isAppellHumbert.nsmul _).le_dualLattice, h.6 <;> simp_all [← h.2, hm.pos, h.3, h.4]
-
 end
 
 variable [IsFullRankLattice L]
@@ -97,15 +81,3 @@ lemma card_mulKernel : Nat.card (h.MulKernel a) = (F a).det * conj (F a).det :=
 instance : Fintype (h.MulKernel a) := AddSubgroup.fintypeOfIndexNeZero (ne_of_apply_ne _
   ((h.card_mulKernel a).trans_ne (by simp [det_eq_zero_iff_ker_ne_bot, ker_eq_bot,
   action_injective])))
-
-/-- Let f be fixed by the normalised translations by aL, ξ a character of the finite kernel of a
-on V/L, and s = ∑_k ξ(−k)·(translate of f by ak). If ay ∈ L, the normalised translation by
-ay multiplies s by ξ(y). -/
-lemma normShift_sum_eq_char_smul (hf : ∀ l ∈ L, h.normShift (F a l) f = f) (ξ :
-  AddChar (h.MulKernel a) ℂ) (y : h.divLattice a) {s}
-  (hs : s = ∑ k, ξ (-k) • h.normShift (F a k.out) f) : h.normShift (F a y) s = ξ y • s := by
-  rw [hs, map_sum, Finset.smul_sum, Fintype.sum_equiv (.addLeft ↑y)]
-  intro k; have ⟨l, e⟩ := mk_out_eq_add (L.toAddSubgroup.addSubgroupOf _) (y + k.out)
-  nth_rw 1 [← hf _ l.2]
-  simp_all [h.isAppellHumbert.normalizedShift_normalizedShift h.riemannForm_beta,
-    ↓h.riemannPhase_eq_one (h.5 _ _) (h.1 ..), smul_smul, ← ξ.map_add_eq_mul, add_mem, add_assoc]

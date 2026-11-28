@@ -58,8 +58,6 @@ omit h
 lemma isGroupBaseChange_counit : IsGroupBaseChange b (A := A) ((mapPullbackAdj b).counit A) :=
   ⟨.of_hasPullback .., (AddEquiv.linearEquiv O (.symm ⟨Adjunction.homEquiv .., _⟩)).isLinear⟩
 
-lemma pairing_comm : c.pairing x y = c.pairing y x := by grind [pairing]
-
 lemma pairing_comp [AddObj B] (f : B ⟶ A) [IsAdditive f] (x y : T ⟶ _) : (c.pull f.left).pairing x
   y = c.pairing (x ≫ f) (y ≫ f) := by simp [pairing, Pic.atPoint, ← c.pull_comp, ← comp_left]
 
@@ -147,17 +145,6 @@ lemma IsSectionLift.pull_eq_of_coordSection {L'} h' {Φ a} : IsSectionLift L' L 
   L' | ⟨_, _, H⟩, e => h'.ext_of_transition_eq_mul (h.pull f) (by
          have := (e · ▸ H _); simp [_root_.coordSection,
            isUnit_iff_exists_inv] at *; grind [transition_self])
-
-/-- Let L be a linear system, F : Y → X an R-morphism, and s_j sections of N, locally one of them a
-unit, proportional to the coordinates of F^*L. Then some R-linear lift Φ : H⁰(L) → H⁰(N) of F sends
-the j-th coordinate to s_j. -/
-lemma exists_isSectionLift_coordSection {s : ι → N.H0 R} (H : ∀ i a B t, LandsIn t (N.opens i) →
-  LandsIn (t ≫ F.1) (L.opens a) → (∃ j, IsUnit ((s j).1 i B t)) ∧ ∀ j, (s j).1 i B t =
-  (s a).1 i B t * L.transition a j B (t ≫ F.1)) : ∃ Φ : _ →ₗ[R] _, IsSectionLift N L F.1 Φ ∧ ∀ j,
-  Φ (_root_.coordSection h j) = s j := have := (s · |>.2.1)
-  (exists_isPullbackVia F (fun (i, a) ↦ (s a).1 i) (by simp_all; grind)).imp fun Φ E ↦
-                   ⟨⟨_, E⟩, fun j ↦
-    H0_ext (·.ext_of_dominant (𝟙 _) · (L.pull F.1) (by simp; grind [_root_.coordSection, E.2]))⟩
 
 lemma isSectionLift_pullSections : IsSectionLift M L f (pullSections φ hf e) := by
   use M.transition.uncurry; simp_all [L.regular _ _ _, transition_trans, isUnit_transition,

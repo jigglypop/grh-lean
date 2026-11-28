@@ -1,5 +1,5 @@
 import Lib.Cohomology.Hodge.CupProduct
-import Lib.Cohomology.Etale.Relations
+import Lib.Cohomology.Etale.Partitions
 
 /-! Part of: Descent of torsion étale cohomology along v-covers; excision, transfer, limits (known
 result; see Lib.Cohomology.Etale.ContinuityAtlas).
@@ -83,34 +83,11 @@ lemma LocalIso.isCohomEquiv (h : (∀ c s, α c s = 0 → s ∈ locallyZero F M 
   ((isCohomEquiv_iff_subsingleton (kerComplex_shortExact fun _ ↦ mk_surjective)).2
   (subsingleton_of_forall_eq 0 ∘' cohomology_eq_zero_of_locallyZero (Quot.ind ∘' h.2)))
 
-/-- Transfer. If p'f_i = p for finitely many f_i, then ℤ[p] = lm, ∑ ℤ[f_i] = νm, ℤ[p']ν = |ι|·l
-for some m, l, ν; l is an equivalence when the image of p, and the pairs in V' ×_V V' whose
-tuples (f_i w) agree up to order, are dense. -/
-lemma exists_transfer_map {ι} [Fintype ι] {f : ι → (V' ⟶ V'')} {p : _ ⟶ V} {p'} (h : ∀ i, f i ≫ p' =
-  p) : let P : Subfunctor (cech p 1) := ⟨({x | ∃ e : ι ≃ ι, ∀ i, f i · (x.1 1) = f (e i) _ (x.1
-  0)}), by delta cech; aesop⟩; ∃ Q m l ν, m ≫ l = freeAb.map p ∧ m ≫ ν = ∑ i, freeAb.map (f i) ∧
-    ν ≫ freeAb.map p' = card ι • l ∧ ∀ F, IsCohomDense F (.range p) → IsCohomDense F P →
-    IsCohomEquiv F (N' := Q) l := by
-  intro P
-  exact let d j := freeAb.map (P.ι ≫ cech.proj p 1 j); ⟨_, abCoker.π (d 0 - d 1),
-      abCoker.desc (freeAb.map p) (freeAb.hom_ext fun _ ↦ (sub_eq_zero.2 congr(of $(·.1.2 ..)))),
-      abCoker.desc _ (freeAb.hom_ext fun _ ⟨_, e, h⟩ ↦ (sub_mem_ker_iff _).2
-      (sum_app_apply.trans (sum_app_apply.trans (sum_equiv e _ _ (congrArg of ∘' h))).symm)),
-  rfl, rfl, (cancel_epi (abCoker.π _)).1 ((Preadditive.sum_comp _ _ (freeAb.map p')).trans (by
-  simp [← freeAb.map_comp, h]; rfl)), fun _ k o ↦
-    LocalIso.isCohomEquiv ⟨fun _ ↦ Quot.ind (relFreeAb.mem_of_map_eq_zero (U := ⊥) p (abCoker.π _)
-  (locallyZero ..) (fun x y _ ↦ o.of_preimage_le (pointMap ⟨![x, y], by simp_all⟩) fun _ _ ↦
-      ((eq_zero_iff _).2 ⟨of ⟨_, ·⟩, rfl⟩)) (by simp) · <| congrArg _ ·), fun _ ↦
-      (·.induction_on (zero_mem _) (fun _ ↦ k.of_preimage_le (pointMap _)
-  fun _ _ ⟨x, e⟩ ↦ (eq_zero_iff _).2 ⟨⟦of x⟧, congr(of $e)⟩) (fun _ ↦ neg_mem) fun _ _ ↦ add_mem)⟩⟩
-
 namespace relFreeAb
 
 /-- For u:V'→V carrying U' into U, the induced morphism Z[V']/Z[U']→Z[V]/Z[U]. -/
 def map : relFreeAb U' ⟶ relFreeAb U :=
   abCoker.desc (freeAb.map u ≫ π U) (freeAb.hom_ext (mk_eq_zero (U := U) <| h' · ·.2))
-
-lemma π_map : π _ ≫ map u h' = freeAb.map u ≫ π U := rfl
 
 @[simp] lemma map_comp : map v h ≫ map u h' = map (v ≫ u) (by tauto) := hom_ext
 
@@ -128,9 +105,3 @@ lemma isCohomEquiv_of_le {U' U} (h : U' ≤ U) (h' : IsCohomDense F (U'.preimage
   IsCohomEquiv F (map (𝟙 V) h) := by
   convert isCohomEquiv_quotient_of_acyclic (shortExact_triple ..).2
     ((isCohomEquiv_iff_subsingleton _).1 h'.isCohomEquiv · |>.1 · 0) <;> congr <;> simp_all
-
-/-- Excision: if u: V' → V is a monomorphism and u(V') ∪ U is dense in V for the coefficient F,
-then ℤ[V']/ℤ[u⁻¹U] → ℤ[V]/ℤ[U] induces bijections on Ext^n(·, F) for all n. -/
-lemma excision (h : IsCohomDense F (.range u ⊔ U)) [m : Mono u] (e : U' = U.preimage u) :
-    IsCohomEquiv F (map u e.le) := by grind [_root_.isCohomEquiv_iff_subsingleton
-  (shortExact_triple ..).2, isCohomEquiv_iff_subsingleton, h.isCohomEquiv]

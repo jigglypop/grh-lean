@@ -48,11 +48,6 @@ variable [IsTotallyComplex E] [PlaceEmbedding E]
 lemma abs_norm_eq_prod_norm_sq (x : E) : |↑(norm ℚ x)| = ∏ v, ‖Φ v x‖ ^ 2 :=
   mod_cast prod_eq_abs_norm x ▸ by simp [← apply]
 
-lemma one_le_prod_norm_Φ {y : E} (h : IsIntegral ℤ y) (hy : y ≠ 0) : 1 ≤ ∏ v, ‖Φ v y‖ := by
-  erw [← one_le_sq_iff₀ (by positivity), ← prod_pow, ← abs_norm_eq_prod_norm_sq,
-    ← coe_norm_int ⟨y, h⟩]
-  exact_mod_cast one_le_abs (norm_ne_zero_iff.2 (hy ∘ eq_iff.2))
-
 lemma trace_eq_sum_Φ x : trace ℚ E x = ∑ w, 2 * (Φ w x).re := congr($(trace_eq_sum_embeddings ℂ
   (K := ℚ)).re).trans (by simp [reindex_equiv (RingHom.equivRatAlgHom ..),
   sum_embeddings_eq_sum_pairs, two_mul])

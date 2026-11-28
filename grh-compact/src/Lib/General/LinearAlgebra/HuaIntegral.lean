@@ -52,10 +52,6 @@ def lowerOp := ite (ε a = 1) (pderiv a).1 (.mulLeft ℂ (X a))
 or X_b according as the sign is positive or negative. -/
 def glOp := raiseOp ε a * lowerOp ε b
 
-/-- For signs ε, the complex-linear map from ι×ι matrices to operators on polynomials, u ↦
-Σ_{a,b} u_{ab} A_a B_b. -/
-def weilDeriv := ∑ a, ∑ b, (entryLinearMap ℂ ℂ a b).smulRight (glOp ε a b)
-
 /-- With ζ = `holCoord` ε, for x in ℂ^ι the operator Σᵢ (conj(ζᵢ(x))·Xᵢ − ζᵢ(x)·∂/∂Xᵢ) on complex
 polynomials. -/
 def heisDeriv := ∑ i, (x i • raiseOp ε i - star (x i * ε i) • lowerOp ε i)
@@ -98,25 +94,12 @@ instance HasGaussianIntegral.pi : HasGaussianIntegral (a * card ι) fun x : ι �
   ⟨(by simp (disch :=
   bound) [rpow_mul, ← h.1 ·, ← integral_fintype_prod_volume_eq_pow, ← Real.exp_sum, mul_sum])⟩
 
-/-- For a natural number l, real x ≥ 0 and real v: x^l ≤ l!·exp(lv + x·e^{−v}). -/
-lemma pow_le_exp_log_factorial_add (l : ℕ) (x : NNReal) v : x ^ l ≤ Real.exp (.log l.factorial + l *
-  v + x / .exp v) := by grw [Real.exp_add, ← Real.pow_div_factorial_le_exp (_ / _), Real.exp_add,
-  Real.exp_log, Real.exp_nat_mul] <;> simp [field, div_pow, l.factorial_pos]
-
 open CStarAlgebra ComplexConjugate ComplexOrder MatrixOrder Norms.L2Operator Function
 variable {n m} [Fintype n] [Fintype m] {x b : Matrix n n ℂ} (y) {p} [@DecidablePred n p]
   {ε : n → _} (g : USign ε)
 
 /-- The principal minor of the complex matrix y on the set of indices satisfying the condition p. -/
 def principalMinor p [@DecidablePred n p] : ℂ := (toSquareBlockProp y p).det
-
-/-- A principal minor of size k of x has modulus at most ‖x‖^k (operator norm). -/
-lemma norm_principalMinor_le_pow : ‖principalMinor x p‖ ≤ ‖x‖ ^ Fintype.card {i // p i} := by
-  simpa [← sq, pow_right_comm, sq_le_sq, toBlock_diagonal_self] using!
-    norm_det_le_norm_det_of_posSemidef
-    (x.toBlock p p).posSemidef_conjTranspose_mul_self (le_of_add_le_of_nonneg_left
-    ((toBlock_mul_eq_add p p p _ x).ge.trans (star_mul_le_algebraMap_norm_sq (a := x).submatrix
-    _)) (posSemidef_conjTranspose_mul_self _).nonneg) (Q := toBlock _ p p)
 
 attribute [local aesop 1%] congr
 
@@ -173,9 +156,6 @@ of the principal minor on p. -/
 lemma U.principalMinor_compl : principalMinor g (¬p ·) = g.1.1.det * conj (principalMinor g p) := by
   simp [↓← principalMinor_coe_inv, jacobi_complementary_minor, g.1.det_ne_zero, field]
 
-lemma norm_det_le_norm_pow : ‖x.det‖ ≤ ‖x‖ ^ Fintype.card
-  n := by simpa using @norm_principalMinor_le_pow _ _ x ⊤
-
 /-- Euler's beta integral: for Im z > 0 and s > 1/2, the integral over real t of |z + t|^{−2s}
 equals √π Γ(s − 1/2)/Γ(s) · (Im z)^{1−2s}. -/
 lemma lintegral_norm_add_rpow (z : ℂ) {s} (hz : 0 < z.im) (hs : 1 / 2 < s) : ∫⁻ t : ℝ,
@@ -183,27 +163,3 @@ lemma lintegral_norm_add_rpow (z : ℂ) {s} (hz : 0 < z.im) (hs : 1 / 2 < s) : �
   (-(2 * s - 1))) := by convert! (lintegral_add_left_eq_self _ z.re).trans (lintegral_inv_add_rpow
   (pow_pos hz 2) hs sq_nonneg (by bound)) using 2 <;> simp (disch := bound) [field, ↓rpow_sub,
   ↓← sqrt_eq_rpow, ↓rpow_neg_eq_inv_rpow, rpow_mul, add_comm, Complex.norm_eq_sqrt_sq_add_sq]
-
-/-- Hua's integral bound: for M positive definite and S invertible of size k, c ≥ 0, r ≥ k, y_i
-= x_iS + a_i, the integral of c|det(M + Σ_{i∈s} y_iᴴy_i)|^{−(|s|+r)} over rows x_i ∈ ℂ^k, i
-∈ s, is at most c(π^k/(k!|det S|²))^{|s|}|det M|^{−r}.
-
-Known result: an upper bound for Hua's determinant integral. -/
-lemma hua_integral_le {ι κ : Type} [Fintype κ] {M : Matrix κ κ ℂ} S (hS : det S ≠ 0) (a :
-  ι → _) (hM : M.PosDef) {c} (hc : 0 ≤ c) s {r} (hr : Fintype.card κ ≤ r) x :
-  (∫⋯∫⁻_s, fun x ↦ .ofReal (c * ‖(M + ∑ i ∈ s,
-  vecMulVec (star (x i ᵥ* S + a i)) (x i ᵥ* S + a i)).det‖⁻¹ ^ (s.card + r))) x ≤ .ofReal (c *
-  ((π ^ Fintype.card κ / (Fintype.card κ).factorial / ‖S.det‖ ^ 2) ^ s.card * ‖M.det‖⁻¹ ^ r)) := by
-  induction' s using Finset.induction with i s hi ih generalizing M r x; simp
-  grw [lmarginal_insert _ (by fun_prop) hi, lintegral_mono fun v ↦ (ih (hM.add_posSemidef
-    (posSemidef_vecMulVec_star_self (v ᵥ* S + a i))) hr.step (update x i v)).trans' (by
-    grind [updateFinset, lmarginal])]
-  obtain ⟨C, _, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hM.isStrictlyPositive
-  have := by exact_mod_cast lintegral_inv_add_rpow (V := κ → ℂ) one_pos (lt_add_one _)
-  simp_all [Real.Gamma_nat_eq_factorial, isUnit_iff_isUnit_det, star_eq_conjTranspose]
-  grw [pow_succ' (_ / _), mul_assoc, div_mul_comm, ENNReal.ofReal_mul, ← this, add_le_add_left hr,
-    ← lintegral_add_right_eq_self _ (-a i ᵥ* S⁻¹), lintegral_eq_det_mul (C * S⁻¹)ᵀ]
-  simp (disch := finiteness) only [← lintegral_const_mul', ← ENNReal.ofReal_mul]; congr! 3
-  any_goals simp [vecMulVec_eq Unit, mul_apply, RCLike.mul_conj, mul_pow, ↓mulVec_transpose, *,
-    ← conjTranspose_replicateRow, replicateRow_vecMul, Matrix.mul_assoc, det_add_mul, add_vecMul]
-  rw_mod_cast [norm_of_nonneg]; field; repeat finiteness

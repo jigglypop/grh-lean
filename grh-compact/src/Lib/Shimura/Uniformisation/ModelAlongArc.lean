@@ -15,19 +15,6 @@ open Set Matrix NumberField CategoryTheory Complex LinearMap Submodule LineBundl
   Polynomial AddChar IsIntegrallyClosed Category Function ValuativeArc
 variable {E n} [Field E] [NumberField E] [Fintype n] (φ : (n → E) →ₗ[𝓞 E] AdelicTorsion E n)
 
-lemma exists_matrix_torsionClass_eq : ∃ h, ∀ y, torsionClass (h *ᵥ frameCoords 1 y) = φ y := by
-  choose r hr using
-    (_root_.id <| Quot.exists_rep <| φ <| Pi.single · · : ∀ _ _, ∃ y, torsionClass y = _)
-  choose a _ h using fun j ↦ ((isCompact_pi_infinite fun _ ↦ isCompact_Ô).vadd
-    (r j 1)).inter_iInter_nonempty _ (fun x ↦ (isOpen_preimage_torsionClass
-    {torsionClass (r j x)}ᶜ).isClosed_compl.preimage_of_continuous (f := (x • ·))) fun u ↦ by
-    choose m b e using IsLocalization.exist_integer_multiples (nonZeroDivisors (𝓞 E)) u _root_.id
-    use m.1 • r j m.1⁻¹, ⟨_, torsionClass_eq_iff.1 ?_, add_sub_cancel ..⟩, mem_biInter fun x h ↦ ?_
-    repeat (try erw [mem_preimage, smul_comm, ← smul_assoc, ← e _ h]); simp; simp_all
-      [← map_smul, ← Pi.single_smul, Algebra.smul_def, ← division_def]
-  use aᵀ; simp_all [mulVec_eq_sum, frameCoords, transpose_transpose a, ← map_sum φ,
-    Finset.univ_sum_single]
-
 variable {E : _} [Field E] [CMBase E] {D : PEL E} {Z τ} {X :
   ThetaFamily D Z τ} {O} [CommRing O] [ValuativeArc O] (y
   : ThetaObject X (Spec ⟨O⟩)) {g ℓ V} [FinComplexSpace V] (Y : PeriodMap D g ℓ V)
@@ -43,51 +30,6 @@ structure ThetaObject.TorusModel where
     c • uniformisation.expMap (Y.Q w)
   level_eq l : y.levelPoints l = uniformisation.expMap (Y.torsionLift l)
   lattice_eq : uniformisation.L = Y.periodLattice
-
-/-- Let A/ℂ be abelian of dimension d, embedded by N obeying the parallelogram law. A dense
-homomorphism V → A(ℂ) killing the lattice of Y, with the theta functions of Y as
-coordinates, is a uniformisation with exactly that kernel, and d = n[E⁺:ℚ]. -/
-lemma PeriodMap.exists_uniformisation_of_dense {A N} [IsAbelianScheme A] d (h :
-  SmoothOfRelativeDimension d A.hom) (hN : IsProjEmbedding N A.hom) (w :
-  N.picClass.ParallelogramLaw) (e : V →+ ComplexPoint A) (hd : IsSeparatingFamily (atGeneric e))
-  (hl : ∀ z, N.IsHomogCoords (e z).left (Y.thetaCoord · z)) (hL : ∀ l ∈ Y.periodLattice, e l = 0) :
-  ∃ u : Uniformisation A V, HasThetaCoords u.L (atGeneric u.expMap) N Y.B Y.multiplier
-  (flip Y.thetaCoord) ∧ u.expMap = e ∧ u.L = Y.periodLattice ∧ d = abelianDim E D.Index := by
-  obtain ⟨⟨u⟩, o⟩ := hN.nonempty_uniformisation h,
-    HasThetaCoords.mk hN.1 Y.isAppellHumbert_periodLattice Y.thetaCoord_mem_thetaSpace hl
-  obtain ⟨⟨B', _, _, h', hp'⟩, ⟨F, hF⟩, T, U, C, -⟩ := u.appell_humbert hN w,
-    u.universal e (o.holomorphicAt hN 0), exists_theta_evaluation o
-  have P {M χ θ} (t : HasThetaCoords (ι := D.T) _ (atGeneric _) M B' χ θ) :
-    HasThetaCoords Y.periodLattice _ M .. := t.pull _ (f := 𝟙 _) (congr($(hF ·).1))
-  have ⟨ρ, _⟩ :=
-    (P h').riemannForm_eq_of_isFrame o (picClass_eq_iff.1 rfl).choose_spec (o.holomorphicAt hN)
-  have key b (hb : ∀ l ∈ Y.periodLattice, B'.riemannPhase (F l) b = 1) l (hl' : l ∈ u.L) :
-      B'.riemannPhase l b = 1 := (fun M (t : HasThetaCoords _ _ M ..) ↦ by
-    choose σ v using fun a ↦ Y.isAppellHumbert_periodLattice.thetaSpace_le_of_thetaShift_mem
-      (Y.thetaCoord_mem_thetaSpace 0) (Y.thetaCoord_ne_zero _) T.range (Y.dualLattice_periodLattice
-      ▸ fun _ ⟨_, a, j⟩ ↦ j ▸ Y.thetaShift_thetaCoord (s := ⟨_, a⟩) rfl 0 ▸ smul_mem _ _ ⟨_, C _⟩)
-      ((P t).2.of_riemannForm_eq Y.isAppellHumbert_periodLattice ρ (by aesop) ((P t).3 a))
-    simp [U] at v
-    have r q : PointFn.IsRegularOn _ ((N.mul M.inv).opens q) := ((σ q.2).2.1.1 _).mono inf_le_left
-    have ⟨G, hG, H⟩ := h'.exists_theta_of_isSection t ⟨r, fun p q _ _ a b ↦
-      hd.pointFn_ext ((r p).mono (by order)) (.mul (regular ..) (r q))
-      (by simp +contextual [hl .., *, (P t).4 .., field]) _ _ (by simp_all)⟩ (h'.holomorphicAt hN)
-    have H0 z : G (F z) ≠ 0 := (hl z).ne_zero.elim fun i k ↦ ((P t).4 z).ne_zero.elim fun a m h ↦
-      m (by simpa [*] using H _ a _ (((P h').4 ..).1.1 ((hl ..).1.2 k.isUnit)).ne_zero)
-    simpa [F.map_zero ▸ H0 0, h'.2.ne_zero hl', field, eq_comm, one_smul ℂ l ▸
-      (h'.2.add t.2.neg).apply_smul_of_nonpos hG l (by simp) 1] using
-      hG.2 _ hl' 0) _ (h'.pull_translate (u.atGeneric_add b))
-  let G := LinearEquiv.ofBijective F.1 (.of_comp_left (f :=
-    (B'.riemannForm ∘ₗ F.1.restrictScalars ℝ).flip) (BilinForm.toDual _
-    (ρ ▸ Y.isPosRiemann.nondegenerate :).flip).bijective (ker_eq_bot.1 (bot_unique
-    (hp'.nondegenerate.flip.ker_eq_bot ▸ le_ker_iff_comp_subtype_eq_zero.2 (flip_inj (ext_on u.3.2.1
-    (eq_zero_of_exp_eq_one _ fun ⟨b, h⟩ ↦ key b (by simp_all [LinearMap.ext_iff]) · ·)))))))
-  exact ⟨⟨e, Y.periodLattice, funext hF ▸ u.surjective.comp G.surjective,
-    (⟨hL ·, fun h ↦ Y.isPosRiemann.isDualFamily.5 _ fun y ↦ ρ ▸ key _ (by simpa [← ρ] using!
-    ((Y.isPosRiemann.isDualFamily.1 y).2 · · 0)) (F _) (by simp [*])⟩), (⟨o.holomorphicAt hN ·,
-    fun _ h ↦ G.ker.le ((u.immersive _).2 _ ((isJet_comp_iff F.hasFDerivAt (u.immersive _).1).1
-    (by aesop)))⟩), (u.universal · · |>.imp' (G.symm.toContinuousLinearEquiv ∘L ·) fun _ ↦ (· · ▸
-    hF _ ▸ congrArg _ (G.4 _)))⟩, o, by simp [← Y.isPeriodMap.finrank_eq_abelianDim, G.finrank_eq]⟩
 
 namespace ThetaObject.TorusModel
 
@@ -260,52 +202,3 @@ structure AnalyticFamily (D : PEL E) where
   re_pos b : ∀ u ≠ 0, 0 < ((torus b).B u u).re
 
 attribute [local fun_prop] ContinuousLinearMap.analyticAt analyticAt_fst analyticAt_snd
-
-/-- For an analytic family f of theta tori and b₀ in its domain, some scalar function c(b),
-non-zero near b₀, makes each theta coordinate c(b)·θ_t(b, z) jointly analytic in (b, z) at
-every point (b₀, z). -/
-lemma AnalyticFamily.exists_analytic_thetaCoord (f : AnalyticFamily D) {b₀} (h₀ : b₀ ∈ f.U) : ∃ c :
-  _ → ℂ, (∀ z t, AnalyticAt ℂ (fun p ↦ (c p.1 • ((f.torus p.1).thetaCoord · p.2)) t) (b₀, z)) ∧ ∀ᶠ
-  b in nhds b₀, IsUnit (c b) := by
-  let Q b := (f.torus b₀).Q.symm.trans (f.torus b).Q
-  choose _ _ S _ w hz using
-    (f.torus · |>.isAppellHumbert_latticeOver_lagrangian.poincareSeries_spec <| f.re_pos _)
-  choose c hc using fun b ↦ ((PeriodMap.exists_thetaSpace_lagrangian_le_span _).2.2 ⟨_,
-    S b (Q b (w b₀))⟩).imp fun _ ↦ congrArg (·.1)
-  have a w (z : BallFibre E D.Index) := (f.analyticAt (_, z).1 h₀ w).comp analyticAt_fst
-  have hφ z := (((f.torus b₀).isAppellHumbert_latticeOver_lagrangian.summable_and_analyticAt_tsum
-    (T := (Q ·)) ((f.U.2.eventually_mem h₀).mono (by solve_by_elim [Q, analyticAt]))
-    (by simp_all [Q, re_pos]) _).2.comp (x := (_, z)) (f := fun p ↦ (p.1, (f.torus b₀).B (w b₀), p.2
-    - Q _ (w b₀), p.2)) (by simp [Q]; fun_prop)).congr (.of_forall fun p ↦ (tsum_congr (by simp [Q,
-    IsAppellHumbert.poincareTerm, f.form_const b₀, canonicalMultiplier, PeriodMap.intAction,
-    PeriodMap.riemannForm_eq, mem_classLattice])).trans ((((Q p.1).subtypeEquiv (by simp [Q,
-    mem_classLattice, ContinuousLinearEquiv.eq_symm_apply])).tsum_eq _).trans congr($(hc p.1)
-    p.2).symm))
-  use c, fun _ _ ↦ ?_, ((hφ _).curry_left.continuousAt.eventually_ne
-    (by simpa [hc, Q] using hz _)).mono (by aesop)
-  simp [PeriodMap.thetaCoord, normalizedShift, PeriodMap.torsionLift, thetaShift, f.form_const b₀,
-    canonicalMultiplier, PeriodMap.intAction, PeriodMap.riemannForm_eq, mul_left_comm (c _)]
-  refine .mul ?_ (.mul ?_ ((hφ _).comp₂ analyticAt_fst (.add ?_ (a ..)))) <;> fun_prop
-
-/-- Let y be an object over a valuation ring O with fraction field ℂ and x its generic fibre. A
-model of x on (g, ℓ) gives a model of y on (g, ℓ) whose sections π'(w) restrict to π(w) at
-the generic point.
-
-Known result: Homomorphisms and line bundles of abelian schemes extend from the generic fibre. -/
-lemma ThetaObject.TorusModel.exists_model_over_arc {E V} [Field E] [CMBase E] [FinComplexSpace V]
-  {D : PEL E} {g ℓ Z τ O} {X : ThetaFamily D Z τ} [CommRing O] [ValuativeArc O] {y x : ThetaObject X
-  _} {Y : PeriodMap D g ℓ V} (m : x.TorusModel Y) (h : x.IsPullbackAlong (@genericPt O _ _) y) :
-  ∃ m' : y.TorusModel Y, ∀ w, genericPt ≫ (m'.π w).left = (m.π w).left ≫ h.schemeMap.left := by
-  let j := LinearEquiv.ofBijective h.isGroupBaseChange.pullSection
-    (h.isGroupBaseChange.pointEquiv.symm.bijective.comp bijective_restrict_genericPt)
-  have E w : atGeneric (j.symm ∘ m.uniformisation.expMap) w = _ :=
-    h.isGroupBaseChange.pullSection_comp _ ▸ congr($(j.4 _).1 ≫ _)
-  refine ⟨⟨((@genericPt_eq O .. ▸ h).baseHom_eq_comp ▸ m.baseHom_eq :),
-    ⟨.comp j.symm m.uniformisation.expMap, _, by simpa using m.uniformisation.surjective, ?_,
-    _root_.funext E ▸ m.uniformisation.immersive_of_isPullback h.isGroupBaseChange.1, fun γ k ↦
-    (k.exists_isHomogCoords y.isProjEmbedding.1).elim fun _ ⟨a, b⟩ ↦
-    (m.uniformisation.universal (.comp j γ) (.of_isHomogCoords x.isProjEmbedding a (b.mono fun _ c ↦
-    h.lineBundle_eq_pull ▸ .pull_iff.2 (h.isGroupBaseChange.pullSection_comp _ ▸ c)))).imp ?_⟩, _,
-    _, by simpa [_root_.funext E] using {h.lineBundle_eq_pull ▸ m.hasThetaCoords with
-    isLinearSystem := y.isProjEmbedding.1}, ?_, (j.eq_symm_apply.2 <| h.levelPoints_eq_pullSection
-    _ ▸ m.level_eq ·), m.lattice_eq⟩, E ∘' _⟩ <;> simp_all [equivariant]

@@ -39,12 +39,6 @@ lemma Space.taylor_line_eq_subst_jetSeries {E n} [Field E] [CMType E] [WeilData 
 
 variable {P s} {E : Type} {n} [Fintype n] {ε} (V : Space (Parameters.E P s) n ε) [i : V.IsStd]
 
-lemma Space.eq_zero_of_jetSeries_eq_zero [Field E] [CMType E] [WeilData E] {V : Space E n 1} {f}
-  (hf : f ∈ V.finitePart) {a} (ha : a ≠ 0) (h : V.jetSeries a f = 0) : f = 0 := eq_zero_of_realVec
-  fun y ↦ by simpa [entireTheta, realVac, *] using congr($(eq_of_taylorAtZero_eq (g := 0) (by
-  fun_prop (disch := aesop)) (by simp) ((taylor_line_eq_subst_jetSeries hf a y).trans
-  (h ▸ (subst_coe 0).trans (by aesop)))) a⁻¹)
-
 /-- Let all signs be +, f ∈ 𝒲_f, G_i entire, and Θ_f(cz) = ∏G_i(μ_{c,i}·z) for all c, z. Then
 θ(f) = ∏G_i(0), and for every c the series T_c f is the product of the Taylor series of the
 G_i at the linear forms μ_{c,i}·z. -/

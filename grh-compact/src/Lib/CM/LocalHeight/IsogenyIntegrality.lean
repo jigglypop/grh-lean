@@ -122,28 +122,6 @@ end
 noncomputable def congruencePart m r (f : ℂ_[p]⟦X⟧) := PowerSeries.mk fun n ↦ ite (n ≡ r [MOD m])
     (f.coeff n) 0
 
-lemma congruencePart_eq_sum {m} [M : NeZero m] {ζ : ℂ_[d']} (hζ : IsPrimitiveRoot ζ m) r f :
-    congruencePart m r f = (m : ℂ_[d'])⁻¹ • ∑ i ∈ range m, (ζ ^ i)⁻¹ ^ r • rescale (ζ ^ i) f := by
-  ext; simp [congruencePart, ← mul_assoc, ← sum_mul, ← inv_pow, pow_right_comm, ← mul_pow,
-    ← hζ.eq_orderOf ▸ (hζ.isOfFinOrder M.1).pow_eq_pow_iff_modEq]
-  split <;> simp [*, ↓geom_sum_eq, hζ.1, mul_pow, pow_right_comm, field, hζ.ne_zero M.1]
-
-lemma eq_sum_pow_of_sub_pow_eq {R} [CommRing R] [CharP R d'] {x s : R} {e} (h : s - s ^ d' ^ e =
-  x) B : s = ∑ l ∈ range B, x ^ d' ^ (e * l) + s ^ d' ^ (e * B) := by simp [← h, sub_pow_char_pow,
-  ← pow_mul', ← pow_add, ← mul_add_one, sum_range_sub', -sum_sub_distrib]
-
-/-- Let 0 ≠ δ ∈ 𝓞_K with δδ̄ = N and δy ∈ Λ. Then, read in ℂ_p, the series (U_yθ)(δ̄z) lies in
-θ^N·𝔬[[φ]].
-
-Known result: Local heights and Tate's trick; integrality of CM theta functions and torsion
-translates. -/
-lemma CMLattice.rescale_translate_eq_theta_pow_mul {δ y N} (h : C.IsIsogeny C.1 (conj δ) N) (h0 :
-  δ ≠ 0) (hy : δ * y ∈ C.Λ) : ∃ u ∈ C.phiSeriesRing, (taylorVia ιₚ (C.twistedTranslate 1 y
-  C.θ)).rescale (ιₚ (conj δ)) = taylorVia ιₚ C.θ ^ N * u := have := by simpa [ne_of_gt] using h.2
-  (C.exists_eq_theta_pow_mul_of_norm_le (C.twistedTranslate_comp_mem h h0 hy)
-    (one_mul N ▸ C.norm_translate_le_naiveHeight_pow h y N (by aesop) (by grind [h.1 _ hy])
-    (by simp))).imp (by simp_all [taylorVia, rescale_map])
-
 /-- Let aΛ ⊂ Λ' for CM lattices of areas A, A', with aāA = NA', N a natural number. Then, read
 in ℂ_p, φ'(az) lies in 𝔬[[φ]] and θ'(az) lies in θ^N·𝔬[[φ]]. -/
 lemma CMLattice.rescale_translatedWpDeriv_mem {C' a N} (h : C.IsIsogeny (@periodPair d C') a N) :

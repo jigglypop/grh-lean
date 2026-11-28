@@ -126,9 +126,6 @@ export HCParam (kTypeNormSq HasGap lowestKType flenstedJensen dsCoeff formalDegr
 /-- The number of indices i with sign a_i = −1. -/
 @[local simp] def negCount := card {x // a x = -1}
 
-lemma negCount_neg_add : negCount (-a) + negCount a =
-  card α := by simp [← units_ne_iff_eq_neg, card_subtype_le]
-
 @[simp] lemma negCount_sumElim : negCount (a ⊕ᵥ b) = negCount a + negCount b :=
   (card_congr subtypeSum).trans card_sum
 
@@ -231,11 +228,6 @@ def HCParam.IsKHighest (ν : n → ℤ) x := (∀ a, ρ.E a a x = (ν a : ℂ) �
 /-- The set of integer vectors β with ⟨o, β⟩ ≤ 0 for every integer vector o such that o_i < o_j
 whenever l_i > l_j. -/
 def HCParam.rootCone := {β | ∀ o, (∀ i j, l j < l i → o i < o j) → o ⬝ᵥ β ≤ (0 : ℤ)}
-
-/-- The maps c(g) : M → X form a coefficient map for ρ: for Y in Lie U(J), the derivative of t ↦
-c(g exp tY)v is c(g exp tY)(ρ(Y)v). -/
-def GlModule.IsCoeffMap (c : U J → M →ₗ[ℂ] X) := ∀ g Y v t, HasDerivAt (fun t : ℝ ↦
-  c (g * expU (t • Y)) v) (c (g * expU (t • Y)) (ρ Y v)) t
 
 /-- For a relation r on indices, the endomorphism Σ E_ab E_ba of a gl_n-module, summed over the
 pairs (a,b) with r(a,b). -/

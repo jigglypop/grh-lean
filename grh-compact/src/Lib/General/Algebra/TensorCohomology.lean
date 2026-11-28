@@ -65,8 +65,3 @@ variable {β α D} [Category D] {Ψ : C ⥤ D}
 H^n(N', F∘Ψ') is bijective for all n. -/
 abbrev CoeffCompBij {Ψ'} (β : φ ⋙ Ψ ⟶ Ψ') (α : N' ⟶ φ ⋙ N) F :=
   (ofModuleHom (S := S) φ (Φ := Ψ ⋙ F) (whiskerRight β F)).IsBijective α
-
-lemma Comparison.IsBijective.baseChangeMap_bijective_iff (H : (ofModuleHom φ β).IsBijective α) [Flat
-  S M] (h : FP N) : AllBijective (baseChangeMap T M N' Φ' ·) ↔ CoeffCompBij β α (_root_.tensorWith T
-  M) := forall_congr' fun n ↦ (bijective_iff_of_comm_sq (by apply baseChangeMap_pull)
-  (map_bijective bijective_id (H n)) bijective_id).symm.trans ((h ..).of_comp_iff _)

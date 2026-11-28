@@ -24,23 +24,6 @@ open CategoryTheory Category AlgebraicGeometry Limits MonoidalCategory Cartesian
   Algebra TensorProduct HasRingHomProperty MorphismProperty RingHom Module Flat LinearMap
   IsLocalRing Over CommRingCat Ideal Scheme Spec IsLocalization AtPrime AddMonObj
 
-/-- Over Artinian k, let A be a commutative group scheme, B, C abelian schemes, f : A → B a
-finite flat surjective homomorphism. A homomorphism g : A → C killing the points of ker f in
-finite local k-algebras factors through f by a homomorphism. -/
-lemma exists_factor_through_isogeny {k} [CommRing k] [IsArtinianRing k] {A B C} [AddObj A]
-  [IsAbelianScheme B] [IsAbelianScheme C] (f : A ⟶ B) [F : IsIsogeny f] (g : A ⟶ C) [IsAdditive g]
-  (h : ∀ S [CommRing S] [IsLocalRing S] [Algebra k S] [Module.Finite k S] [IsNoetherianRing S] (y :
-  specOver k S ⟶ _), y ≫ f = 0 → y ≫ g = 0) : ∃ j, IsAdditive j ∧ f ≫ j = g := by
-  choose S ι _ _ _ o H using exists_finite_kernel_ring F.2
-  choose I _ r using exists_ideal_le_ker_iff_factors ζ[C].1 (ι ≫ g).1
-  have : ι ≫ g = 0 := by
-    simpa [eq_zero_iff_factors_zero_section] using (r (.id _)).1 (eq_zero_of_localization ·
-      fun J _ ↦ (r _).2 (eq_zero_iff_factors_zero_section.1 (@h _ _ _ _ .of_quasiFinite
-      (EssFiniteType.isNoetherianRing k _) (specOver.map ⟨_, by tauto⟩ ≫ ι) (by simp [o]))) ·)
-  peel exists_hom_of_rel g _ (by bound) (by simp) (H · · |>.elim (by aesop))
-    (.singleton f.1) (by simp) fun _ _ ⟨⟩ ↦ ⟨homMk (𝟙 _), rfl⟩
-  simp [this _ (𝟙 _)]
-
 /-- A locally quasi-finite surjective homomorphism of abelian schemes over a local ring is an
 isogeny: it is finite and flat (and surjective).
 
@@ -194,19 +177,6 @@ lemma hasClassLaws :
   D.HasClassLaws x.lineBundle.picClass := by apply X.class_laws.imp <;> simp [ParallelogramLaw,
   pairing, lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] <;> solve_by_elim
 
-/-- For an object x, an integer b, a natural number k and scheme-valued points y, z of its abelian
-scheme, ⟨(β − b)^k y, z⟩ = ⟨y, (β̄ − b)^k z⟩ for the pairing of [N]. -/
-lemma pairing_pow_smul_adjoint (b : ℤ) k {T} : ∀ y z : T ⟶ _,
-  x.lineBundle.picClass.pairing ((D.β - b) ^ k • y) z =
-  x.lineBundle.picClass.pairing y ((star D.β - b) ^ k • z) := k.rec (by simp) fun k h y z ↦ by
-  rw [pow_succ, mul_smul, h, pow_succ', mul_smul]
-  generalize b = b, (_ : 𝓞 E) • z = z
-  induction b using
-    Polynomial.Chebyshev.induct <;> simp_all [D.star_beta, sub_smul, add_smul, two_smul,
-    ← sub_sub, ← sub_add, x.hasClassLaws.2] <;> grind [x.hasClassLaws.1.pairing_add_add_pairing_sub,
-    sub_add_cancel, pairing_comm, neg_sub, x.hasClassLaws.2 z y, sub_smul, one_smul, by
-    simpa [pairing.eq_1 _ 0] using x.hasClassLaws.1.pairing_add_add_pairing_sub (y - y)]
-
 /-- The object x' over S' is the pull-back of the object x over S along b : S' → S: as maps to
 the base of the family, x' = x∘b. -/
 abbrev IsPullbackAlong (x' x : ThetaObject X _) := b ≫ x = x'
@@ -237,13 +207,7 @@ lemma lineBundle_eq_pull : x'.lineBundle = x.lineBundle.pull h.schemeMap.left :=
 lemma lineBundle_pow_eq_pull m : x'.lineBundle.pow m = (x.lineBundle.pow m).pull h.schemeMap.left :=
   h.lineBundle_eq_pull ▸ (pull_pi _).symm
 
-lemma levelPoints_eq_pullSection l : x'.levelPoints l = h.isGroupBaseChange.pullSection
-  (x.levelPoints l) := ext (x'.isGroupBaseChange.1.hom_ext (by simp [↓levelPoints_comp_toFamily,
-  ← h, ← h.comp_toFamily, h.isGroupBaseChange.pullSection_comp_assoc]) (by simp))
-
 end IsPullbackAlong
-
-lemma exists_isPullbackAlong : ∃ x', IsPullbackAlong b x' x := ⟨_, rfl⟩
 
 /-- For an object x over Spec R, the ring homomorphism O_E → R induced by x and the structure
 morphism of the base of the family to Spec O_E. -/
@@ -262,53 +226,4 @@ structure FullStructure where
     (torsionPoint (torsionClass z)) Ψ → ∀ h i, Φ (Ψ (coordSection h i)) =
     c • Ψ (Φ (coordSection h i))
 
-lemma IsPullbackAlong.baseHom_eq_comp [CommRing K] {φ : R →+* K} {x y : ThetaObject X _} (e :
-  y.IsPullbackAlong (specMap φ) x) :
-  y.baseHom = φ.comp x.baseHom := by simp [ThetaObject.baseHom, ← e]
-
 variable [IsLocalRing R] {φ : R →+* ℂ} {y y'} (h : IsPullbackAlong (specMap φ) y' y)
-
-/-- For an object over a local ring with ρ(β) = b ∈ ℤ, some ω sends points x of A vanishing
-modulo a square-zero ideal into that ideal, additively, compatibly with base change, with
-ω(cx) = ρ(c)ω(x); and ω(x) = 0 forces (β̄ − b)x = 0. -/
-lemma exists_tangent_log {b : ℤ} (hb : y.baseHom (D.β - b) = 0) : ∃ ω : ∀ ⦃C⦄ ⦃_ : Spec C ⟶ _⦄,
-  (_ ⟶ y.groupScheme) → C, ∀ ⦃C C' ψ⦄ [@IsSqZeroExt C C' ψ] ⦃t⦄ ⦃x : .mk t ⟶ y.groupScheme⦄,
-  IsInfinitesimal ψ x → (∀ c, ω (c • x) = preimage t (y.baseHom c) * ω x) ∧
-  (ω x = 0 → (star D.β - b) • x = 0) ∧ (∀ ⦃x'⦄, IsInfinitesimal ψ x' → ω (x + x') =
-  ω x + ω x') ∧ ψ (ω x) = 0 ∧ ∀ ⦃D χ t'⦄ (a : .mk (t' : Spec D ⟶ _) ⟶ Over.mk t), a.left = Spec.map
-  χ → ω (a ≫ x) = χ (ω x) := let ⟨V, z, m, ⟨J, M⟩, Y, ξ, k, E⟩ := X.signature b y
-  ⟨fun _ _ x ↦ tangentCoords z ((star D.β - b) • y.isGroupBaseChange.pointEquiv x) k,
-    fun _ _ ψ _ t x h ↦ by
-  have T {x} : IsInfinitesimal .. → IsInfinitesimal ψ (y.isGroupBaseChange.pointEquiv (T :=
-    .mk t) x) := y.isGroupBaseChange.pointEquiv.map_eq_zero_iff.2
-  obtain ⟨⟨i, M⟩, N⟩ := M (map_preimage t =≫ _), (T h).smul _
-  exact ⟨(by simp_all [smul_comm _ ·, M N, M (T h), baseHom, ← Matrix.map_mul, mul_vecMulVec,
-    map_smul']), fun _ ↦ y.isGroupBaseChange.pointEquiv.injective
-    (by simp_all [J.eq_zero_of_tangentCoords i N, M (T h), baseHom,
-    (E.1.map _).mul_right_eq_zero, funext_iff, mulVec_apply_eq_sum, mul_assoc, vecMulVec,
-    ← Finset.mul_sum]), fun _ h ↦ by simp [M N, (T h).smul], J.map_tangentCoords_eq_zero i N k,
-    fun _ _ _ a e ↦ by simpa using! congrFun (J.tangentCoords_comp i N ((map y).2 a) e) k⟩⟩
-
-lemma FullStructure.exists_isTranslationLift (e : y.FullStructure) {m l} (a : m • l = 0) : ∃ Φ,
-  IsTranslationLift (y.lineBundle.pow m) (e.torsionPoint l) Φ := by
-  simp [exists_isTranslationLift_iff, y.hasClassLaws.1.nsmul_class_pairing, ← comp_nsmul,
-    ← map_nsmul, a, pairing.eq_1]
-
-/-- Let R be a local ring, φ : R → ℂ a local homomorphism and y' the pull-back of the object y
-along φ. For every full structure on y, pulling back its sections gives a full structure on
-y'. -/
-lemma FullStructure.exists_pullback [IsLocalHom φ] (e : y.FullStructure) : ∃ e' : y'.FullStructure,
-  e'.torsionPoint = h.isGroupBaseChange.pullSection ∘ₗ e.torsionPoint :=
-  ⟨⟨_, .of_ker _ fun x k ↦ (exists_nsmul_adelicTorsion_eq_zero x).elim fun m _ ↦ e.injective (by
-  simp [section_eq_zero_of_torsion y.smoothOfRelativeDimension (.of_map φ ↑m (by aesop))
-    (by simp_all [← map_nsmul]) (h.isGroupBaseChange.pointEquiv.symm.map_eq_zero_iff.1 k)]), by
-  simp [h.levelPoints_eq_pullSection, e.eta_eq], fun ι ↦ by
-  peel e.weil_pairing (ι.comp φ) with _ m x z a b H
-  obtain ⟨⟨_, c'⟩, ⟨_, d'⟩, P, L : IsLinearSystem (pow _ m), _, g, H⟩ :=
-    e.exists_isTranslationLift a, e.exists_isTranslationLift b, isSectionLift_pullSections _
-    h.schemeMap.w (h.lineBundle_pow_eq_pull m), .pi fun _ ↦ y.isProjEmbedding.1, H
-  refine ⟨_, g, fun Φ Ψ c d l i ↦ ?_⟩
-  have U {z Φ Ψ} c c' := (h.isGroupBaseChange.translation_comp z ▸ IsSectionLift.comp (Θ :=
-    Φ) c P).exists_eq_smul (hasConstFunctions_of_isPullback .of_id_fst) (P.comp (Φ := Ψ) c')
-  obtain ⟨⟨⟩, ⟨⟩⟩ := U c c', U d d'; simp_all
-    [← pullSections_coordSection L _ h.schemeMap.w (h.lineBundle_pow_eq_pull m)]; module⟩, rfl⟩

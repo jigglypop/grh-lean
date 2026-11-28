@@ -63,14 +63,6 @@ lemma weylNormSq_weylEval_permArray (e : ∀ τ, n τ ≃ Fin (rankAt n τ)) : w
   (permArray e)) = 1 := by simpa [weylNormSq, ↓star_weylEval, Pi.star_def,
   permArray] using! congr(re $(eval_weylKernel_permArray e))
 
-/-- The hook number clears denominators: over any commutative ring, for every semi-invariant f
-in `nablaFam`, the multiple of f by the hook number `hookNumber` lies in the image of
-`toPoly`. -/
-lemma exists_toPoly_eq_hookNumber_smul {f} (hf : f ∈ nablaFam R n κ) : ∃ ζ, toPoly n κ ζ =
-  hookNumber κ (rankAt n) • f := (span_nablaBasis.ge hf).imp' _ fun c
-  _ ↦ by rw [← nablaCombination_weylGramOver_mulVec, mulVec_mulVec c, ← map_mul_intCast,
-  weylGram_mul_fockPairing]; simp [*, Matrix.map_intCast, ← C_mul']
-
 open Kronecker SetLike
 variable {Φ R : Type} [CommRing R] [Fintype Φ] {n : Φ → _} [∀ τ, Fintype (n τ)] {κ : _} {κ'}
 
@@ -160,42 +152,3 @@ lemma rowSubst_branchVector s : rowSubst (blockScalar ι 1 s) (branchVector R ι
   map_mul, rowSubst_weylKernel_permArray, rowSubst_weylKernel_permArray] <;> simp [newRowOrder,
   blockScalar, rankAt_eq_succ ι, reindex_equiv (ι _),
   diagramWeight_apply, Nat.Ioo_eq_range', BlockTriangular] <;> grind
-
-/-- Let κ₀(h) = κ'(h)+γ(h) for 0<h<|n_τ|, κ'(i) = 0 for i<q, and f number the rows with `rowPos` ≤
-f+1. Some integer c>0, at most L^{3L} whenever L ≥ ∑_τ∑_{q≤h<|n_τ|} hκ₀(h), and integer
-vector η satisfy c·K_γ·K_{κ'} = `toPoly` η, kernels `weylKernel` at the permutation arrays of f and
-`rowPos`. -/
-lemma exists_smul_weylKernel_mul_eq_toPoly {κ₀ q} (f : ∀ τ, _ ≃ Fin (rankAt n τ)) (p : ∀ τ a,
-  (rowPos n τ a).1 ≤ f τ a + 1) (hq : ∀ τ, ∀ i < q, κ' τ i = 0) (h₀ : ∀ τ, ∀ h ∈ Ioo 0 (rankAt n τ),
-  κ₀ τ h = (κ' + γ) τ h) : ∃ c : ℤ, 0 < c ∧
-  (∀ L, ∑ τ, ∑ h ∈ Ico q (rankAt n τ), h * κ₀ τ h ≤ L → c ≤ (L ^ L) ^ 3) ∧ ∃ η, c • (weylKernel n γ
-  (permArray f) * weylKernel n κ' (permArray (rowPos n)) : MatrixPoly _ ℤ) = toPoly n κ₀ η := by
-  let β τ i := ite (i ∈ Ioo 0 (q ⊓ rankAt n τ)) (γ τ i) 0
-  obtain ⟨α, rfl⟩ := exists_add_of_le (by aesop_cat : β ≤ κ₀)
-  use hookNumber α (rankAt n), hookNumber_pos, fun _ ↦ hookNumber_le ∘
-    (sum_le_sum (by simp_all; grind [sum_congr_of_eq_on_inter])).trans
-  obtain ⟨⟨F, hF⟩, ζ, T⟩ := (by simp [weylKernel, rowSubst_highestPoly, prod_sigma']; grind
-    [prod_dvd_prod_of_dvd, pow_dvd_pow] : weylKernel (R := ℤ) n β (permArray f) ∣ weylKernel n γ
-    (permArray f)), exists_toPoly_eq_hookNumber_smul (congr(nabla ℤ _
-    $((by grind [=_ diagramWeight_add, diagramWeight_apply, sum_congr, add_comm] : diagramWeight
-    (rankAt n) (β + α) = diagramWeight _ γ + diagramWeight _ κ'))).ge (SetLike.mul_mem_graded
-    (weylKernel_mem_nablaFam (permArray f)) (weylKernel_mem_nablaFam (permArray (rowPos n)))))
-  obtain ⟨a, Q⟩ : ∃ a, comulMatrix ℤ n β α *ᵥ ζ = (vecMulVec a _).vec := ⟨_, _root_.funext fun ⟨i,
-    i'⟩ ↦ by simpa [← toPoly_weylEval, mul_assoc] using map_nablaBasis_eq_mul_weylEval f i
-               (fockPairing ℤ (toPoly n β ((comulMatrix ℤ n β α *ᵥ ζ) ⟨·, _⟩))) fun h τ a ↦ by
-               by_contra! o; obtain ⟨E, B⟩ := congr(($((comulMatrix_isometry_and_equivariant fun _ ↦
-                 diagonal (2 ^ Finsupp.single (Sigma.mk τ a) 1 ⟨_, ·⟩)).2) *ᵥ ζ) ⟨i, i'⟩),
-                 add_lt_add_of_lt_of_le o (sum_tableauWeight_le i' τ {a}).1
-               rw [← mulVec_mulVec, ← mulVec_mulVec, (toPoly_injective (by
-                 simp [T, rowSubst_weylKernel_permArray, smul_smul]
-                 rw [mul_comm]) : _ *ᵥ ζ = (_ : ℤ) • ζ)] at E
-               simp_all [schur_diagonal, ← pow_add, diagramWeight, ite_and,
-                 diagonal_kronecker_diagonal, Finsupp.single_apply, ← sum_add_distrib]
-               grind [exists_lt_of_sum_lt B, sum_eq_zero.mt o.ne_bot]⟩
-  have D := by simpa [vecMul_comulMatrix_eq_iff, nablaCombination_weylGramOver_mulVec, *, mul_assoc,
-    mulVec_transpose, ← mulVec_mulVec, ← Algebra.mul_smul_comm, ne_zero_of_map (ne_zero_of_eq_one
-    (eval_weylKernel_permArray f))] using congr($((comulMatrix_isometry_and_equivariant 1).1) *ᵥ ζ)
-  exact hasLeftInv_comulMatrix.elim fun L l ↦
-    ⟨_, by simpa [← Q, smul_comm (hookNumber α _), ← Int.zsmul_eq_mul, T, l, -smul_eq_mul,
-    ← Pi.smul_def] using congr(toPoly _ _ (L *ᵥ (vecMulVec (fockPairing ℤ $D <|
-    nablaBasis ℤ n α ·) (weylEval n β (permArray f))).vec))⟩

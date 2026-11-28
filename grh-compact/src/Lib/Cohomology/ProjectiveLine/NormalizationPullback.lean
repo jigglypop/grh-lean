@@ -302,18 +302,6 @@ lemma hasLineFormula_locallyConstant [Algebra A ℂ_[ℓ]] [FaithfulSMul A ℂ_[
     .refl ·⟩)⟩).bijective_totalH.2.forall₂.2 (fun v w ↦ congrArg _ (single_injective _
     ((hasLineFormula_tiltTheory ..).1 (by erw [z, z])))) ..)))) : _ ⊗ₜ ⟨_, not_isUnit_pFlat⟩ = 0)
 
-/-- Let P_i: Y → Z be finitely many maps, Z proper. U ⊂ Y is dense for Λ if it contains each
-point x in a test ring for which some geometric point z has P_i(z) = P_j(z) ⇒ P_i(x) =
-P_j(x) for all i, j. -/
-lemma IsProperOver.isCohomDense_of_coincidences {Λ Y Z D s} (h : @IsProperOver Z D s) {U J}
-  [Finite.{1} J] (P : J → (Y ⟶ Z)) (H : ∀ {k} [Field k] [IsAlgClosed k] z B x,
-  (P · B.1 x).FactorsThrough (P · ⟨k⟩ z) → x ∈ U B) : IsCohomDense (Y := testIncl.comp Y)
-  (locConstCoeff Λ) U := .of_affine_cover (V := fun ε : J → Set J ↦ ⟨({y | ∀ᵉ (i) (j ∈ ε i),
-  P i · y = P j _ y}), by simp; grind⟩) (fun ε ↦ isRelAffine_of_zero_unit_locus fun y ↦ by
-  choose I h using h.1; use ⋃ (i) (j ∈ ε i), I _ (P i _ y) (P j _ y), ∅
-  simp_all; tauto) fun O y ↦ ⟨_, H (Y.map (CommRingCat.ofHom
-  O.subtype) y), fun _ _ _ ↦ h.injective_map_valuationSubring O (by aesop)⟩
-
 end
 
 open CartesianMonoidalCategory Finset IsLocalRing projLine Subfunctor relFreeAb
@@ -545,64 +533,3 @@ end ComparedTheory
 end
 
 open MvPolynomial CategoryTheory Ideal Function MonoidalCategory CartesianMonoidalCategory
-
-/-- Let L embed Y, g be coordinates of a field point, Λ a Noether normalisation of g. If O ⊂ Γ ⊂
-Y × P^d contains (x,[Λ(v)]) whenever coordinates v of x satisfy the homogeneous equations of
-g, pull-back along O → P^d is injective on H^n on p-adic tests with coefficient
-`genericCoeff`. -/
-lemma CutsOutLocus.IsNoetherNormalization.pullback_injective {p k ι F} [Field k] [EmbeddedInQpBar p
-  k] [Field F] {R} [Algebra R.1 k] [Finite ι] [Algebra k F] {g d n Y Λ} {L : LineBundle _ ι}
-  [Fact (L.IsProjEmbedding Y.hom)] {ξ : PointsIn Y (.of k F)} (hξ : IsUnimodCoords L ξ g) (h :
-  IsNoetherNormalization (k := k) Λ g) {Γ : Subfunctor (algPointsOf k R Y ⊗ projSpace k d)} {O :
-  Subfunctor _} (E : ∀ {A x v h}, IsHomogSolution k g v → IsUnimodCoords L x v → ∃ a,
-  ⟨(x, projSpace.mk (evalForms Λ v) h), a⟩ ∈ O A) :
-  Injective (H.map genericCoeff (genericOver.whiskerLeft (freeAb.map (O.ι ≫ Γ.ι ≫ snd ..))) n) := by
-  choose G B _ f b N i₁ i₂ M using h.exists_galois_closure
-  let W := genericOver ⋙ .mk (fun A ↦ {x : (G → _) × (B ⟶ A) // (∀ σ,
-    IsUnimodCoords L (x.1 σ) (x.2 ∘ b σ)) ∧ span (.range (x.2 ∘ f ∘ X)) = ⊤}) fun φ ↦ ↾fun x ↦
-    ⟨(_, _ ≫ φ), (x.2.1 · |>.comp φ), unimodular.2 φ (a := ⟨_⟩) x.2.2⟩
-  let t σ : W ⟶ genericOver ⋙ O.toFunctor := .mk fun _ ↦ ↾fun x ↦ ⟨_, show ∃ a, ⟨(x.1.1 σ,
-    projSpace.mk _ x.2.2), a⟩ ∈ _ by convert E ((N _).1.map _) (x.2.1 σ) <;> simp [*, x.2].2⟩
-  let π := genericOver.whiskerLeft (O.ι ≫ Γ.ι ≫ snd ..)
-  choose _ _ _ _ _ _ e D using exists_transfer_map (by tauto : ∀ i, t i ≫ π = t 1 ≫ π)
-  refine .of_comp ((funext (congr($(e ▸ map_nsmul (H.mapHom ..) ..) ·).symm.trans (H.map_comp
-    ..))).subst (((HasUniqueDiv.of_isTorsionFree k _).1 (by simp)).comp (D _ ?_ ?_ n).1))
-  all_goals
-    refine hasZariskiDescent_genericOver (𝟭 _) (hasPartitions_periodAlg _
-      exists_periodAlg_iso_genericAlg.choose) fun c x (m : Ideal (genericOver c)) hm ↦ ?_
-    have I : IsTest (genericOver c) := c.isTest.localization
-    choose _ _ _ _ _ O i _ using I.exists_valuationSubring_atPrime m
-    algebraize [(O.subtype.comp i.2).comp (algebraMap k _)]
-    let κ : _ →ₐ[k] _ := ⟨O.subtype.comp i.2, fun _ ↦ rfl⟩
-    have P {σ} [Finite σ] {r s : σ → _} (h : ∀ i, κ (r i) = κ (s i)) := (IsLocalizedModule.pi
-      m.primeCompl fun _ ↦ Algebra.linearMap ..).3 (funext (Subtype.ext <| h ·))
-  · obtain ⟨⟨w⟩, hw⟩ := x
-    obtain ⟨⟨_, π, S, s, hs⟩, φ, E⟩ := RingHom.FinitePresentation.of_finiteType.1 i₁.finiteType,
-      exists_algHom_comp_eq_of_integral f (κ.comp (aeval w)) i₁.to_isIntegral
-      (comap_bot_le_of_injective _ i₂)
-    algebraize [f.1]
-    rw [aeval_unique π] at *
-    choose r H using fun i ↦ I.mem_range_of_isIntegralElem (.of_comp
-      (congr(($E).IsIntegralElem _).mp ((i₁.to_isIntegral _).map _)))
-    obtain ⟨⟨g, n⟩, e⟩ := @P s _ _ 0 fun x ↦ ((hom_eval₂ ..).trans (eval₂Hom_congr congr($E.symm.1)
-      (funext H) rfl)).trans ((hom_eval₂ ..).symm.trans (congr(φ $(hs.le (subset_span x.2))).trans
-      (by simp)))
-    let H {A : CommAlg k} (ψ : _ →ₐ[k] A) (h : IsUnit (ψ g)) : {v : B ⟶ A // v ∘ f ∘ X = ψ ∘ w} :=
-      ⟨_, by
-      ext; simpa using! (aevalTower f _).liftOfSurjective_apply S (ψ.comp (aevalTower (aeval w) r))
-       (hs ▸ span_le.2 (by simpa [h.mul_right_eq_zero, funext_iff] using! congr(ψ ∘ $e))) (C (X _))⟩
-    let v := @H (.of k m.ResidueField) (IsScalarTower.toAlgHom ..) (by simpa)
-    choose i hi using fun σ ↦ ne_iff.1 fun H : v.1 ∘ b σ = 0 ↦ hm.ne_top (eq_top_mono (span_le.2 (by
-      simpa [funext_iff, ← H, N, v.2] using evalForms_smul Λ (u := v.1 0) (v := 0))) hw)
-    choose _ _ _ _ _ _ _ S using (hξ.exists_universal_chart ((N _).1.map _) <| hi ·)
-    refine ⟨_, mul_mem n (prod_mem (t := ⊤) fun σ _ ↦
-      hi σ ∘ algebraMap_residueField_eq_zero.2), fun _ φ h ↦ ?_⟩
-    simp at h; let v := H _ h.1
-    use ⟨(_, v), (S · ((N _).1.map v.1.1) (h.2 _)),
-      v.2.substr (unimodular.2 _ hw)⟩, congr(projSpace.mk $(v.2) _)
-  choose u e using projSpace.mk_eq_mk_iff_exists_unit.1 (x.2 0 1)
-  choose τ q using M (κ.comp _) (κ.comp _) _ (by simpa [funext_iff, u.smul_def] using congr(κ ∘ $e))
-  obtain ⟨⟨g, n⟩, e⟩ := P fun l : G × ι ↦ congr($(q l.1) l.2).trans (map_mul ..).symm
-  use g, n, fun _ f h ↦ ⟨.mulLeft τ, fun ρ ↦ congr(⟨⟨($(IsUnimodCoords.ext ((funext fun l ↦
-    h.mul_left_cancel (by simpa using! congr(genericOver.map f ($e (ρ, l))))).subst (((x.1 1).2.1
-    ρ).comp _)) (((x.1 0).2.1 _).map_unit_smul _ (u.map _))), $(((cech ..).map f x).2 ..)), _⟩, _⟩)⟩

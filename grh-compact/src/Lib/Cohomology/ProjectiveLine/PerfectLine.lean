@@ -138,17 +138,6 @@ lemma isCohomEquiv_gluing_tilt {N} c : let G := moduleCoeff (tensorCoeff
   convert l; ext; simp [H.map]; congr; exact freeAb.hom_ext
     (by rintro _ ⟨⟨⟨⟩⟩⟩ <;> simp [D, -comp_obj] <;> rfl)
 
-/-- For every p-adic test c, the map ℤ[h_c]⊗ℤ[V'] → ℤ[h_c]⊗ℤ[V] induced by `gluing`
-induces bijections on all Ext^n with coefficients `genericCoeff`, the functor R ↦ ℂ_p
-⊗_{O_C} R^. -/
-lemma isCohomEquiv_gluing_generic c : IsCohomEquiv genericCoeff (gluing (tensorLeft (tilt c))) :=
-  have := IsLocalization.flat ℂ_[p] (.powers (p : OC))
-  (isCohomEquiv_gluing_tilt c (isAcyclicAt_almostCoeff isPeriodRingPair_OC.pFlat_smul_eq_zero)).elim
-    fun f ⟨g, e⟩ ↦
-    ((coeffCompBij_id_iff_restrict (by exact exists_periodAlg_iso_genericAlg.choose)).1
-    (.periodAlg_of_almostCoeff f isPeriodRingPair_OC (by clear f; tauto) isPerfectTorsionFree_tilt
-    isPerfectTorsionFree_tilt ((coeffCompBij_id_iff_restrict (.refl _)).2 e.bij))).eqv
-
 /-- If ℤ[h_c]⊗i induces bijections on all Ext^n(−, F) for every p-adic test c (i =
 `gluing`), then Ext^n(S⊗coker i, F) = 0 for every flat S and every n. -/
 lemma subsingleton_coker_gluing {F} (h : ∀ c, IsCohomEquiv F (gluing (tensorLeft (tilt c)))) S

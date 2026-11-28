@@ -150,39 +150,3 @@ def cocycleClass : (abCoker (boundary R n) ⟶ F) →+ H (relFreeAb U) F n := .m
   (by simp [H.push, mk₀_add])
 
 attribute [local simp] cocycleClass H.map H.push
-
-/-- Let γ: S₂ → T₂, y: S₃ → T₃ be compatible maps between short exact sequences S, T, and β: T₁
-→ F. Some z: S₁ → F has z(s) = β(t) whenever t and s have matching images in T₂, and
-y^*β_*[T] = z_*[S] in Ext¹(S₃, F). -/
-lemma exists_map_extClass_comp {S T} (h : ShortExact S) (k : ShortExact T) (β :
-  T.X₁ ⟶ F) {N} x γ y (e : S.g ≫ y =
-  γ ≫ T.g) : ∃ z : _ ⟶ F, (∀ A s w, (∃ t, T.f A t = γ A (S.f A s) ∧ β A t = w) → w = z A s) ∧
-  (push N y n x).comp (k.extClass.comp (mk₀ β) rfl) rfl = push _ z _ (x.comp h.extClass rfl) := by
-  cases k; have ⟨z, e'⟩ := Exact.lift' ‹_› (S.f ≫ γ) (by simp [← e])
-  use z ≫ β, fun _ _ _ ⟨_, a, b⟩ ↦ b ▸ congrArg _
-    (injective_of_mono ((forget Ab).map _) (a ▸ congr($e' _ _).symm))
-  simp [← comp_assoc_of_third_deg_zero, ← h.extClass_naturality _ ⟨z, γ, y, e', e.symm⟩]
-
-lemma map_cocycleClass Φ [IsExactFunctor Φ] (β : Φ F ⟶ F') {α} (q : ∀ _, _ ⟶ Φ (freeAb _)) (h₀ :
-  ∀ A x, (α ≫ Φ.map (fromRel hU)) A (relFreeAb.mk U' x) = (q 0 ≫ Φ.map (π _)) A
-  (of ((noWitness _).2 A x))) (h : ∀ m n g, freeAb.map (reindexWitness R' g) ≫ q m =
-  q n ≫ Φ.map (freeAb.map (reindexWitness R g))) y : ∃ y', π _ ≫ y' = q n ≫ Φ.map (π _ ≫ y) ≫ β ∧
-  .map _ α n (push _ β n ((cocycleClass hU y).mapExactFunctor Φ)) = cocycleClass hU' y' :=
-  have h m := (by simp [boundary, Preadditive.sum_comp, Preadditive.comp_sum, h] :
-    boundary .. ≫ q m = q _ ≫ Φ.map (boundary ..)).trans (_ ≫= Φ.4 (π _) (cokerBoundary ..))
-  let k m :=
-    abCoker.desc (q m ≫ Φ.map (π _)) (by simp [reassoc_of% h, ← Φ.4, shortExact_cokerBoundary.1])
-  ⟨k n ≫ Φ.map y ≫ β, by aesop, by simpa using congrArg (push ..) (n.rec (by simpa using (congrArg
-    mk₀ relFreeAb.hom_ext)) fun n _ ↦ by simp_all [← comp_assoc (h₁₂ :=
-          n.zero_add), shortExact_cokerBoundary.2.extClass_naturality
-    (shortExact_cokerBoundary.2.map_of_exact Φ) ⟨k _, _, k _, (cancel_epi (π _)).1 (h _).symm,
-    rfl⟩] : .map _ α n ((cocycleClass hU (𝟙 _)).mapExactFunctor Φ) = cocycleClass hU' (k n))⟩
-
-lemma pull_cocycleClass (c : Comparison F F') (u : _ ⟶ _ ⋙ V) (v : _ ⟶ _ ⋙ L) (h : ∀ A, ∀ x ∈ R' A,
-  (u A x.1, v A x) ∈ R _) {y : _ ⟶ F} {y'} (e : ∀ A t, c.coeffHom A ((π _ ≫ y) _ (of ⟨(u A t.1.1,
-  _), h A _ ∘' t.2⟩)) = (π _ ≫ y') A (of t)) {α} (hα : ∀ A x, α A (relFreeAb.mk U' x) = relFreeAb.mk
-  U (u A x)) : c.pull α n (cocycleClass hU y) = cocycleClass hU' y' := have ⟨_, a, b⟩ :=
-    (map_cocycleClass hU hU' (restrictAlong _) c.coeffHom (fun _ ↦ freeAbMap ⟨fun A ↦ ↾fun t ↦ ⟨(u A
-    t.1.1, _), h A _ ∘' t.2⟩, by intros; ext; congrm ⟨($(u.2 _) _, fun _ ↦ $(v.2 _) (_, _)), _⟩⟩)
-    (hα · · |> congrArg _ |>.trans congr(⟦of ⟨⟨_, $(funext nofun)⟩, _⟩⟧)) (fun _ _ _ ↦ hom_ext) y)
-  (cancel_epi _).1 (a.trans hom_ext) ▸ b

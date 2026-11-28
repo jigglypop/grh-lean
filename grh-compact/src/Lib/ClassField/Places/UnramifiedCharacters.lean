@@ -17,12 +17,6 @@ section
 
 omit [CharZero F]
 
-lemma norm_le_one_of_isIntegral {R} [CommRing R] (ι : R →+* F) {x} : IsIntegral ℤ x → ‖ι x‖ ≤ 1 :=
-    ((integer.integers (valuation.comap ι)).mem_of_integral ·.tower_top)
-
-omit [NumberField E] in
-lemma norm_ringOfIntegers_le (x : 𝓞 E) : ‖σ x‖ ≤ 1 := norm_le_one_of_isIntegral _ x.2
-
 /-- The prime of E above p induced by an embedding σ of E into an ultrametric normed field F
 over ℚ_p: the integers x of E with ‖σ x‖ < 1. -/
 noncomputable def placeOfEmb : FinPlace E := ⟨centrePrime E (valuation.comap σ).valuationSubring,
@@ -42,10 +36,6 @@ attribute [irreducible] placeOfEmb
 /-- The ring homomorphism from ℂ to ℂ_p obtained by composing an isomorphism ι from ℂ onto the
 algebraic closure of ℚ_p with the inclusion into ℂ_p. -/
 noncomputable abbrev complexToCp (ι : ℂ ≃+* PadicAlgCl p) := (algebraMap _ ℂ_[p]).comp ι.toRingHom
-
-/-- The prime of E above p induced by the complex embedding σ followed by the isomorphism ιℓ
-from ℂ to the algebraic closure of ℚ_p. -/
-noncomputable abbrev inducedPrime [PadicIso p] (σ : E →+* ℂ) := placeOfEmb (ιℓ.toRingHom.comp σ)
 
 omit [CharZero F] in
 /-- The rational prime p lies in the prime of E induced by an embedding σ of E into an
@@ -84,23 +74,8 @@ noncomputable def adeleExtension := (exists_placeOfEmb_extension σ).choose.comp
 @[fun_prop] lemma continuous_adeleExtension :
   Continuous (adeleExtension σ) := (exists_placeOfEmb_extension σ).choose_spec.1.comp (by fun_prop)
 
-lemma norm_adeleExtension_eq_iff y : ‖adeleExtension σ x‖ = ‖adeleExtension σ y‖ ↔
-  v (x (placeOfEmb σ)) = v (y (placeOfEmb σ)) := coe_inj.trans
-  (exists_placeOfEmb_extension σ).choose_spec.2.2.2.eq_iff
-
-lemma norm_adeleExtension_le_one : x ∈ Ô E → ‖adeleExtension σ x‖ ≤ 1 :=
-    (exists_placeOfEmb_extension σ).choose_spec.2.2.2.le_one_iff_le_one.2 ∘ (mem_Ô.1 · _)
-
 variable [IsCMField E] {Γ Ω k : Type _} [Group Γ] [TopologicalSpace Γ] [Field k] [Field Ω]
   [Algebra k Ω] [MulSemiringAction Γ Ω] {A : ValuationSubring Ω} [L : IsLocalGalois Γ k A]
-
-omit [CharZero F] in
-lemma placeOfEmb_comp_star : placeOfEmb (σ.comp conj) = star (placeOfEmb σ) := by aesop
-
-/-- For a CM field E, the extension `adeleExtension` σ of a p-adic embedding σ to finite adeles
-takes at the conjugate of x the value that the extension of σ ∘ conj takes at x. -/
-lemma adeleExtension_star : ∀ x, adeleExtension σ (star x) = adeleExtension (σ.comp conj) x :=
-  denseRange_algebraMap_finAdele.eq
 
 variable {E : Type*} [Field E] [CMType E] {F : Type _} [NormedField F] [IsUltrametricDist F]
   [CharZero F] in
