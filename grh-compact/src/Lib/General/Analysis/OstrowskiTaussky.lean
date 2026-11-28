@@ -21,26 +21,6 @@ lemma le_totient_mul_log {n} (h : 0 < n) : n ≤ φ n * (2 * Real.log n + 1) := 
 variable {a} (l : Fin a → ℕ) {R S : Type} [CommRing R] [CommRing S] (r : Fin a → R)
   (s : Multiset R)
 
-/-- For l in ℕ^a, the determinant of the coefficients of the X^(l j) modulo the generic monic
-polynomial of degree a: an integer polynomial in the generic coefficients. -/
-noncomputable def genericSchur := (of fun k j ↦ (X ^ l j %ₘ freeMonic ℤ a).coeff k.1).det
-
-/-- The ring homomorphism from integer polynomials in a variables to R sending the i-th variable
-to the coefficient of X^i in ∏ (X − r), r running over the multiset s. -/
-noncomputable def rootCoeffEval := MvPolynomial.aeval (R := ℤ) fun i : Fin a ↦
-  (s.map (X - C ·)).prod.coeff i
-
-lemma rootCoeffEval_map (f : R →+* S) q : @rootCoeffEval a _ _ (s.map f) q = f (rootCoeffEval s
-  q) := by simp [rootCoeffEval, ← coeff_map, Polynomial.map_multiset_prod, RingHom.eq_intCast']; rfl
-
-lemma rootCoeffEval_genericSchur_mul_det [IsDomain R] :
-  rootCoeffEval (univ.1.map r) (genericSchur l) * (vandermonde r).det = (of (r · ^ l ·)).det := by
-  erw [mul_comm, rootCoeffEval, AlgHom.map_det, ← det_mul]; rcongr i
-  simpa [mul_comm, -univ_val_map, eval₂_finsetSum] using! (sum_modByMonic_coeff
-    (monic_freeMonic ..) (degree_freeMonic ℤ a).le ▸ eval₂_modByMonic_eq_self_of_root
-    ((eval₂_eq_eval_map _).trans (congr($((MvPolynomial.mapEquivMonic ..).4 (.mk _ nodal_monic
-    (by simp))).1.eval (r i)).trans (eval_nodal_at_node (mem_univ i)))) (p := X ^ _) :)
-
 /-- The subgroup U of G is an open subset of G. -/
 @[to_additive] protected abbrev Subgroup.IsOpen {G} [Group G] [TopologicalSpace G]
   (U : Subgroup G) := @IsOpen G _ U

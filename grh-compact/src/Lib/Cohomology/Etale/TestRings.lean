@@ -25,12 +25,6 @@ lemma locallyConstant_mem_of_indicator {Λ} [AddCommGroup Λ] {S :
   convert sum_mem (t := y.range_finite.toFinset) fun a _ ↦ h a _ (i a)
   ext; erw [map_sum (evalAddMonoidHom _)]; simp [Set.indicator, ← H]
 
-/-- Let φ: A → B be a ring map, where of any two elements of A one divides the other. Every x in
-the extended ideal φ(J)B is divisible by φ(i) for some i ∈ J. -/
-lemma exists_map_dvd_of_mem_map [PreValuationRing A] {J x} : x ∈ Ideal.map f J → ∃ i ∈ J,
-  f i ∣ x := by apply Submodule.span_induction <;> simp <;>
-  grind [map_dvd, dvd_trans, dvd_add, dvd_mul_left, J.zero_mem, dvd_total]
-
 lemma isTest_of_preValuationRing [IsDomain A] [PreValuationRing A] [IsAIC A] : IsTest A :=
   ⟨‹_›, by simp [IsComparableRing, dvd_total], inferInstance⟩
 

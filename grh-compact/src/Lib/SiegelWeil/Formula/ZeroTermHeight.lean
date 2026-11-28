@@ -81,34 +81,6 @@ lemma zeroTerm_lagrangian_eq_theta f : P.lagrangian.zeroTerm T f = θ _ ((P.homS
   f) := (exists_mul_eq_of_col_mem_range (P.lagrangian.completeSplitting.2.ge ⟨_, mulVec_single_one
   _ ·⟩)).elim fun _ h ↦ by simp [Lagrangian.zeroTerm, mixedValue, P.zeroTerm_homSource_congr, ← h]
 
-/-- For a rational isometry γ of S, the splitting of S with no hyperbolic planes whose
-complement is S itself, mapped in by γ. -/
-def isometrySplitting : S.Splitting S Empty := by use 0, 0, γ <;> simp [↓← mem_U]
-
-lemma zeroTerm_isometrySplitting f : ((isometrySplitting γ).homSource T).zeroTerm f = splitWeil S T
-  (S.ratEmbed γ⁻¹, 1) f := by ext; erw [Splitting.zeroTerm_apply, pairWeil_of_mem_Gamma,
-  homSource_iAdelic, iCoord, eq_zero (kAdelic _), ← (S.ratEmbed γ).mat_inv] <;> simp [Γ]
-
-lemma exists_isometry_orthogonal (l : HasLeftInv A) (h : Aᴴ * S.J * A = 0) : ∃ γ : U S.J,
-  Aᴴ * S.J * (γ.1.1 * P.k) = 0 := (Function.Embedding.nonempty_of_card_le (by grind [Splitting,
-  S.exists_splitting l h, card_empty])).elim fun ι ↦
-  (S.witt ⟨_, congr(submatrix $P.gram_lk ι ι).trans (by simp)⟩ l (h ▸ congr(submatrix $P.gram_kk _
-  _))).elim (⟨·, · ▸ (U.gram_invariant ..).trans congr(submatrix $P.gram_kk _ _)⟩)
-
-lemma exists_lagrangian_equiv_containing : ∃ σ : _ ≃ {L : Lagrangian S // colSpan D₁.k ≤ L}, ∀ L f,
-  Lagrangian.zeroTerm T (σ L) f = Lagrangian.zeroTerm T L ((D₁.homSource T).zeroTerm f) := by
-  use ⟨(⟨CompleteSplitting.lagrangian <| D₁.comp ·.completeSplitting.1.2, ?_⟩), fun L ↦
-    ⟨.comap D₁.i.mulVecLin L, fun _ ↦ by
-    erw [L.1.2, iff_comm]; constructor <;> intro h x hx
-    obtain ⟨a, w, rfl⟩ :=
-      exists_decomp_of_orth _ x (forall_colSpan_dot_eq_zero_iff.1 ((L.1.2 x).1 hx · <| L.2 ·))
-    erw [add_mem_cancel_left (L.2 ⟨_, rfl⟩)] at hx
-    all_goals simp [← h _ hx]⟩, ((Lagrangian.eq_of_le ?_).symm.trans ·.completeSplitting.2), fun L ↦
-    Subtype.ext (Lagrangian.eq_of_le ?_)⟩, fun _ _ ↦ (zeroTerm_lagrangian_eq_theta ..).trans
-    (by simp [Lagrangian.zeroTerm, mixedValue, ↓zeroTerm_homSource_comp]) <;> rintro _ ⟨x, rfl⟩
-  exacts [⟨x ⊕ᵥ 0, by simp⟩, ⟨0 ⊕ᵥ x, by simp⟩,
-    by simpa using add_mem (L.2 ⟨_, rfl⟩) ((Lagrangian.completeSplitting _).2.le ⟨x ∘ .inr, rfl⟩ :)]
-
 lemma mixedValue_splitWeil h x f : mixedValue T P x (splitWeil S T (1, h) f) =
   mixedValue T P (h⁻¹.mat * x) f := by
   simpa [P.card_eq, pairWeil, eq_one (G.onHom _)] using! congr($(P.sourceTerm_levi T 1 1 1 1 ..) 0)
@@ -147,48 +119,3 @@ seal CStarMatrix
 
 attribute [local simp ←] ext_iff Matrix.mul_assoc map_mul
 
-lemma norm_zeroTerm_parabolic_mul {E n m p} [Field E] [CMType E] [WeilData E] [Fintype n]
-  [Fintype m] [Fintype p] {s t} {S : Space E n s} {T : Space E m t} {P : CompleteSplitting S p} {g}
-  {a : GL p _} (hk : P.ActsOnFrame g a.1) g' f : ‖P.lagrangian.zeroTerm T (splitWeil S T (g * g', 1)
-  f)‖ = √(ideleAbs a.det) ^ card m * ‖P.lagrangian.zeroTerm T (splitWeil S T (g', 1) f)‖ := by
-  rw [← Prod.mk_one_mul_mk_one, ← rep_apply_apply]
-  simp [zeroTerm_lagrangian_eq_theta, splitWeil, P.card_eq, -one_mul,
-    homSource_zeroTerm_pairWeil (g₀ := 1) (hk := hk)]
-
-lemma norm_zeroTerm_vacElem_pos g : 0 < ‖P.lagrangian.zeroTerm T
-  (splitWeil S T (g, 1) (vacElem _))‖ := by
-  simp [zeroTerm_lagrangian_eq_theta, pairWeil]; generalize P.homSource T = P,
-    G.onHom (g, 1) (s' := t) = g
-  have ⟨g₀, h, _⟩ := P.exists_isAdapted_and_frame_eq 1
-  choose κ H b _ e _ using P.iwasawa
-  have ⟨_, _, h⟩ := IsAdapted.mixedTerm_omega_vacElem (.of_eq_submatrix_mul (A :=
-    G.mat _) (.imp (by simpa [maxCompactU, U] using! · ·) mem_Kf.1 (div_mem (H g) (H g₀))) id h
-    (by simp [Splitting.frameAt, division_def]) : P.IsAdapted (g₀ * κ g₀ * (κ g)⁻¹) 1)
-  rw [← mul_inv_cancel_right g (κ g), ← rep_apply_apply] at *
-  simpa [prod_empty, *, mixedTerm, chiAdelic, vacElem_apply_eq_prod_lineTheta, funext_iff, vacuumFn,
-    P.zeroTerm_omega 1 _ (e _) (b _).det rfl] using congr($(h 0) 0 = 0)
-
-/-- P, P′ split S completely with frames k, k′; Zk′=1; K compact. For some R: if g∈K, x,u∈ℕ^p,
-Zgk·diag(2^x) = Zgk·diag(2^u) (2 archimedean), the P′-value at 0 of ω(g,1)(`normalisedTorus` T P x
-f) has modulus ≤ R‖f‖·2^{d(∑u−∑x)rk T}, d the number of infinite places. -/
-lemma exists_zeroTerm_normalisedTorus_le (P' : CompleteSplitting S r) {K} (Z : Matrix r n (𝔸 E))
-  (h : Z * P'.kAdelic = 1) (hK : IsCompact K) : ∃ R : NNReal, ∀ g ∈ K, ∀ x u : p → ℕ,
-  Z * g.mat * P.kAdelic * (dyadicDiag (x ·)).1 = Z * g.mat * P.kAdelic * (dyadicDiag (u ·)).1 →
-  ∀ f, ‖P'.lagrangian.zeroTerm T (splitWeil S T (g, 1) (normalisedTorus T P x f))‖ ≤ R * ‖f‖ *
-  ((2 ^ numInfPlaces E) ^ (∑ i, u i - ∑ i, x i : ℤ)) ^ card m := by
-  have c := (isCompact_closedBall_prod_integral (E := E)).matrix (m := p) (n := p)
-  constructor; introv hg _; choose κ hκ a _ e _ using P'.iwasawa _
-  simp [normalisedTorus, rep_apply_apply, ↓zpow_natCast_sub_natCast₀, div_pow, field]
-  grw [← mul_inv_cancel_right (g * _), norm_zeroTerm_parabolic_mul e, ← mul_inv_cancel_left _ a.det,
-    map_mul, sqrt_mul', ideleAbs_det_dyadicDiag_natCast u, sqrt_sq,
-    (le_max_iff.2 ((le_total ..).imp_left (le_csSup ((isCompact_setOf_le_ideleAbs_det
-    ((hK.prod (isCompact_maxCompact.prod (c.prod c))).image_auto fun (g, κ, u, x) ↦ !![(fromBlocks
-    (Z * g.mat * (P.lAdelic * xᴴ * P.lCoord :) * κ.mat * P'.kAdelic) (Z * g.mat * P.kAdelic)
-    (-P.kCoord * κ.mat * P'.kAdelic) u).det]) one_pos).image_auto (ideleAbs ·.det)).bddAbove
-    ⟨.scalar _ _, ⟨⟨(_, _, _, _), ⟨hg, hκ, dyadicDiag_inv_mem u, dyadicDiag_inv_mem x⟩, ?_⟩, ·⟩,
-    rfl⟩))).trans_eq' (congrArg _ (Units.ext (det_diagonal.trans (prod_unique _)))), le_opNorm,
-    le_opNorm, ((pairThetaKer ..).exists_norm_le_of_isCompact (isCompact_maxCompact.prod
-    isCompact_maxCompact)).choose_spec, ← le_coe_toNNReal, mul_pow, mul_rotate, ← mul_assoc,
-    ← mul_assoc] <;> simp [*, (det_classical _).symm.trans (det_fromBlocks₂₂ ..), add_comm]
-  simpa [*, Splitting.levi, add_comm, Matrix.mul_add, Matrix.add_mul, eq_zero iAdelic] using
-    congr(_ * Matrix.det (Z * $e))

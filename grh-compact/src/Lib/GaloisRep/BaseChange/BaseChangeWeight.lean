@@ -123,39 +123,3 @@ infinite place are those of κ at the place of E below. -/
 noncomputable def Weight.baseChange (κ : Weight E) : Weight E' :=
   ((κ.1 <| ·.comap (algebraMap ..)), (κ.2 <| ·.comap (algebraMap ..)))
 
-/-- For E'/E Galois of prime degree p, σ ≠ 1, compatible CM types and ρ the pulled-back weight
-representation, some s has sρ(δ) = ρ(σδ)s, and tr(ρ(δ)s) is the character of weight κ at γ
-whenever δσ(δ)⋯σ^{p−1}(δ) = γ. -/
-lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').Prime] [CMType E] [c :
-  CMOver E E'] (κ : Weight E) : let j := U.map (J := 1) (algebraMap E E') (map_star_CM _)
-  let ω := U.mapEnd (map_star_CM σ)
-  let ρ := (stdSpace _ n).weightRep κ.baseChange.1 κ.baseChange.2
-  ∃ s, (∀ δ, s * ρ δ = ρ (ω δ) * s) ∧ ∀ δ γ, twistedNorm ω (finrank E E') δ = j γ →
-    (s * ρ δ).trace ℂ _ =
-  ((stdSpace ..).weightRep κ.1 κ.2 γ).trace ℂ _ := (Nat.exists_eq_add_one.2 hp.1.pos).elim (by
-  intro k hE j ω ρ
-  choose i hi using fun u ↦ (AlgEquiv.symm_bijective.comp (hE ▸ bijective_pow_gal hσ)).2.exists.1
-    (exists_comp_symm_eq_of_comp_eq (lift _ ((Φ (u.comap (algebraMap E _))).comp conj)) ((Φ u).comp
-    conj) (RingHom.ext (by simp [@starRingEnd_apply E, @starRingEnd_apply E', by
-    simpa [RingHom.ext_iff] using c.2 (Φ u)])))
-  let e := ofBijective _ ((Nat.bijective_iff_injective_and_card fun u ↦ (⟨i u, u.comap (algebraMap E
-    _)⟩ : Σ _, _)).2 ⟨fun _ ↦ by grind [mk_Φ, cancel_right, surjective], by simp [mul_comm, *, (⟨by
-    simp [InfinitePlace.IsUnramified]⟩ : IsUnramifiedAtInfinitePlaces E E').card_infinitePlace]⟩)
-  let A : WeylIndex n κ.baseChange.1 ≃ (_ → WeylIndex ..) :=
-    .trans (.symm (e.symm.piCongrLeft' _)) (piCurry _)
-  let G l := (weylRep κ.1 κ.2).comp (.pi fun v ↦ GeneralLinearGroup.map (n := n)
-    ((lift _ ((Φ v).comp conj)).comp (σ ^ l).toRingHom))
-  use (submatrix 1 (A.trans ((finRotate _).piCongrLeft' _)) A).toLin'
-  simp_rw [fun δ ↦ ((LinearMap.ext (stdSpace_weightRep_apply δ)).trans (congrArg _ (Matrix.ext
-    (by simp [reindex_equiv A.symm, ← hi, G, weylRep, @schur_apply_eq_prod (InfinitePlace _),
-    prod_smul, ← Fintype.prod_sigma', reindex_equiv e]; tauto))) : ρ δ = (of fun a b ↦ ∏ l, G l.1 δ
-    (A a l) (A b l)).toLin'), End.mul_eq_comp, ← toLin'_mul, mul_submatrix_one, one_submatrix_mul]
-  use fun δ ↦ congrArg _ (Matrix.ext fun i _ ↦ .trans (.symm (Equiv.prod_comp (finRotate _) _)) (by
-    simp [G, val_add, ← hE, ← IsGalois.card_aut_eq_finrank]; rfl)), fun δ γ h ↦ .symm ?_
-  simp [trace, reindex_equiv A.symm, prod_univ_succ, ← cycleRange_last]
-  trans (G 0 (j γ)).trace
-  simp [LinearMap.ext (g := toLin' _) (stdSpace_weightRep_apply γ), G, j, U.map, weylRep,
-    Units.smul_def, comp_def]
-  simp [*, twistedNorm, ← h]
-  refine k.rec ?_ ?_ δ (G 0 δ) <;> intros <;> simp [reindex_equiv (consEquiv _), ← mul_assoc,
-    mul_apply, sum_mul, Fintype.sum_prod_type_right, prod_univ_succ, *, univ_eq_empty] <;> rfl)

@@ -46,15 +46,6 @@ lemma exists_ringEquiv_extend {L K} [Field L] [IsAlgClosed L] [CommRing K] [Coun
     ↓← cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt (R := K) Subtype.val])).some (E ℂ)
     (E L), fun a ↦ by erw [@IsAlgClosure.equivOfEquiv_algebraMap (s := algebraMap _ _ a)]; aesop
 
-lemma exists_ringHom_complex_extend {D K} [CommRing D] [Countable D] [Field K] {f : D →+* K} {φ : D
-    →+* ℂ} (hf : (⇑f).Injective) (hφ : (⇑φ).Injective) (_ : #K ≤ #ℂ) : ∃ ψ, .comp ψ f = φ := by
-  let F := FractionRing (MvPolynomial ℂ K)
-  let L := AlgebraicClosure F
-  rcases mk_le_of_module F L, Algebra.IsAlgebraic.cardinalMk_le_max F L
-  choose σ h using exists_ringEquiv_extend (by simp_all [F, le_antisymm_iff, aleph0_le_continuum])
-    φ (.comp (algebraMap K L) f) hφ (by simpa [RingHom.injective])
-  use .comp σ.symm (algebraMap K L), by ext; simp_all [eq_comm]
-
 variable {k G n : Type} [Field k] [Group G] [Fintype n] (r : G →* GL n k)
 
 /-- Non-degeneracy of the trace form on the span of r(G): any x in that span with tr(x r(g)) = 0
@@ -109,20 +100,6 @@ lemma exists_eigenvector_of_functional' (hS : ∀ m, ∀ x ∈ S, φ m x ∈ S)
   have ⟨χ, H, e⟩ := exists_eigenvector_of_commute φ hS c (h0 ∘ comap_subtype_eq_top.1)
   convert e; contrapose H; exact iInf_le_of_le ‹_› (iSup₂_le fun n _ ↦ n.rec bot_le
     fun _ i _ ↦ (by simpa [*] using i ·))
-
-/-- Let Φ map words to endomorphisms of a finite-dimensional space, k algebraically closed, with
-Φ[s]Φ(L) = Φ(Ls), the Φ[s] commuting, without joint eigenvector of eigenvalues η_s. Then
-some finitely supported (c_L) has ∑ c_L ∏_{s∈L} η_s = 1 and ∑ c_L Φ(L) = 0. -/
-lemma exists_words_comb_eq_zero {ι} [Module.Finite k W] (Φ : _ → End k W) (m : ∀ s L, Φ [s] * Φ L =
-  Φ (L ++ [s]))
-  (c : ∀ s t, Commute (Φ [s]) (Φ [t])) {η : ι → k} (h : ∀ x, (∀ s, Φ [s] x = η s • x) → x = 0) :
-  ∃ c : _ →₀ k, c.sum (fun L a ↦ a * (L.map η).prod) = 1 ∧ c.sum (fun L a ↦ a • Φ L) = 0 := by
-  obtain ⟨⟨z, x⟩, hx, _, H⟩ := exists_eigenvector_of_functional' (fun s ↦ mulLeft _ (η s, Φ [s]))
-    (S := span _ (.range fun L ↦ ((List.map η L).prod, Φ L))) (fun _ ↦ mapsTo_span
-    (by simp_all; grind)) (by simp [(c ..).left_comm, field]) (fst ..)
-    (one_ne_zero <| · (subset_span ⟨[], rfl⟩)) (by tauto)
-  have := smul_mem _ z⁻¹ hx; simp_all [(LinearMap.ext (h _ fun _ ↦ congr($(H _).2 ·)) : x = 0),
-    mem_span_range_iff_exists_finsupp, Finsupp.sum, ← prod_mk_sum]
 
 /-- A representation of a commutative monoid on a non-zero finite-dimensional space over an
 algebraically closed field has a common eigenvector, and its eigenvalues form a character. -/

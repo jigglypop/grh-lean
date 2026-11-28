@@ -144,16 +144,6 @@ lemma length_ker_le_addVal_det (M : Matrix n n O) (p : O) :
     IsPrincipal.mem_iff_eq_smul_generator] using m
   use (t ·), ⟨⟩, .symm ((smul_eq_iff_eq_inv_smul P).1 (funext ht))
 
-/-- Let O be a discrete valuation ring and Z an O-module of functions Γ → O/p. If n_i·z(q_i) = 0
-for all z in Z, and only z = 0 vanishes at all the finitely many points q_i, then length Z ≤
-v(∏ n_i). -/
-lemma length_le_of_detecting_points {n q : m → _} {Z : Submodule O (Γ → B)} (e : B ≃ₗ[O] QuotSpan p)
-    (h : ∀ z ∈ Z, ∀ i, n i • z (q i) = 0) (h' : ∀ z ∈ Z, (∀ i, z (q i) = 0) → z = 0) :
-    length O Z ≤ addVal O (∏ i, n i : ℕ) := by
-  grw [Nat.cast_prod, ← det_diagonal, ← length_ker_le_addVal_det]
-  apply length_le_of_injective (.restrict (pi ((e.1 ∘ₗ proj ·) ∘ q)) _) <;>
-    simp_all! [funext_iff, Nat.cast_smul_eq_nsmul, ← e.map_smul, disjoint_def, diagonal]
-
 /-- Let O be a discrete valuation ring and aO^n ⊆ L ⊆ O^n, a ≠ 0. There are a square matrix M
 with rows in L and a submodule S of (O/a)^n whose annihilator in O^n is exactly L, with
 v(det M) ≤ length S. -/

@@ -55,9 +55,6 @@ lemma eq_C_of_toLaurent_eq {k : Type} [CommRing k] (P Q : k[X]) (h : toLaurent P
 variable {k M : Type} [CommRing k] [AddCommGroup M] [Module k M] [Module kᵐᵒᵖ M] [IsCentralScalar k
   M] {R : CommRingCat} [Algebra R k] {Z W : Over (Spec R)} {A B : CommAlg k} (c : W ⟶ Z)
 
-lemma fst_surjective_and_kerIdeal_sq : (@fst k M).Surjective ∧ kerIdeal k M ^ 2 = ⊥ :=
-  ⟨fst_surjective, by simp⟩
-
 /-- The k-algebra homomorphism k ⊕ M → k from the trivial square-zero extension, sending (a, m)
 to a. -/
 def SqZeroExt.fst := ofHom (fstHom k k M)

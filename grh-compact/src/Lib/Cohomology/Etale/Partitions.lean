@@ -68,13 +68,6 @@ end IsCohomDense
 
 variable {C : _} [Category C] {F : AbFunctor C} {Y : _} {n X K W}
 
-lemma H.map_map (u : X ⟶ Y) (v : Y ⟶ K) x : map F (freeAb.map u) n (map F (freeAb.map v) n x) =
-  map F (freeAb.map (u ≫ v)) n x := by simp [map]
-
-lemma IsCohomDense.isCohomEquiv_of_fromPreimage {u : X ⟶ Y} (d : IsCohomDense F W) (h :
-  IsCohomEquiv F (freeAb.map (W.fromPreimage u))) : IsCohomEquiv F (freeAb.map u) := by grind
-  [h.comp_iff.2 d.isCohomEquiv, W.fromPreimage_ι, (d.preimage u).isCohomEquiv.comp_iff]
-
 open Function Ideal IsCohomDense RingHom H
 
 attribute [local simp] bijective_iff_existsUnique ExistsUnique subsingleton_of_zero_eq_one

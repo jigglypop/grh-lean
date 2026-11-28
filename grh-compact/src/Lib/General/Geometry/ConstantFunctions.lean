@@ -1,4 +1,4 @@
-import Lib.General.Algebra.TangentNakayama
+import Lib.General.Analysis.ZpowSum
 import Lib.Shimura.AbelianScheme.KernelRing
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
@@ -29,24 +29,6 @@ lemma exists_ideal_le_ker_iff_factors {S} [CommRing S] {X Z} i [@IsClosedImmersi
   (· ≫ e.2 ≫ fst ..) (by grind [condition]), (⟨lift _ _ ·.choose_spec ≫ e.1, by grind [lift_snd]⟩)⟩⟩
 
 open GrothendieckTopology Sheaf Precoverage CartesianMonoidalCategory AddGrpObj
-
-/-- Descent: let R relate T-points x of W to y of A, be stable under pull-back and subtraction,
-and total on an fpqc cover of A. A homomorphism f : W → B killing points related to 0 gives
-a homomorphism F with F(y) = f(x) whenever R(x,y). -/
-lemma exists_hom_of_rel {S} {A B W : Over S} [AddObj A] [AddObj B] [AddObj W] (f : W ⟶ B)
-  [IsAdditive f] (R : ∀ {T}, (T ⟶ W) → (T ⟶ A) → _) (nat : ∀ {T' T x y} a, @R T x y →
-  @R T' (a ≫ x) (a ≫
-  y)) (sub : ∀ {T x y x' y'}, @R T x y → R x' y' → R (x - x') (y - y')) (ker : ∀ {T} x, @R T x 0 → x
-  ≫ f = 0) P (hP : P ∈ AlgebraicGeometry.Scheme.fpqcPrecoverage A.left) (h : ∀ Z g, @P Z g → ∃ x,
-  R x ((Over.mk (g ≫ _)).homMk g)) : ∃ F, IsAdditive F ∧ ∀ T x y, @R T x y → y ≫ F = x ≫ f := by
-  have hP := le_canonical _ _ ((mem_over_iff _ ⟨(∃ x, @R · x ·), by tauto⟩).2 (
-  mem_toGrothendieck_iff_of_isStableUnderComposition.2 ⟨_, hP, (⟨_, _, 𝟙 _, h · · ·, rfl⟩)⟩))
-  have {T} x y z a b := ker _ (by simpa using @sub T x y z y a b)
-  refine (isSheaf_yoneda_obj B _ hP (fun _ _ ↦ (·.choose ≫ f)) fun _ ↦ ?_).exists.imp fun F (_ :
-    ∀ _, _) ↦ ⟨isAdditive_of_universal (((isSheaf_yoneda_obj _).isSeparated _ (intersection_covering
-    _ (pullback_stable _ (SemiCartesianMonoidalCategory.fst .. + SemiCartesianMonoidalCategory.snd
-    ..) hP) (pullback_stable _ (SemiCartesianMonoidalCategory.snd ..) hP))).ext fun _ _ ⟨⟨_, a⟩,
-    _, b⟩ ↦ have := sub a b; ?_), ?_⟩ <;> clear sub <;> simp_all <;> grind [comp_add, sub_comp]
 
 open PointFn Scheme.Hom AddMonObj
 

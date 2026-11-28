@@ -63,18 +63,6 @@ lemma Space.finite_levelSpace : Module.Finite ℂ (levelSpace (V.formRep e) K) :
     by simpa [(congr($h ⟨a, ha⟩) : F _ = 0), y.rat_mul, *, y.3 he.1.2, inv_mul_eq_div] using
         m M y.isBoundedMeasurable k a⁻¹)
 
-/-- Let e be a cusp kernel on G_∞. If F is automorphic and x ↦ e(x)F(gx) is integrable on G_∞
-for every g, then R(e)F is a form of type e; in particular it is bounded. -/
-lemma Space.isForm_realConv : V.IsAutomorphic F → (∀ g, Integrable fun x ↦ e x * F (g * (x, 1))) →
-    V.IsForm e (realConv e F) | ⟨c, r, K, l⟩, ht => have := finite_levelSpace he
-  have m g t : MeasurableSet {x | ‖F (g * (x, 1))‖ ≤ t} := by measurability
-  (by refine ((Submodule.subtype _ ∘ₗ (levelSpace (V.formRep e)
-    K).subtype).range.closed_of_finiteDimensional.mem_of_tendsto (tendsto_pi_nhds.2 (.congr ?_ <|
-    AECover.integral_tendsto_of_countably_generated (l := .atTop) ⟨.of_forall (by aesop), m ·⟩ (ht
-    _))) (.of_forall fun t ↦ exists_form_eq_realConv K ⟨c.stronglyMeasurable.indicator
-    (c.norm.measurable (measurableSet_Iic (a := t))), |t|, ?_⟩ ?_ ?_ he.1)).elim (·.1.2 |> ·.subst)
-    <;> simp +contextual [realConv, indicator, *, apply_ite, ← integral_indicator]; grind)
-
 omit he
 
 /-- Poincaré series: let e be a kernel on G_∞, c right invariant under an open K ⊆ G_f, and ∑_Γ

@@ -67,9 +67,6 @@ lemma glOp_mem_polyDegreeLE : P ∈ polyDegreeLE j → j + η a ≤ i + η b →
 all elements of G of degree at most j. -/
 abbrev perpInDegree j G := (@polyDegreeLE ι j ⊓ G)ᗮ ⊓ polyDegreeLE j
 
-lemma eq_zero_of_mem_perpInDegree (h : P ∈ perpInDegree j N) : P ∈ N → P = 0 := by simpa using
-  (h.1 P ⟨h.2, ·⟩)
-
 /-- Fischer decomposition: let G contain the polynomials of degree ≤ j−1 and the row-action images
 of those of degree ≤ j−2. If P of degree ≤ j is orthogonal to G in degree ≤ j, then the Laplacian
 `FockDualPair.fockLaplacian` a b of P vanishes whenever ε_a ≠ ε_b. -/
@@ -83,19 +80,6 @@ lemma fockLaplacian_eq_zero (ih : ∀ k < j, polyDegreeLE k ≤ G) (h : P ∈ pe
     sum_filter, sum_inner, ← sum_neg_distrib]; congr! 1; split; simp_all [glOp, -s]; rw [h.1]
   all_goals simp <;> grind [glOp_mem_polyDegreeLE, units_natAbs, Units.coe_neg_one, Units.ext_iff,
     IsConcreteLE.le_iff]
-
-/-- Let P be K-highest of weight ν for the oscillator action on rows, Q_ab = Σ ∂_{ac}∂_{bc}P
-over c with σε_aε'_c = +. If no nonzero Q_ab, ε_a ≠ ε_b, is K-highest of weight ν − e_a +
-e_b, all these Q_ab vanish. -/
-lemma fockLaplacian_eq_zero_of_isKHighest (W : l.IsKHighest T.oscRows ν P) (H : ∀ a b, ε a ≠ ε b →
-  l.IsKHighest T.oscRows (ν + single a 1 - single b 1) (T.fockLaplacian a b P) →
-  T.fockLaplacian a b P = 0) : T.IsRowHarmonic P :=
-  have C x z a b (h : ε x = ε z) : T.oscRows.E x z (T.fockLaplacian a b P) = T.fockLaplacian a b
-    (T.oscRows.E x z P) + ite (z = a) (T.fockLaplacian x b P) 0 - ite (b = x) (T.fockLaplacian a z
-    P) 0 := by simp +contextual [oscRows, h, glOp, canonical_commutation, -raiseOp, -lowerOp,
-    -zsmul_eq_mul, apply_ite (raiseOp ..), apply_ite (lowerOp ..), sum_comm (t := univ)]; abel
-  Prod.forall'.1 (Finite.int_weight_induction (fun i ↦ l i.2 - l i.1) fun i m o ↦
-    H _ _ o (by simp_all [add_smul, sub_smul, -fockLaplacian, -H]; grind))
 
 lemma mapsTo_perpInDegree (h : ε a = ε b) (S : N ≤ G.comap (T.oscRows.E b a)) :
   Set.MapsTo (T.oscRows.E a b) (perpInDegree j G) (perpInDegree j N) :=

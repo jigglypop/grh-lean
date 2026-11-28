@@ -97,53 +97,10 @@ def TorsionCoeff.tateAction (M : TorsionCoeff g) :=
 variable {C'} [Category C'] (K : TorsionCoeff g) (φ : C' ⥤ C) (M' : TorsionCoeff (φ ⋙ g)) (T :
   TotalH (φ ⋙ K.F) M'.F) [HasFlatValues F]
 
-lemma TorsionCoeff.tateGen_comp_tateAction y : pullbackAlong (tensorPoint (tateGen g) S') (.comp
-  (.map _ y) K.tateAction.toTotalH) = y := by erw [← TotalH.comp_assoc_of_sq (y.naturality _),
-  y.map_id, homClass_comp_of, Function.surjInv_eq (f := H.map ..), y.comp_id]
-
-/-- For coefficients K along g and M' along g∘φ, every class T in total Ext(K∘φ, M') commutes
-with the actions `TorsionCoeff.tateAction` of the Tate module: T∘μ_K = μ_{M'}∘(T⊗1). -/
-lemma TorsionCoeff.tateAction_comm : mapThenComp (restrictAlong φ) T K.tateAction.toTotalH =
-  .comp (.map _ T) M'.tateAction.toTotalH := (isCohomEquiv_tateGen (S' := φ ⋙ _)
-  (fun _ ↦ K.killed _) M'.zariski_descent).bijective_totalH.1 (by simpa only [map_comp_assoc,
-  map_homClass, id_comp, tateGen_comp_tateAction, CategoryTheory.Functor.map_id] using!
-  congr((TotalH.map (restrictAlong φ) $(K.tateGen_comp_tateAction (.homClass (𝟙 _)))).comp T))
-
 /-- For S flat, ξ in total Ext(P, T), T the Tate module: y ↦ y·ξ from total Ext(S, M) to Ext(S ⊗
 P, M), composing S ⊗ ξ, y ⊗ T, `TorsionCoeff.tateAction`. -/
 def TorsionCoeff.mulClass {S P : AbFunctor C} (M : TorsionCoeff g) [HasFlatValues S] (ξ : TotalH P
   _) := (ξ.map (abTensor S)).comp.comp (mapThenComp (abTensor.flip _) M.tateAction.toTotalH)
-
-lemma TorsionCoeff.mulClass_naturality {C C'} [Category C] [Category C'] {ℓ A} [CommRing A] {g :
-  C ⥤ TestOver A} [u : InvertsPrime A ℓ] {S P : AbFunctor C} (K : TorsionCoeff g) (φ : C' ⥤ C) (M' :
-  TorsionCoeff (φ ⋙ g)) (T : TotalH (φ ⋙ K.F) M'.F) [HasFlatValues S] ξ y : mapThenComp
-  (restrictAlong φ) T (K.mulClass ξ y) = M'.mulClass (S := φ ⋙ S) (P := φ ⋙ P) (.map (restrictAlong
-  φ) ξ) (mapThenComp (restrictAlong φ) T y) := .trans (by erw [map_comp_assoc, map_comp_assoc,
-  K.tateAction_comm, TotalH.map_map, TotalH.map_map (abTensor.flip _),
-  ξ.map_map (restrictAlong φ) _, TotalH.map_map (restrictAlong φ)]; rfl)
-  (congrArg _ (map_comp_assoc ..)).symm
-
-/-- Let ξ be a class in H² with values in the Tate module, relative to the locus where J is the
-unit ideal. If a, a': S' → S (S, S' flat) agree wherever J_c = 0, then (a^*y)·ξ = (a'⊗1)^*(y·ξ)
-for every class y. -/
-lemma Theory.mulClass_congr_of_eq_on_zeros {S S' : AbFunctor C} [HasFlatValues S] [HasFlatValues S']
-  (Θ : Theory g) (J : IdealFamily (ringOf g)) (ξ : H (relFreeAb J.topLocus) _ 2)
-  {a a' : S' ⟶ S} (h : ∀ c, J.I c = ⊥ → a c = a' c) y : Θ.mulClass ξ.toTotalH (pullbackAlong a y) =
-  pullbackAlong (abTensor.map a' _) (Θ.mulClass ξ.toTotalH y) :=
-  have r {N} [HasFlatValues N] ξ : ∃ w, ∀ S [HasFlatValues S] z, (z.map (abTensor.flip N)).comp w =
-    Θ.mulClass (S := S) (.of _ 2 ξ) z := (exists_tensor_class ξ).imp' _ fun _ k S _ z ↦ by
-    erw [comp_assoc_of_sq ((k C (𝟭 C) S).1 ..), (k ..).2.1, TotalH.map_id]; rfl
-  have ⟨w, r⟩ := (isCohomEquiv_quotient_of_acyclic ((kerComplex_shortExact fun _ ↦
-    Quot.mk_surjective).map_of_exact (abTensor.flip _)) (cohomology_eq_zero_of_locallyZero fun c t ↦
-    t.induction_on (by simp) (fun s p ↦ (Θ.zariski_descent (Θ.isLocallyEverything_ker_toZerosCoeff
-    J)).of_preimage_le (pointMap s) fun b f ↦ Or.rec (congr($(·) ⊗ₜ _).trans (by simp))
-    fun q ↦ congr(_ ⊗ₜ $(relFreeAb.mem_of_mk_mem ⊥ (fun _ ↦ relFreeAb.mk_eq_zero q) _)).trans
-    (by simp)) fun _ _ ↦ add_mem)).bijective_totalH.2.exists.1 (r ξ)
-  by simpa only [← r, map_comp_assoc, map_homClass] using! congr(TotalH.comp (.map (abTensor.flip
-    _) $(((Θ.isCohomDense_botLocus J).isCohomEquiv_of_bijective_on
-    fun c k ↦ (Equiv.subtypeUnivEquiv (by simp [h c k])).bijective).bijective_totalH.1
-    (((homClass_comp_homClass_comp ..).congr (homClass_comp_homClass_comp ..)).2 (congrArg
-    ((y.comp (.homClass _)).pullbackAlong ·) (sub_eq_zero.1 (kerComplex (a - a')).zero))))) w)
 
 /-- The equivalence relation (1 + uv)v' = v(1 + u'v') on pairs (u, v) in B × B: equality of the
 points (1 + uv : v) of the projective line. -/
@@ -206,28 +163,8 @@ def projLine.affinePt : projLine B := ⟨⟦(x - 1, 1)⟧⟩
 lemma projLine.map_affinePt : projLine.map f (affinePt x) =
   affinePt (f x) := by simp [affinePt, projLine]
 
-lemma projLine.isUnit_unimodularRow_affinePt_iff {x : B} : IsUnit (unimodularRow (affinePt x)).1 ↔
-  IsUnit x := have ⟨_, k⟩ := exists_unit_smul_unimodularRow (x - 1, 1)
-  by simpa using! congr(IsUnit $k.1).symm
-
 lemma projLine.affinePt_injective : (@affinePt B).Injective :=
   fun _ _ ↦ by simp [affinePt, projLine, projLineSetoid, Quotient.eq]
-
-lemma projLine.affinePt_eq_map x (h : f (unimodularRow q).1 = f (unimodularRow q).2 * x) : affinePt
-  x = projLine.map f q := congr(⟨$(q.1.out_eq ▸ Quot.sound (by grind [unimodularRow] : _ = _))⟩)
-
-lemma projLine.isUnit_unimodularRow_map (h : IsUnit (f (unimodularRow q).1)) : IsUnit (unimodularRow
-  (projLine.map f q)).1 := (IsUnit.mul_iff.1 (congr($(unimodularRow_map ..).1).subst h)).2
-
-/-- The subfunctor of the projective line of points whose row has a unit as first coordinate:
-the complement of (0 : 1). -/
-def projLine.affineChart : Subfunctor projLine :=
-  ⟨fun _ ↦ {q | IsUnit (unimodularRow q).1}, (isUnit_unimodularRow_map · · ∘ .map _)⟩
-
-/-- The section of the projective line along g whose value at every object c is the base point
-(1 : 1) over the ring g(c). -/
-def projLine.basePt : (projLineAlong g).sections :=
-  ⟨fun _ ↦ affinePt 1, fun _ ↦ by simp [map_affinePt]⟩
 
 /-- The 1-cocycle from ℤ[P¹] to G_m along g sending a morphism f and a point q to the transition
 unit `projLine.rowUnit` of the chosen rows. -/
@@ -251,45 +188,6 @@ def etaHomClass := TorsionCoeff.etaTensor.1 C g
 
 variable {g : C ⥤ TestOver A} {Y : C ⥤ Type 1} (M : TorsionCoeff g)
 
-/-- For a section q of a set-valued functor Y, the morphism from the constant functor ℤ = ℤ[pt]
-to ℤ[Y] sending the generator at c to [q(c)]. -/
-abbrev freeAbSectionMap (q : Y.sections) := freeAb.map (sectionMap q)
-
-lemma map_restrictAlong_etaClass {C C'} [Category C] [Category C'] {A} [CommRing A] {g :
-  C ⥤ TestOver A} (φ : C' ⥤ C) : TotalH.map (restrictAlong φ) (etaClass g).toTotalH =
-  (etaClass (φ ⋙ g)).toTotalH := by simp -dsimp [etaClass]; rfl
-
-lemma map_etaClass_eq_zero_of_coboundary (b : freeAb Y ⟶ _) (u : ∀ _ _, _) (h : ∀ c d f x,
-  (_ ⋙ Gm).map f (u c x) = (projLine.cocycle g).component f (b c (.of x)) + u d (Y.map f x)) :
-  H.map _ b 2 (etaClass g) = 0 := (freeAb.hom_ext (by aesop) : b = freeAb.desc (fun c x ↦
-  (-u c x, b c (.of x))) (by intros; simp_all [Cocycle.extension]; exact (b.naturality_apply
-  _ (.of _))) ≫ (projLine.cocycle g).extension.g) ▸ by simp [etaClass, ↓H.map_comp, H.map]
-
-lemma comp_etaClass_eq_zero_of_isUnit (b : Y ⟶ projLineAlong g) (h : ∀ c x,
-  IsUnit (projLine.unimodularRow (b c x)).1) :
-  pullbackAlong (freeAb.map b) (etaClass g).toTotalH = 0 := by rw [homClass_comp_of,
-  map_etaClass_eq_zero_of_coboundary _ (⟨h · · |>.unit⟩) fun _ _ _ _ ↦ Gm.ext.2
-  (congr($(projLine.unimodularRow_map ..).1).trans (b.naturality_apply .. ▸ rfl)), map_zero]
-
-/-- For sections q, q' of P¹ along g there are compatible ideals J_c, with q = q' wherever J_c =
-0, such that q^*η + q'^*η (η = `etaClass`) comes from H² relative to the locus where
-J is the unit ideal. -/
-lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : ∃ J : IdealFamily
-  (ringOf g), (∀ c, J.I c = ⊥ → q.1 c = q'.1 c) ∧ ∃ ξ, pullbackAlong (relFreeAb.π J.topLocus)
-  (.of _ 2 ξ) = pullbackAlong (freeAbSectionMap q + freeAbSectionMap q') (etaClass g).toTotalH :=
-  let D c :=
-    (· - ·).uncurry (projLine.unimodularRow (q.1 c) * (projLine.unimodularRow (q'.1 c)).swap)
-  have h c d f : (ringOf g).map f (D c) =
-    ((projLine.cocycle g).component f (.of (q.1 c) + .of (q'.1 c))).1.1 * D d := by
-    have := projLine.unimodularRow_map ((ringOf g).map f)
-    simp_all -dsimp [D, Function.uncurry, Prod.ext_iff, ← q.2 f, ← q'.2 f]
-    exact .trans (by ring!) (mul_rotate ..)
-  ⟨⟨(span {D ·}), by simp_all [span_singleton_mul_left_unit]⟩, fun _ k ↦
-    congr(⟨$(Quotient.out_equiv_out.1 (sub_eq_zero.1 (span_singleton_eq_bot.1 k)))⟩), .imp
-    (by simp [homClass_comp_of]; tauto) (((LongExactSeq.contravariant (relFreeAb.shortExact _).2
-    _).exact_f_g 2 _).1 ((H.map_comp ..).symm.trans (map_etaClass_eq_zero_of_coboundary _ (fun _ x ↦
-    ⟨(span_singleton_eq_top.1 x.2).unit⟩) (by simp [Gm.ext]; tauto))))⟩
-
 /-- The homomorphism sending b: ℤ[pt] → ℤ[P¹] to the class in Ext²(M, M) given by M ⊗ b, then M
 ⊗ η, then the action `TorsionCoeff.tateAction` of the Tate module. -/
 @[irreducible] def TorsionCoeff.etaAt (M : TorsionCoeff g) :
@@ -297,31 +195,8 @@ lemma exists_etaClass_supported_diagonal (q q' : (projLineAlong g).sections) : �
   (fun b ↦ H.map _ (tensorPoint b _) 2 ((etaHomClass g _).comp M.tateAction rfl)) fun a b ↦ by
   simp [H.map, ← Ext.add_comp, ← Ext.mk₀_add]; congr; ext; apply tmul_add
 
-lemma TorsionCoeff.comp_etaAt b y : TotalH.comp y (M.etaAt b).toTotalH = pullbackAlong
-  (tensorPoint b S') (TotalH.comp (etaHomClass g S').toTotalH (mapThenComp (abTensor.flip _)
-  M.tateAction.toTotalH y)) := by erw [etaAt, ← TotalH.comp_assoc_of_sq ((etaTensor.2 ..).1 ..),
-  ← TotalH.comp_assoc_of_sq (y.naturality _), y.map_id, comp_of, homClass_comp_of]; rfl
-
-lemma TorsionCoeff.etaAt_naturality (M' : TorsionCoeff (φ ⋙ g)) (T : TotalH (φ ⋙ M.F) M'.F) b :
-    mapThenComp (restrictAlong φ) T (M.etaAt b).toTotalH =
-  TotalH.comp T (M'.etaAt (φ.whiskerLeft b)).toTotalH := by
-  erw [comp_etaAt, ← M.tateAction_comm φ, etaAt, Ext.toTotalH, ← homClass_comp_of, ← comp_of,
-    map_comp_assoc, map_comp_assoc, map_homClass, (etaTensor.2 ..).2.2]; rfl
-
 variable {A : Type} [CommRing A] {g : C ⥤ TestOver A} {S : AbFunctor C} [InvertsPrime A ℓ] (M :
   TorsionCoeff g) [HasFlatValues S] {P : AbFunctor C}
-
-lemma TorsionCoeff.mulClass_eq_comp_etaAt (ξ : TotalH P _) ρ {b} (e : pullbackAlong ρ ξ =
-  pullbackAlong b (etaClass g).toTotalH) y :
-  pullbackAlong (tensorPoint ρ S) (M.mulClass ξ y) = TotalH.comp y (M.etaAt b).toTotalH := by
-  erw [comp_etaAt, (etaTensor.2 ..).2.1, map_restrictAlong_etaClass, TotalH.map_of]
-  simpa [mulClass, map_comp_assoc,
-    homClass_comp_homClass_comp] using! congr(pullbackAlong (tensorPoint (𝟙 _) S) (M.mulClass $e y))
-
-lemma TorsionCoeff.comp_etaAt_basePt y :
-  TotalH.comp (M := S) y (M.etaAt (freeAbSectionMap (projLine.basePt g))).toTotalH = 0 := by
-  rw [← M.mulClass_eq_comp_etaAt _ _ id_comp, comp_etaClass_eq_zero_of_isUnit] <;> simp -dsimp
-    [mulClass, projLine.basePt, sectionMap, projLine.isUnit_unimodularRow_affinePt_iff]
 
 /-- On the category of points of P¹ along g, the class in Ext²(M, M) of multiplication by η =
 `etaClass` at the tautological point. -/
@@ -336,6 +211,3 @@ def TorsionCoeff.lineBasis i : H (restrictAlong (elementsProj _) M.F)
 total Ext(S, M) to total Ext of the pull-backs to P¹ is bijective. -/
 def TorsionCoeff.HasLineFormula := ∀ S, IsLerayHirschBasis M.lineBasis S
 
-lemma TorsionCoeff.map_etaAt_onElements X b : TotalH.map (restrictAlong (elementsProj X))
-  (M.etaAt b).toTotalH = (M.onElements.etaAt ((elementsProj X).whiskerLeft b)).toTotalH :=
-  (comp_id.congr id_comp).1 (etaAt_naturality _ _ (.onElements _) ..)

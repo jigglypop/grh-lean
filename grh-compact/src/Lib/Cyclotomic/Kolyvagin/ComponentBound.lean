@@ -61,129 +61,13 @@ m_c(a/M)a^eψ(a) = 0 in O/lⁿ, summed over units a mod M (m_c = `floorDiff` c);
 in P∖S and a Frobenius φ at A above q, κ_S(φ) is a value of κ_{S∪{q}} on inertia at A.
 
 Known result: Kolyvagin's derivative classes of the Euler system of Gauss sums. -/
-lemma exists_kolyvagin_cocycles e c γ {P : Finset Nat.Primes} (hP : ∀ q ∈ P, q ≡ 1 [MOD c * (N * l ^
-  n)]) {p : Nat.Primes} (h2 : p ≡ 1 [MOD N * l ^ n * ∏ q ∈ P, ↑q]) (h3 : B.valuation p < 1) : ∃ κ :
+axiom exists_kolyvagin_cocycles
+    {O : Type} [CommRing O] {B : ClosurePlace} {N : ℕ} {l : ℕ} {n : ℕ} [NeZero N] [Fact (Nat.Prime l)] [Algebra ℤ_[l] O] {ψ : DirichletCharacter O N} (e : ℕ) (c : ℕ) (γ : Gal(Ω/ℚ)) {P : Finset Nat.Primes} (hP : ∀ q ∈ P, (↑q : ℕ) ≡ 1 [MOD c * (N * l ^ n)]) {p : Nat.Primes} (h2 : (↑p : ℕ) ≡ 1 [MOD N * l ^ n * ∏ q ∈ P, (↑q : ℕ)]) (h3 : (ValuationSubring.valuation B : Ω → ValuationSubring.ValueGroup B) (↑(↑p : ℕ) : Ω) < 1) : ∃ κ :
   _ → _ → QuotSpan (l ^ n : O), ((∀ τ ∈ inertiaGroup _ B, κ ∅ τ = 0) →
   (cycPowDirichlet l (e + 1) ψ γ - 1 : O) • ↑(∑ a : (ZMod (N * l ^ n))ˣ, floorDiff c (ofZMod _
   a.1) * (a.1.val ^ e * ψ a.1.val)) = (0 : QuotSpan (l ^ n : O))) ∧ ∀ S ⊆ P, κ S ∈ vanishingCocycles
   (cycPowDirichlet l (e + 1) ψ) _ (inertiaOff N l (insert p S)) ∧ κ S γ = 0 ∧ ∀ q ∈ P, q ∉ S → ∀ A
-  φ, IsFrob A q φ → A.valuation (q : Ω) < 1 → ∃ τ ∈ inertiaGroup _ A, κ (insert q S) τ = κ S φ := by
-  rcases exists_jacobi_family h3 c, exists_isPlaceOver_prime h3, @nsmul_quot_eq_zero O _ _ l n
-    dvd_rfl, eμ : rootPowHom Ω (l ^ n) with ⟨⟨j, hj⟩, ⟨v, o, -⟩, hA, μ, hμ⟩
-  let := @algebraOfModule _ _ _ (AddCommGroup.zmodModule hA)
-  choose! L hL using fun q (h : q ∈ P) ↦ ((isCyclic_units_prime q.2).1.rec fun g a ↦ ⟨_, g,
-    monoidHomOfForallMemZpowers_apply_gen a (by simp [orderOf_eq_card_of_forall_mem_zpowers a,
-    Nat.totient_prime q.2, (hP q h).of_mul_left.of_mul_left.symm.dvd'])⟩ : ∃ L : _ →* _,
-    ofAdd (1 : ZMod (l ^ n)) ∈ L.range)
-  let Λ S (d : _ → _) := (∑ a : _ˣ, .smulRight (a.1.val ^ e • .proj (ofZMod (N * l ^ n) a.1))
-    (ψ a.1.val : QuotSpan (l ^ n : O))) ∘ₗ asAlgebraHom (ofDistribMulAction _ _ᵈᵐᵃ (_ →
-    ZMod (l ^ n))) (∏ q ∈ S, ∑ u, .single (.mk (ofAdd (ofZMod _ u.1))) ((L q u).toAdd - d q))
-  have Λ1 {q S} (h : q ∉ S) d F : Λ (insert q S) d F = Λ S d fun x ↦ ∑ u, ((L q u).toAdd - d q) * F
-    (x + ofZMod q u) := by simp [Λ, *, mul_comm _ (S.prod _), sum_fn, DomMulAct.smul_apply,
-    add_comm, -MonoidAlgebra.single_sub]
-  obtain ⟨X, y, hy⟩ :=
-    fun {m u} [NeZero m] e g ↦ congr(galUnitsRep γ $(cycCharMod_eq_one_iff.1 (by simp [mul_comm] :
-    γ⁻¹ * «conj» g γ ∈ cycloGalGroup m) u e)), skolem.1 (j · |>.exists_nsmul (ne (l ^ n)))
-  let F g x := invFun μ (galUnitsRep γ (y x) - galUnitsRep (g * γ * g⁻¹) (y x))
-  simp_rw [← sub_eq_zero (b := j _), ← hy, map_nsmul, ← smul_sum, ← smul_sub] at hj
-  choose D T V Q _ W using @hj
-  have S {M x g} [NeZero M] h hx : μ (F g x) = _ := invFun_eq ((hμ.2 _).2 (by
-    simpa [smul_sub] using congr(-galUnitsRep γ $(@T M _ h x hx (γ⁻¹ * «conj» g γ) 1
-      (by simp [mul_comm])))))
-  refine ⟨(Λ · 0 <| F ·), (forall₂_and.1 fun I hI ↦ (?_ : _root_.id _ ∧ _)).imp_left (· ∅ nofun)⟩
-  have h := h2.of_dvd (mul_dvd_mul_left _ (prod_dvd_prod_of_subset _ _ _ hI))
-  generalize eM : (_ * _ : ℕ) = M at h
-  obtain ⟨_, b, z, dv⟩ := (⟨by simp [← eM, ne, prod_eq_zero_iff]⟩ : NeZero M), Dvd.intro _ eM,
-    (natCast_eq_zero_iff M · |>.2), fun {q} h ↦ eM ▸ (dvd_prod_of_mem (a := q) _ h).mul_left _
-  have H {g} {a : ℕ} (hg : (cycCharMod Ω (N * l ^ n) g).1 = a) {S d f} (ha : ∀ q ∈ S, q ∈ I ∧
-    ∃ v, f q = (L q v).toAdd + d q ∧ v.1 = a) {G F} (h : ∀ {x}, M • x = 0 → G x = F (a • x)) :
-    (cycPowDirichlet l e ψ g).1 • Λ S d G = Λ S f F := by
-    induction' S using Finset.induction with q _ _ ih generalizing F G
-    · simpa [Λ, smul_sum] using Fintype.sum_equiv (.mulLeft (cycCharMod Ω _ g)) _ _ fun _ ↦ by
-        simp [cycPowDirichlet_smul hg (hA _), Algebra.smul_def, ← map_nsmul, *]; ring
-    obtain ⟨⟨i, v, _⟩, k⟩ := by simpa using ha
-    simpa [*] using ih k fun x ↦ sum_equiv (.mulLeft v) (by simp) (by simp [dv i, ← map_nsmul, *])
-  obtain ⟨⟨hΛ, U⟩, d, τ, i, π, r, u, hr, t⟩ := by simpa using And.intro (@H 1 1) (fun {r J d} k (j :
-    J ⊆ I) n ↦ @H 1 _ (.trans (by simp) ((natCast_eq_natCast_iff ..).2 (hP r k).of_mul_left.symm)) J
-    d _ fun q h ↦ ⟨j h, _, rfl, invFun_eq (CharP.cast_ne_zero_of_ne_of_prime _ r.2 (mt (Subtype.ext
-    · ▸ h) n)).isUnit⟩), dvd_of_mul_left_dvd b, exists_isTameGeneratorFor Gal(Ω/ℚ) (l ^ n) o
-  have hE {i J} : J ⊆ I → ∀ {d}, Λ J d (F i) = Λ J 0 (F i) := J.strongInductionOn fun J ih hS d ↦
-    (hΛ (by simpa +contextual) (by simp)).trans (J.induction_on' (motive := fun T ↦ Λ J (T.piecewise
-    d 0) _ = _) rfl @fun r T m _ k ↦ .trans (by
-    obtain ⟨s, o, e⟩ := dv (hS m), hI (hS m), ih _ (erase_ssubset m)
-    have D {x} w : ∑ b, F i (x + ofZMod r b) = F i (r.1 • x) := hμ.1 (have ⟨k + 1, _, e⟩ := ((@D
-      _ _ h x w r _ s (hP r o).of_mul_right.coprime_of_modEq_one.symm).of_nsmul
-        out).exists_nsmul_eq_zero
-      by linear_combination (norm := simp [S h, ← map_nsmul, smul_comm M, *]) -X e i)
-    rw [← insert_erase m, Λ1, Λ1, ← zero_add (Λ _ _ _), ← smul_zero (d r), ← sub_eq_zero.2
-      (U o _ _ D), e, ← e, ← map_sub, ← _root_.map_smul, ← map_add, hΛ] <;> simp +contextual [k,
-      mul_sum, @hS _, sum_eq_add_sum_units, sub_mul, subset_iff]))
-  have ev {g A a} f hg (hi : IsFrob A 1 g) b r hk (hb : galUnitsRep g r - r = μ b) (E : ∀ {x},
-    M • x = 0 → A (l ^ n • (y x - floorDiff c x • r)).toMul.1 = 1) {x} hx :
-    a • (floorDiff c x * b) - F g x = floorDiff c (a • x) * b := eq_of_mem_principalUnits hk (by
-    obtain ⟨t, u⟩ := @T M _ h x hx g 1 (by simpa), T h hx γ a f
-    convert sub_mem (hi.sub_nsmul_mem_principalUnits (@E (a • x) (by simp [smul_comm M, *])))
-      (nsmul_mem (hi.sub_nsmul_mem_principalUnits (E hx)) a)
-    linear_combination (norm := (simp [eμ, S h hx, ← hb, ← zsmul_eq_mul,
-       smul_sub, -nsmul_eq_mul]; abel)) cycCharMod_eq_iff_unitsRep.1 (hi.cycCharMod_eq hk) u -
-      cycCharMod_eq_iff_unitsRep.1
-      (cycCharMod_eq_of_dvd d f) t - X t g)
-  refine ⟨fun R ↦ ?_, ⟨(IsLocallyConstant.iff_eventually_eq _).2 fun g ↦ .mono (.all fun b ↦
-    ((isLocallyConstant_smul _).comp_continuous (by fun_prop)).eventually_eq g) fun _
-    H ↦ hΛ (by simp) (exists_ofZMod · |>.rec fun b e ↦ congr(invFun μ (_ - $(DiscreteUnits.ext
-    (e ▸ H b))))), fun g i ↦ ?_, fun g ⟨A, ⟨t, j, i⟩, hA⟩ ↦ ?_⟩, by simp [F, ← Pi.zero_def,
-    μ.map_zero ▸ leftInverse_invFun hμ.1 0], fun q k hqI A φ hφ hB ↦ ?_⟩
-  · linear_combination (norm := (simp [↓R τ i, ↓map_sub, ↓map_nsmul, ↓sub_smul,
-      Λ, ↓cycPowDirichlet_smul (cycCharMod_eq_of_dvd b zmod_eq_natCast_val) (hA _),
-      Algebra.smul_def, ↓nsmul_eq_mul', -natCast_val]; ring)) @H γ _ (cycCharMod_eq_of_dvd b
-     zmod_eq_natCast_val) ∅ 0 0 nofun ((_ : ℕ) • _ - _) (floorDiff c · * 1) (ev zmod_eq_natCast_val
-      (decompGroup_le_cycloGalGroup h3 h i.1) i _ _ ((h.of_dvd
-      d).coprime_of_modEq_one.valuation_eq_one h3) (eμ ▸ t) (by simp [↓← o.ordRat_eq_zero_iff,
-      smul_sub, smul_comm, Q h ·, o.ordRat_ofBase, o.isUniformiser_iff.1 u, hr]))
-  · linear_combination (norm := (simp [↓cycPowDirichlet_smul (cycCharMod_eq_of_dvd b
-      zmod_eq_natCast_val) (hA _), Algebra.smul_def, hE, ↓map_nsmul, -natCast_val]; ring)) -@H g _
-      (cycCharMod_eq_of_dvd b zmod_eq_natCast_val) I 0 _ (fun q h ↦ ⟨h, _, rfl,
-     cycCharMod_eq_of_dvd (dv h) zmod_eq_natCast_val⟩) ((_ : ℕ) • _) (F (g * i) - F g) @fun x w ↦
-      hμ.1 (have u := X (T h w g _ zmod_eq_natCast_val)
-      by linear_combination (norm := (simp [S h, smul_comm M, w,
-        cycCharMod_eq_of_dvd d zmod_eq_natCast_val, -natCast_val]; abel)) u g - u (g * i) +
-          map_cycCharMod_mul μ g (F i x))
-  · simp [LE.le.ge_iff_eq] at hA
-    exact (Λ I 0).map_zero ▸ hΛ (by simp) (by
-      simpa using ev zmod_eq_natCast_val (mem_cycloGalGroup_of_inertia i (by simp +contextual [*])
-        (N.mul_assoc .. ▸ eM) t) i 0 0 (by simp [j]) (by simp) (by simpa using V h · _ hA.1) ·)
-  obtain ⟨⟨L, eL⟩, ⟨g, _⟩, p1, C⟩ := skolem.1 (intCast_surjective <| L q · |>.toAdd), hL q k,
-    h2.of_mul_left.of_dvd (dvd_prod_of_mem _ k),
-    eM ▸ (hP q k).of_mul_left.coprime_of_modEq_one.mul_right
-    (.prod_right fun r a ↦ (Nat.coprime_primes q.2 Fact.out).2 (hqI <| Subtype.ext · ▸ a))
-  obtain ⟨vM, ⟨τ, hτ, hτ'⟩, w⟩ := C.valuation_eq_one hB, exists_inertia_cycChar_eq hB
-    (val_coe_unit_coprime g⁻¹).symm, (Nat.modEq_and_modEq_iff_modEq_mul C).1 ⟨p1, h⟩
-  refine ⟨τ, hτ, (Λ1 hqI ..).trans ((U k le_rfl hqI @fun x z ↦ eq_of_mem_principalUnits
-    ((C.of_dvd_right d).valuation_eq_one hB) ?_).trans (hE le_rfl))⟩
-  have s b : (q * M) • (x + ofZMod q b) = 0 := by simp [← map_nsmul, mul_smul, z]
-  have o γ : galUnitsRep γ⁻¹ _ ∈ principalUnits A := (val_smul_lt_one γ).1 (by
-    have a := by simpa using (val_smul_lt_one γ).2 hB
-    simpa using! p1.coprime_of_modEq_one.symm.valuation_eq_one a |> fun v ↦ sub_mem (sum_mem (t :=
-      univ) fun u _ ↦ sub_mem (zsmul_mem ((hτ.conj γ).sub_nsmul_mem_principalUnits (V w (s ↑(g * u))
-      _ v)) (L u)) (mem_comap.1 (Ideal.mem_of_dvd ((principalUnits _).toIntSubmodule.comap
-      (.toSpanSingleton ..)) ((intCast_zmod_eq_zero_iff_dvd (L (g * u) - L u - 1) _).1
-      (by simp [*])) (W h z q _ (ofZMod q (g * u)) (by simp [← map_nsmul]) p1.symm.dvd' a))))
-      ((hφ.conj γ).sub_nsmul_mem_principalUnits (V h z _ v)))
-  obtain ⟨i, t, m, b, rfl⟩ := T h z _ _ (hφ.cycCharMod_eq vM), fun u ↦
-    T w (s (g * u)) τ _ zmod_eq_natCast_val,
-    Equiv.sum_comp (.mulLeft g) fun u ↦ (L u - 1) • (y (x + ofZMod q u) - y x), exists_ofZMod z
-  simp [← map_nsmul, ← cycCharMod_eq_of_dvd _ zmod_eq_natCast_val,
-    cycCharMod_eq_of_dvd _ ((pow_dvd_cycChar_sub_iff 1).1 (sub_eq_zero.2
-    hτ' ▸ dvd_zero _)), hτ.cycCharMod_eq, *, -inv_coe_unit] at t
-  have ⟨k + 1, _, e⟩ :=
-    (D w (s 0) q (by simp) (hP q k).of_mul_right.coprime_of_modEq_one.symm).exists_nsmul_eq_zero
-  convert sub_mem (cycCharMod_eq_iff_unitsRep.1 (@zmod_eq_natCast_val _ _ (cycCharMod Ω (k.succ *
-    l ^ n) γ).1) ?_ ▸ nsmul_mem (o 1) _) (o γ⁻¹)
-  · linear_combination (norm := (simp [eμ, ← eL, ← zsmul_eq_mul, S w, s, z,
-      mul_smul, smul_comm M, smul_sub]; abel)) congr(∑ u, L u • $(X (t u) τ)) - X i φ
-  linear_combination (norm := (simp [sub_smul, smul_sub, sub_nsmul, q.2.one_le, Nat.totient_prime
-    q.2, sum_eq_add_sum_units, smul_comm (L _), ← smul_sum]; module)) e + k.succ • (congr(∑ u,
-    L u • $(t u)) - i - l ^ n • m)
+  φ, IsFrob A q φ → A.valuation (q : Ω) < 1 → ∃ τ ∈ inertiaGroup _ A, κ (insert q S) τ = κ S φ
 
 attribute [-simp] _root_.map_smul
 

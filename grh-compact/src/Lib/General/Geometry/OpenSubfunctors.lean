@@ -1,5 +1,5 @@
 import Lib.Cohomology.Hodge.CupProduct
-import Lib.Cohomology.Etale.ClosedClasses
+import Lib.Cohomology.Etale.Partitions
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 
@@ -56,20 +56,11 @@ variable (X) (ι : C ⥤ CommAlg k)
 equal exactly when φ kills J. -/
 class IsSepFunctor where exists_ideal A x y : ∃ J, ∀ B φ, @X.map A B φ x = X.map φ y ↔ J ≤ ker φ.hom
 
-/-- The functor X on k-algebras is separated, and for some k-algebra B and y in X(B) the map h_B
-→ X given by y is onto at every algebra ι(c). -/
-def IsAffinelyCovered X := IsSepFunctor X ∧ ∃ B y,
-  IsPointwiseSurjective (ι.whiskerLeft (@pointMap _ _ X B y))
-
 /-- Every k-algebra B with a map to some ι(c) has a map y : B → ι(c') such that each map B →
 ι(A) is ι(f) ∘ y for some f : c' → A. -/
 class HasCoveringPoints where
   exists_surjective_point B {c} (z : (ι ⋙ reprBy B) c) : ∃ᵉ (c') (y : (ι ⋙ reprBy B) c'),
     IsPointwiseSurjective (pointMap y)
-
-/-- The complement of the diagonal in X × X: pairs of points whose values in every field are
-distinct. -/
-def offDiagonal := @fieldLocus k _ (X ⊗ X) fun _ x ↦ x.1 ≠ x.2
 
 /-- A chart of X: a k-algebra R with finitely many étale coordinates and a point y in X(R) that
 embeds Spec R as an open subfunctor. -/
@@ -91,9 +82,6 @@ abbrev EtaleChart.locus := Subfunctor.range (pointMap a.point)
 instance EtaleChart.mono_pointMap : Mono (pointMap a.point) :=
   mono_of_app_injective (a.injective · |>.comp ULift.down_injective)
 
-lemma EtaleChart.eq_comp_of_map_point_eq {ψ χ} (e : X.map χ a.point = X.map φ (X.map ψ a.point)) :
-  χ = ψ ≫ φ := a.injective _ (by simp [e])
-
 lemma projSpace.span_eq_top_of_isUnit i : IsUnit (v i) → span (range v) = ⊤ :=
   eq_top_of_isUnit_mem _ (by bound)
 
@@ -101,28 +89,14 @@ lemma map_eq_top_iff_fields : I.map φ.hom = ⊤ ↔ ∀ K (ψ : B ⟶ K), IsFie
   ker (φ ≫ ψ).hom := by simpa using ⟨by aesop, (ne_top_iff_exists_maximal.not_right.2
   fun ⟨m, _, l⟩ ↦ · _ (ofHom (mkₐ ..)) (Quotient.field m).toIsField (map_mk_eq_bot_of_le l))⟩
 
-lemma IsOpenSub.fieldLocus_le : IsOpenSub V → fieldLocus V ≤ V := (· · · |>.elim fun _ h e ↦ by
-  simpa +contextual [↓map_eq_top_iff_fields, (h ..).1 (e ..)] using h _ (𝟙 _))
-
-lemma IsOpenSub.exists_basicOpen (h : IsOpenSub V) x (k : IsField B) (e : X.map φ x ∈ V B) : ∃ f,
-  φ f ≠ 0 ∧ ∀ B ψ, IsUnit (ψ f) → X.map ψ x ∈ V B := (h A x).elim fun I _ ↦ (not_subset.1
-  (by aesop : ¬I ≤ ker φ.hom)).imp (by aesop (add safe [eq_top_of_isUnit_mem, mem_map_of_mem]))
-
 lemma isOpenSub_fieldLocus (h : ∀ A x, ∃ J, ∀ K φ, IsField K.1 →
   (P K (@X.map A K φ x) ↔ ¬J ≤ ker φ.hom)) :
   IsOpenSub (fieldLocus P) := by peel 3 h; simp_all [fieldLocus, map_eq_top_iff_fields, ↓← this]
-
-lemma IsOpenSub.mem_of_isSquareZero (h : IsOpenSub V) (s : IsSquareZero φ) x : X.map φ x ∈ V B →
-  x ∈ V A := (h A x).elim
-  fun I h _ ↦ by simpa [← s.2 ▸ I.sup_pow_eq_top (by simp_all [IsSquareZero])] using h _ (𝟙 _)
 
 lemma IsOpenSub.inf {W} (h : IsOpenSub V) (h' : IsOpenSub W) : IsOpenSub (V ⊓ W) := fun _ x ↦
   (h _ x).elim fun I _ ↦ (h' _ x).imp' (I * ·) (by simp_all [I.map_mul, ← one_eq_top])
 
 lemma IsOpenSub.preimage (h : IsOpenSub V) u : @IsOpenSub _ _ Y (V.preimage u) := by aesop_cat
-
-lemma IsOpenSub.whisker_restrictAlg {E} [CommRing E] [Algebra k E] (h : IsOpenSub V) :
-  IsOpenSub (V.whisker (restrictAlg k E)) := fun _ x ↦ (h _ x).imp fun _ H _ _ ↦ H _ _
 
 @[simp] lemma map_map_structureMap z : X.map φ (X.map structureMap z) = X.map structureMap z :=
   X.map_comp_apply .. ▸ by rcongr
@@ -132,21 +106,6 @@ lemma isOpenSub_offPoints [IsSepFunctor X] {s : Set _} [Finite s] :
   choose J _ using (IsSepFunctor.exists_ideal _ x <| X.map structureMap ·)
   use s.toFinite.toFinset.inf J, by simp_all [ComesFromPoints, IsField.isDomain,
     (ker_isPrime _).inf_le']
-
-lemma isOpenSub_offDiagonal [IsSepFunctor X] : IsOpenSub (offDiagonal X) :=
-  isOpenSub_fieldLocus fun _ ⟨x, y⟩ ↦ by peel IsSepFunctor.exists_ideal _ x y; tauto
-
-lemma mem_offDiagonal_of_ne [IsSepFunctor X] (k : IsField A) {x y} (e : x ≠ y) : (x,
-  y) ∈ offDiagonal X A := (IsSepFunctor.exists_ideal _ x y).elim fun _ H _ _ _ ↦ let := k.toField
-  (H ..).1.mt (by simpa [LE.le, *] using H _ (𝟙 A))
-
-/-- Let Θ: C → k-algebras and T ⊂ X∘Θ be such that each field point of X lies in an open O with
-O∘Θ ⊂ T. Then for y in X(Θc) and m maximal in Θc, some f ∉ m has y in T wherever f becomes a
-unit. -/
-lemma isLocallyEverything_of_open_cover {Θ : C ⥤ _} {T} (H : ∀ K, IsField K.1 → ∀ x, ∃ O,
-  @IsOpenSub _ _ X O ∧ x ∈ O K ∧ O.whisker Θ ≤ T) : IsLocallyEverything (Θ ⋙ forget₂ ..) T :=
-  fun _ y m _ ↦ have := (Quotient.field m).toIsField
-  (H _ this _).elim fun _ ⟨o, p, _⟩ ↦ (o.exists_basicOpen (ofHom (mkₐ ..)) y this p).imp (by aesop)
 
 variable (d X)
 

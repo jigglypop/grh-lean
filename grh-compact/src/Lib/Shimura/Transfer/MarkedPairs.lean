@@ -22,10 +22,6 @@ lemma isSignedFrame_mul_iff z (h : g ∈ GU E n) : IsSignedFrame (x * g) ℓ ↔
   IsSignedFrame (toFinGL z * x) (ratConj z ℓ) :=
   ⟨(by simpa [mul_assoc] using ·.mul z (inv_mem h)), (by simpa [ratConj] using ·.mul z⁻¹ h)⟩
 
-lemma finsum_countTerm_eq_sum w (h : (countTerm ε f 1).support.Finite) : ∑ᶠ c, countTerm ε f w c =
-  ∑ c ∈ h.toFinset, countTerm ε f 1 c * w c.out.2.1.1.charpoly c.out.2.2 := by
-  convert finsum_eq_sum_of_support_subset .. <;> simp [countTerm] <;> grind
-
 /-- Let P = det(X − y) be separable, J_ν = `eigenReflection` True y ν. For roots μ of Φ_{v₀}P, J_μ
 is a reflection; each reflection J commuting with Φ_{v₀}(y) has a root μ: Φ_{v₀}(y)(J+1) = μ(J+1),
 and J = J_ν iff ν = μ. -/

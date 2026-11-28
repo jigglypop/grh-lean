@@ -90,47 +90,6 @@ end ThetaKernel
 
 open Subgroup MeasureTheory Real Set Classical Metric ComplexConjugate InnerProductSpace
 
-/-- F a form, its type a cusp kernel; a an isotropic adelic matrix, nonzero at each infinite
-place; N the u fixing a, trivial on a^⊥/a. If N ⊆ (g⁻¹Γg ∩ N)K, K compact, and |F(gx) −
-F(g)| ≤ D on K, then |F(g)| ≤ D.
-
-Known result: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular
-forms. -/
-lemma Space.IsForm.norm_le_of_dist_le {E n s} [Field E] [CMType E] [Fintype n] [Nonempty n]
-    {V : Space E n s} {F B e a K g D} (he : IsCuspKernel B e) (hA : aᴴ * (stdForm E s * a) = 0)
-  (z : ∀ w, a.map (evalInf w) ≠ 0) (hK : IsCompact K) (d : ∀ x ∈ K, dist (F (g * x)) (F g) ≤ D) (k :
-  V.IsForm e F) : let N := (dilationGroup (m := n) a).comap (_root_.G.toUnitary.toMonoidHom.prod 1)
-  (∀ u : N, ∃ γ ∈ (V.move g).Γ.subgroupOf N, γ.1 * u ∈ K) → ‖F g‖ ≤ D := by
-  intro N hK'
-  have p γ i x := by simpa [mul_assoc] using k.rat_mul _ (V.mem_move_Γ g (g := γ).1 i) (g * x)
-  have : IsClosed N.carrier := by repeat' first | (intro) | fun_prop | apply_rules only [
-      IsClosed.and, isClosed_eq, isClosed_iInter] | simp [← G.mat.eq_1, ofPred_forall]
-  obtain ⟨c, m, C, b⟩ := k.1.1,
-    isFiniteMeasure_quotMeasure_of_cocompact (G := N) .haar ⟨_, hK.preimage_val, hK'⟩, k.2
-  have := isMulRightInvariant_of_finite_covolume m
-  have u w x y : (x.map (evalInf w))ᴴ * (signMatrix s * .map y (evalInf w)) =
-    (xᴴ * (stdForm E s * y)).map (evalInf w) := by simp [stdForm]; rfl
-  convert (convex_closedBall ..).average_mem isClosed_closedBall (.of_forall (hK' · |>.elim
-    fun γ ⟨i, j⟩ ↦ p _ i _ ▸ d _ j)) (IntegrableOn.of_bound m.1 (by fun_prop) C (by simp [b]))
-  rw [average_eq, smul_eq_zero_of_right]; simp
-  refine .trans (by simpa [mul_assoc, k.3 he.1.2] using (integral_mul_realConv k.isBoundedMeasurable
-    he.1.2 (integrable_const 1) (g * · : N → _))) (integral_idem_mul_eq_zero (fun g ↦ log ‖(g
-    ofNonempty)⁻¹.1.1 * a.map _‖) _ (⨅ w, (dilationGroup (a.map (evalInf w))).comap (.prodMap
-    (Pi.evalMonoidHom _ w) (.id _))) he.1 he.2 (.log ?_ ?_) (fun x g ↦ (abs_sub_le_iff.2 ⟨.trans_eq
-    ?_ (U.norm_inv (g ofNonempty)), ?_⟩).trans ?_) (fun _ h g ↦ .trans (by erw [mul_assoc, (inv_mem
-    (Subgroup.mem_iInf.1 h _)).1]) ?_) ((nhds_basis_closedBall.forall_iff (by introv _; gcongr)).2
-    fun δ h ↦ ⟨_, (log_pos ((Complex.re_le_norm _).trans_lt' ?_)).ne', fun x ↦ (skolem.1 fun w ↦
-    exists_conj_mem_dilationGroup ?_ _ h).imp fun _ _ ↦ by simpa [dist_pi_le_iff', ← forall_and]⟩)
-    (.ofNormedAddCommGroup (fun x ↦ ∫ v : N, F (g * (v.1 * (x, 1))) ∂_) (continuous_of_dominated ?_
-    ?_ (integrable_const C) (.of_forall ?_)) (C * _) fun _ ↦ norm_integral_le_of_norm_le_const ?_)
-    (fun r h _ ↦ .trans ?_ (identDistrib_orbitMeasure_mul_right ⟨(r, 1), ?_, ?_⟩ ?_).integral_eq) 1)
-  repeat first | fun_prop | grw [← log_div, log_le_self, div_le_iff₀,
-    ← norm_mul_le] | simp +contextual [log_mul, norm_smul, le_prod_opNorm, *, mul_assoc,
-    -coe_units_inv, Units.smul_def, div_nonneg, Subgroup.smul_def] | grw [← le_self_pow₀]
-  all_goals intros; apply matrix_ext_𝔸 _ (by simp [↓Matrix.map_mul]; erw [one_mul])
-  simpa using! (Subgroup.mem_iInf.1 h · |>.1)
-  simp_intro _ [← u]; apply (Subgroup.mem_iInf.1 h _).2 <;> simp [*]
-
 namespace Space
 
 variable {E n} [Field E] [CMType E] [Fintype n] {s} {V : Space E n s} {e F F' B} (he :

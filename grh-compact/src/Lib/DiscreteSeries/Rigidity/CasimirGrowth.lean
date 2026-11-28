@@ -25,10 +25,6 @@ def IsKInvariantForm := ∃ D, (∀ c d, ε c = ε d → Commute (ρ.E c d) D) �
 
 variable {ε} {ρ : GlModule n H} {J : I → End ℂ H} {x : H} {y : _} {s : ℕ} {A : ℝ}
 
-lemma IsKInvariantForm.mul_E (h : IsUnitaryCasimirGe l ρ) : IsKInvariantForm ε ρ J →
-  IsKInvariantForm ε ρ fun (p, q, i) ↦ J i * ρ.E q p := fun ⟨_, k, i⟩ ↦ ⟨_,
-  (ρ.commute_E_sum_E_mul_mul_E (· * ·) ‹_› <| k · · ·), by simp_all [sum_prod_type, h.1, mul_comm]⟩
-
 lemma IsKInvariantForm.sum_inner_casimirK (h : IsUnitaryCasimirGe l ρ) : IsKInvariantForm ε ρ J →
   ∀ u v, ∑ i, ⟪J i u, J i (ρ.casimirK ε v)⟫_ℂ = ∑ i, ∑ c, ∑ d with
   ε c = ε d, ⟪J i (ρ.E d c u), J i (ρ.E d c v)⟫_ℂ := fun ⟨D, k, i⟩ ↦ by
@@ -88,56 +84,3 @@ attribute [local simp ←] ofReal_pow mul_sum
 
 attribute [local simp] sum_prod_type E_mem_filtration Ring.lie_def add_mul mul_add mul_sub
 
-/-- Let λ have gap 500n³+A, `IsUnitaryCasimirGe` hold, x be K-highest of weight Λ, M_s =
-`GlModule.filtration`. If Ω_K a = θa with real θ ≤ |Λ+ρ_c|²−|ρ_c|²+s and a is orthogonal to M_s,
-then a is orthogonal to every M_t. -/
-lemma mem_orthogonal_filtration_of_casimirK {n} [Fintype n] {H} [NormedAddCommGroup H]
-  [InnerProductSpace ℂ H] {ε A} {l : HCParam ε} {ρ : GlModule n H} {x θ} (s : ℕ) [hg :
-  l.HasLargeGap A] (h : IsUnitaryCasimirGe l ρ) (hx : l.IsKHighest ρ l.lowestKType x) a
-  (ha : ρ.casimirK ε a = ofReal θ • a) (hs : θ - l.casimirKValue l.lowestKType ≤ s) (h0 :
-  a ∈ (ρ.filtration ε x s)ᗮ) t : a ∈ (ρ.filtration ε x t)ᗮ := by
-  let F := ρ.filtration ε x
-  have r {s a X} : a ∈ (F (s + 1))ᗮ → ρ X a ∈ (F s)ᗮ := by simp_all [F, ρ.apply_eq_sum X,
-    mem_orthogonal', h.1, E_mem_filtration_succ]
-  have := hx.finite_filtration h; let P := (F 0).starProjection.1
-  have pc c d (e : ε c = ε d) v : P (ρ.E c d v) = ρ.E c d (P v) := by
-    apply eq_starProjection_of_mem_of_inner_eq_zero <;>
-      simp_all [P, F, ← map_sub, h.1, ↓starProjection_inner_eq_zero]
-  have pk {a} : P a = 0 ↔ _ := starProjection_apply_eq_zero_iff _
-  have hj : IsKInvariantForm ε ρ ![P] := ⟨P * P, by
-    simp_all [commute_iff_eq, DFunLike.ext_iff, P, inner_starProjection_left_eq_right]⟩
-  have g a := by simpa +contextual [h.inner_casimir, sum_filter, -Units.val_mul] using (congr(re
-    ⟪P a, $(casimirK_eq_smul_of_mem_filtration (y := P a) (coe_mem _) hx.casimirK_eq_smul)⟫_ℂ))
-  have w k : ∃ I, ∃ _ : Fintype I, ∃ J : I → _, IsKInvariantForm ε ρ J ∧ (∀ a ∈ (F k)ᗮ, ∀ i,
-    J i a = 0 ∧ ∑ p, ∑ q, 2 * ‖J i (ρ.E q p a)‖ ^ 2 ≤ ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, 2 * re ⟪ρ.E
-    d c (J i (ρ.E q p a)), J i (⁅ρ.E q p, ρ.E d c⁆ a)⟫_ℂ) ∧ ∀ a, (∀ m < k, a ∈ (F m)ᗮ) → (¬0 <
-    ∑ i, ‖J i a‖ ^ 2 → a ∈ (F k)ᗮ) ∧ (l.casimirKValue l.lowestKType + 2 * k) * ∑ i, ‖J i a‖ ^ 2 ≤
-    ∑ i, ∑ c, ∑ d with ε c = ε d, (‖J i (ρ.E d c a)‖ ^ 2 - ‖⁅ρ.E d c, J i⁆ a‖ ^ 2)
-  refine k.rec ⟨_, _, _, hj, fun a h0 0 ↦ ⟨pk.2 h0, ?_⟩, by simp_all [sum_filter]⟩ fun k ⟨I, _, J,
-    h1, h2, h3⟩ ↦ ⟨_, _, _, h1.mul_E h,
-    fun a o (p, q, i) ↦ by simpa [r o, ρ.apply_apply_eq_swap_add_bracket (.single q p 1), h2,
-    ← map_bracket] using (h2 _ (r o) i), fun a o ↦ have v p q := h3 (ρ.E q p a) (by bound); ⟨by
-      simp! +contextual [o, h.1, (v ..).1 _ _, F, ← inf_orthogonal, ← iInf_orthogonal,
-        mem_orthogonal,
-      ↓Finset.sum_pos_iff_of_nonneg], by simpa [↓@sum_comm I, add_assoc, @norm_sub_sq ℂ] using (
-      add_le_add (sum_mono fun p ↦ sum_mono (v p · |>.2)) (sum_mono (h2 a (by tauto) · |>.2)))⟩⟩
-  obtain ⟨y, u, z, q, rfl⟩ := (F 1).exists_add_mem_mem_orthogonal a
-  simp [-map_sub, ← map_bracket, pk.2, r q]
-  have := hx.casimirK_bound_of_highest h 1 (l.casimirKValue l.lowestKType + 4 * card n + 2)
-    inf_le_left (by simp_all [← pk])
-    (hj.mul_E h) ⟨u, (add_mem_cancel_right (orthogonal_le le_sup_left q)).1 h0⟩ ?_
-  have := show ∑ p, ∑ q, ∑ c, ∑ d with ε c = ε d, ‖P (⁅ρ.E d c, ρ.E q p⁆ y)‖ ^ 2 ≤ _ by
-    simp [← map_bracket, map_single_mul_single]; grw [filter_subset, norm_sub_le, add_sq_le]
-  rw [(hj.mul_E h).sum_inner_casimirK h] at *; simp +contextual [pc, g, ↓re_sum, @norm_sub_sq ℂ,
-    map_bracket, sum_filter, DFunLike.ite_apply, apply_ite (‖P ·‖)] at *
-  rw [sum_comm] at *; linarith
-  rintro (_ | ⟨⟨a, b⟩, ⟨⟩⟩) ⟨z, ⟨_, v⟩, hν, k⟩ (_ | ⟨⟨⟩⟩)
-  cases k (v _ self_mem_filtration)
-  obtain ⟨e, t⟩ := hg.gap a b (k ∘ v _ ∘ E_mem_filtration self_mem_filtration),
-    hν.casimir_bound h (by bound)
-  simp [HCParam.casimirKValue, sub_mul, wordWeight] at *
-  norm_cast at *; grind [two_mul_lowestKType, twoRho, card_pos_iff.2 ⟨a⟩, le_self_pow₀]
-  refine t.strongRec fun t hm ↦ have ⟨_, _, W, h2, _, h4⟩ := w t; have ⟨q, p⟩ := h4 a hm
-      by_cases (fun n ↦ orthogonal_le (filtration_mono ?_) h0) q
-  rify; grw [sub_le_self] at p <;> nlinarith
-    [by simpa [ha] using congr(re $(h2.sum_inner_casimirK h a a))]

@@ -94,10 +94,6 @@ namespace Comparison
 lemma pull_id_eq_push : pull ⟨𝟭 C, β⟩ (𝟙 N) n =
   push N β n := by ext; simp [mapExactFunctor_restrictAlong_id]
 
-lemma pull_whiskerRight {φ ψ} η (β : _ ⟶ F') (α : N' ⟶ _) :
-  pull ⟨φ, whiskerRight η F ≫ β⟩ α n = pull ⟨ψ, β⟩ (α ≫ whiskerRight η N) n := by ext; simpa using!
-  congr((push _ β n $(mapExactFunctor_naturality ((whiskeringLeft ..).map η) _)).map _ α n)
-
 lemma map_pull_eq_pull_map {b} (w : a' ≫ a = b ≫ whiskerLeft _ α := by exact freeAb.hom_ext) n x :
     map _ a' n (c.pull a n x) = c.pull b n (map F α n x) := by aesop
 

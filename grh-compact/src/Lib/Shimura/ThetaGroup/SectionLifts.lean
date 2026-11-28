@@ -58,11 +58,6 @@ omit h
 lemma isGroupBaseChange_counit : IsGroupBaseChange b (A := A) ((mapPullbackAdj b).counit A) :=
   ⟨.of_hasPullback .., (AddEquiv.linearEquiv O (.symm ⟨Adjunction.homEquiv .., _⟩)).isLinear⟩
 
-lemma pairing_comm : c.pairing x y = c.pairing y x := by grind [pairing]
-
-lemma pairing_comp [AddObj B] (f : B ⟶ A) [IsAdditive f] (x y : T ⟶ _) : (c.pull f.left).pairing x
-  y = c.pairing (x ≫ f) (y ≫ f) := by simp [pairing, Pic.atPoint, ← c.pull_comp, ← comp_left]
-
 instance [IsProper A.hom] [IsProper B.hom] : IsProper (A ⊗ B).hom := by simp; tauto
 
 noncomputable instance [i : IsAbelianScheme B] :

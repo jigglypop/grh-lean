@@ -1,7 +1,9 @@
 import Lib.GLn.SchurModule.WeightRepBasic
 import Lib.GLn.SchurModule.SchurContinuous
 import Lib.Weil.Construction.DataProduct
-import Lib.DiscreteSeries.Theta.LocalThetaCorrespondence
+import Lib.Weil.Fock.OscillatorPair
+import Lib.DiscreteSeries.Rigidity.KernelFixes
+import Lib.DiscreteSeries.Theta.JointHarmonicUnique
 
 /-! Lemmas on Weyl representations, their Gram form and the highest vector, used to turn algebraic
 forms into functions on G.

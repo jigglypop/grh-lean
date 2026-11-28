@@ -1,4 +1,4 @@
-import Lib.General.Algebra.TangentNakayama
+import Lib.General.Analysis.ZpowSum
 import Lib.Cohomology.Hodge.WitnessCocycles
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
@@ -152,9 +152,6 @@ contains X₂ exactly when it contains X₃. -/
 def IsClosedClass (P : D ⥤ Ab.{1} → _) := (∀ N, 𝟙 N = 0 → P N) ∧ ∀ S, ShortExact S → P S.X₁ →
   (P S.X₂ ↔ P S.X₃)
 
-lemma IsClosedClass.iff_of_isIso (hP : IsClosedClass P) {M N : D ⥤ _} (g : M ⟶ N) [IsIso g] : P M ↔
-  P N := hP.2 _ ⟨exact_kernel g⟩ (hP.1 _ ((isZero_kernel_of_mono g).eq_of_src ..))
-
 lemma H.subsingleton_of_id_eq_zero {N} (e : 𝟙 N = 0) F n : Subsingleton (@H C _ N F n) :=
   ⟨(·.mk₀_id_comp ▸ ·.mk₀_id_comp ▸ by aesop)⟩
 
@@ -203,13 +200,6 @@ lemma cech_descent_step (st : StepwiseFourLemma f) {r} (h₀ : BijectiveUpTo (f 
     (proj_boundary_of_eq_zero ⟨_, ⟨⟩, ·.1.1.2.choose_spec⟩)))) ≪≫ freeAb.mapIso (noWitness _)) h₀
     (show BijectiveUpTo (f (abCoker (boundary R (0 + 2)))) _ from (r - 1).rec (by tauto)
     (fun r i h m ↦ H (freeAb.mapIso (e _)) (.refl _) (h _) (by grind [BijectiveUpTo])) h 0)
-
-/-- Čech descent: if the maps f obey the five and four lemmas (`Devissage`) and are
-bijective in all degrees on Z of every fibre power of p: E → Y, E included, then they are so
-on Z[im p]. -/
-lemma Devissage.bijective_range_of_cech (h : Devissage f) (H : ∀ m, AllBijective (f (freeAb (cech p
-  m)))) : AllBijective (f (freeAb (range p).toFunctor)) := (h.isClosedClass.iff_of_isIso (freeAb.map
-  (proj p 0 0))).rec (by simp_all [forall_bijective_iff_bijectiveUpTo, cech_descent_step, h.1])
 
 /-- p: E → Y is a cover for F: the inclusion of the image of p in Y induces bijections on
 Ext^n(Z[−],F) for all n. -/

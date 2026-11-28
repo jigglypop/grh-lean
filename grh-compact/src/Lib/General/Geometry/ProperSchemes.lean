@@ -1,5 +1,6 @@
 import Lib.General.Geometry.ConstantFunctions
-import Lib.Cohomology.ProperBaseChange.ProperBaseChange
+import Lib.Cohomology.ProperBaseChange.SubringSplitting
+import Lib.Cohomology.ProperBaseChange.ValuativeDensity
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
 

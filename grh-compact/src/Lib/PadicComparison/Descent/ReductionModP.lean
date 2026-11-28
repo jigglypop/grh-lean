@@ -1,4 +1,4 @@
-import Lib.General.Algebra.MultivariateHensel
+import Lib.Cohomology.Etale.TestRings
 import Lib.PadicComparison.Crystalline.CrystallineTests
 import Lib.PadicHodge.PeriodRings.ThetaKernel
 
@@ -113,18 +113,9 @@ abbrev TiltRing := PreTilt c.ProdRing p
 
 instance : Algebra OFlat c.TiltRing := (tiltMap c.structureMap).toAlgebra
 
-/-- For g in G_p, the endofunctor of p-adic tests that keeps the ring S and precomposes its
-structure map O_C → S with the action of g. -/
-def twist (g : Gp p) : PadicTest ⥤ PadicTest :=
-  .mk (⟨_, _, ·.structureMap.comp (MulSemiringAction.toRingHom _ _ g)⟩) (⟨_, ·.2 ∘' _⟩)
-
 /-- The functor from p-adic tests to commutative O_C-algebras sending a test to its product ring
 S with its structure map. -/
 def algFunctor : PadicTest ⥤ CommAlg OC := .mk _ ofHom
-
-/-- The functor from p-adic tests to commutative rings sending a test to its underlying product
-ring S. -/
-abbrev ringFunctor := algFunctor ⋙ forget₂ _ CommRingCat
 
 /-- The functor from p-adic tests to commutative O^♭-algebras sending a test S to its tilt S^♭. -/
 def tilt : PadicTest ⥤ CommAlg OFlat := ⟨_, fun f ↦ ofHom ⟨_, (f.comp_algebraMap ▸ tiltMap_comp
@@ -158,11 +149,6 @@ def wittFunctor {k} [CommRing k] (S := WittVector p k) [CommRing S] [Algebra S (
 ⊗_{A_inf} W(b). -/
 abbrev periodAlg := wittFunctor (k := OFlat) ⋙ algBaseChange T ⋙ algCompletion T p
 
-/-- For R → O_C, the functor sending an R-scheme X to the functor S ↦ X(S) of its points over R
-in p-adic tests. -/
-def testPoints {R : CommRingCat} [Algebra R OC] :=
-  algPoints R R ⋙ restrictAlong (algFunctor ⋙ restrictAlg ..)
-
 /-- If S is absolutely integrally closed, then for every unit x of S there is a homomorphism χ from
 ℚ to Sˣ with χ(1) = x, that is, a compatible system of roots of x. -/
 lemma exists_compatible_roots [h : IsAIC S] x : ∃ χ : ℚ →+ Additive Sˣ, χ 1 = x :=
@@ -173,15 +159,6 @@ lemma exists_compatible_roots [h : IsAIC S] x : ∃ χ : ℚ →+ Additive Sˣ, 
 
 variable (M S : _) {S' Λ} [CommRing M] [CommRing S] [CommRing S'] [Algebra M S] [AddCommGroup Λ] {f
   : S →+* S'} {p : _} [ThePrime p]
-
-/-- For an M-algebra S there is a ring map f from the locally constant functions Spec S → M to S
-such that, for every prime q, f(x) and x(q) have the same image in the localisation S_q. -/
-lemma exists_ringHom_of_locallyConstant : ∃ f : LocallyConstant (PrimeSpectrum S) M →+* S, ∀ x q,
-  algebraMap _
-  (Localization.AtPrime q.1) (f x) = algebraMap _ _ (x q) := let e := globalSectionsIso S
-  ⟨e.2.1.comp (.codRestrict (.pi ((algebraMap M (Localization _)).comp <| evalRingHom ·.1))
-  (sectionsSubalgebra ..) fun x ↦ (⟨⟨_, x.2 {x ·.1}⟩, rfl, default, _, 1, (⟨_, congrArg (algebraMap
-  ..) ·.2⟩)⟩)), fun _ q ↦ congrArg (·.1 ⟨q, ⟨⟩⟩) (e.inv_hom_id_apply _)⟩
 
 /-- Let f: S → S' be such that for all a, b in S' some idempotent e of S has a ∣ f(e)b and b ∣
 (1 − f(e))a. Then pull-back of locally constant Λ-valued functions from Spec S to Spec S' is
@@ -227,11 +204,6 @@ lemma witt_reduction_spec [IsDomain M] [CharP M p] [PerfectRing S p] : IsReducti
 variable {S M M' L : Type} [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup M']
   [Module S M'] [AddCommGroup L] [Module S L] (f : M →ₗ[S] M') {m : ℕ}
 
-lemma pFlat_ne_zero : pFlat ≠ 0 := not_p_dvd_xi ∘ Witt.p_dvd_iff.2
-
-lemma not_isUnit_pFlat : ¬IsUnit pFlat :=
-  prime_xi.not_isUnit ∘ Ainf.isUnit_iff_isUnit_constantCoeff.2
-
 lemma IsReductionMod.lTensor (h : IsReductionMod m f) : IsReductionMod m (f.lTensor L) :=
   ⟨lTensor_surjective _ h.1,
   congr(Exact $(map_natCast (End.lTensorAlgHom ..) m) _).mp (lTensor_exact L h.2 h.1)⟩
@@ -246,9 +218,6 @@ lemma tmul_ext {P F} [AddCommGroup P] [FunLike F (M ⊗[S] L) P] [AddMonoidHomCl
 
 instance [IsDomain S] [IsBezout S] [IsTorsionFree S L] : Flat S L :=
   flat_iff_torsion_eq_bot_of_isBezout.2 (Submodule.isTorsionFree_iff_torsion_eq_bot.1 ‹_›)
-
-lemma isTorsionFree_of_dvd_pow [IsDomain S] {π : S} (h : IsSMulRegular L π) (ha : ∀ {t}, t ≠ 0 →
-    ∃ n, t ∣ π ^ n) : IsTorsionFree S L := ⟨(by grind [mul_iff, !h.pow, dvd_def, @ha · ·.ne_zero])⟩
 
 lemma isSMulRegular_tensor_of_flat_mod {O : Type} [CommRing O] [Algebra S O] [Module O M']
   [IsScalarTower S O M'] [Flat O M']

@@ -189,9 +189,6 @@ def IsComparableRing {A} [Mul A] (f : A → R) :=
 the integers m_i sum to zero on every fibre of v. -/
 def Cancels (m : I → ℤ) (v : I → V) := ∑ i, m i • of (v i) = 0
 
-lemma Cancels.mono {m v v'} (h : @Cancels I V _ m v) (H : FactorsThrough v' v) : @Cancels I V' _
-    m v' := by simpa [(H.comp_left _).extend_apply] using! congr(lift (extend v (of ∘ v') 0) $h)
-
 /-- For a family F_i of abelian-group-valued functors on C, the functor sending A to the product
 of the groups F_i(A). -/
 def piAbFunctor : AbFunctor C := .mk _ fun f ↦ ofHom (.piMap (F · |>.map f |>.hom))

@@ -191,9 +191,6 @@ lemma unique : IsJet φ w₀ ℓ τ' → τ = τ' := have ⟨U', a⟩ := exists_
 
 lemma comp_hom (p : X ⟶ Y) : IsJet (φ · ≫ p) w₀ ℓ (τ ≫ p) := (h _ <| p.app · ·)
 
-lemma congr (e : φ =ᶠ[𝓝 w₀] ψ) : IsJet ψ w₀ ℓ τ :=
-  (by erw [← (e.fun_comp _).fderiv_eq, ← e.eq_of_nhds]; apply h · ·)
-
 lemma fst_comp : specMap (fstHom ℂ ℂ M).1 ≫ τ =
   φ w₀ := have ⟨U', a⟩ := exists_isAffineOpen_landsIn (φ w₀)
   by apply point_eq_of_ofSection_eq a.1 <;> simp_all [isRegularOn_ofSection _ _, h U' 0]
@@ -223,9 +220,6 @@ lemma HolomorphicAt.exists_isJet (h : HolomorphicAt φ w₀) ℓ : ∃ τ, IsJet
 lemma isJet_comp_iff (hg : HasFDerivAt (𝕜 := ℂ) g g' v₀) (h : HolomorphicAt φ (g v₀)) :
   IsJet (φ <| g ·) v₀ (.applyₗ v) τ ↔ IsJet φ (g v₀) (.applyₗ (g' v)) τ := forall₃_congr fun _ _ ↦
   (h (isRegularOn_ofSection _) · |>.2.differentiableAt.hasFDerivAt.comp _ hg |>.fderiv ▸ .rfl)
-
-lemma isFirstOrderConst_iff : IsFirstOrderConst φ w₀ v ↔ ∀ U s, LandsIn (φ w₀) U →
-  fderiv ℂ (@PointFn.ofSection X U s _ <| φ ·) w₀ v = 0 := by simp_all [isRegularOn_ofSection _ _]
 
 attribute [local simp ←] map_comp_assoc ofHom_comp
 

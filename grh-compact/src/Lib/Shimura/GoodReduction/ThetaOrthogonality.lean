@@ -114,15 +114,6 @@ lemma eq_zero_of_torsionPoints (hf : Differentiable ℂ f) (h : ∀ x : torsionP
     ((tendsto_algebraMap_inv_atTop_nhds_zero_nat (𝕜 := ℝ) _).frequently ((eventually_ne_atTop
     0).frequently.mono fun n o ↦ ⟨n, by simp [← smul_assoc, o], (h ⟨·, n, o, ·⟩)⟩))
 
-omit [IsFullRankLattice L] in
-lemma LatticeForm.HasShiftBound.of_doubling {ι} (B : ι → LatticeForm L) (w : ι →
-  _) : let P D := ∀ i, (B i).HasShiftBound v (w i) D
-  Nonempty (Subtype P) → (∀ D, P D → ∀ i, (B i + B i).HasShiftBound v (w i) (D * C)) → P C := by
-  intro P _ h; have m := (le_iInf_mul fun C : Subtype P ↦ C.2 · · · ·)
-  exact (m · · · · |>.trans (mul_le_mul_left (by nlinarith [le_sqrt_iff_sq_le.1 (ciInf_le'
-    (@Subtype.val _ P) ⟨sqrt (_ * C), fun i φ k ↦ by
-    simpa [← sq, ← le_sqrt_iff_sq_le, sqrt_mul] using h _ m i _ (mul_shift_mem_sizes k k 0)⟩)]) _))
-
 /-- For a full lattice L in a finite-dimensional complex space V and an ℝ≥0-valued valuation v
 on ℂ, every size φ of degree B is bounded above on the torsion points of V/L. -/
 lemma bddAbove_of_mem_sizes : φ ∈ B.sizes v → BddAbove (range φ) :=
@@ -148,19 +139,6 @@ lemma bddAbove_of_mem_sizes : φ ∈ B.sizes v → BddAbove (range φ) :=
 
 lemma size_le_iSup (h : φ ∈ B.sizes v) x : φ x ≤ iSup φ := le_ciSup (bddAbove_of_mem_sizes h) x
 
-/-- Let φ, ψ be sizes of degrees B, B' and x, y, w torsion modulo L. If `LatticeForm.HasShiftBound`
-holds in degree B + B' for y − x − w with constant 1, then φ(x)ψ(y) ≤ sup_z φ(z)ψ(z + w). -/
-lemma mul_le_iSup_of_hasShiftBound (hφ : φ ∈ B.sizes v) (hψ : ψ ∈ B'.sizes v) (h :
-  (B + B').HasShiftBound v (y - x - w) 1) : φ x * ψ y ≤ ⨆ z, φ z * ψ (z + w) := let d := y - x - w
-  match mul_shift_mem_sizes hφ hψ, d.2 with
-    | m, ⟨n, o, k⟩ => not_lt.1 fun q ↦ (strictMono_nat_of_lt_succ (f := fun k ↦ ⨆ z,
-      φ z * ψ (z + (w + k • d))) (Nat.rec (.trans_le (by simpa [d]) (size_le_iSup (m _) x))
-      fun k i ↦ lt_of_mul_lt_mul_right' ((mul_lt_mul_of_pos_left i i.pos).trans_le (by
-                 grw [← sq, iSup_pow, ciSup_le' (h _ (m _)), mul_iSup_le fun z ↦ ?_]
-                 grw [← size_le_iSup (m _) z, ← size_le_iSup (m _) (z + d)]
-                 grind [succ_nsmul, Eq.le]))) o.pos).ne congr(⨆ z,
-      _ * $(factorsThrough_mkQ_of_mem_sizes hψ (by simpa [← Quotient.mk_smul])))
-
 omit [IsFullRankLattice L] in
 lemma IsAmpleType.nsmul (G : IsAmpleType B χ) (hn : n ≠ 0) : IsAmpleType (n • B) (χ ^ n) :=
   ⟨G.1.nsmul n, G.2.nsmul hn, G.3.imp (by simp_all [pow_right_comm _ n])⟩
@@ -168,36 +146,6 @@ lemma IsAmpleType.nsmul (G : IsAmpleType B χ) (hn : n ≠ 0) : IsAmpleType (n �
 lemma IsAmpleType.thetaNorm_pos (G : IsAmpleType B χ) (hf : f ∈ B.thetaSpace χ) (h :
   f ≠ 0) : 0 < B.thetaNorm v f := by simpa [LatticeForm.sizeAt, thetaShift,
   lt_ciSup_iff, bddAbove_of_mem_sizes ⟨G, hf⟩, v.pos_iff] using h ∘ eq_zero_of_torsionPoints hf.1
-
-/-- Let (B, χ) satisfy `IsAmpleType` and B − B' have positive Riemann form. If φ(y)² ≤ C·sup_x
-φ(x)φ(x + w) for the sizes φ of theta functions for (B, χ), then the same holds for all
-sizes of degree B'. -/
-lemma LatticeForm.HasShiftBound.of_isPosRiemann_sub (G : IsAmpleType B χ) (P : IsPosRiemann
-  (B + -B')) (h : ∀ f ∈ B.thetaSpace χ, ∀ y, B.sizeAt v f y ^ 2 ≤ C * ⨆ x, B.sizeAt v f x * B.sizeAt
-  v f (x + w)) : B'.HasShiftBound v w C := fun φ hφ@⟨⟨K, _, m, _⟩, T⟩ x ↦ IsAmpleType.mk
-  (G.add K.neg) P (G.3.imp' (· * m) (by simp_all [mul_pow, pow_mul, pow_right_comm])) |> fun H ↦ by
-  obtain ⟨⟨g, hg, g0⟩, N, _, n⟩ := H.exists_theta_ne_zero,
-    G.exists_nsmul_mem_of_mem_dualLattice (hp := G.2)
-  grw [← mul_le_mul_iff_left₀ (pow_pos (H.thetaNorm_pos hg g0) 2), iSup_pow, mul_iSup_le fun s ↦ ?_]
-  let u : torsionPoints L :=
-    ⟨(B.riemannForm.toDual G.nondegenerate).symm (B'.riemannForm (s - x)), (s - x).2.imp' (N * ·)
-    fun r o ↦ ⟨by aesop, mul_smul N r (_ : V) ▸ n _ (by simpa using K.le_dualLattice o.2 ·)⟩⟩
-  grw [← mul_pow, (by simpa [↓sizeAt_mul, ↓K.sizeAt_thetaShift,
-    H.sizeAt_thetaShift, ↓Pi.mul_apply] using ((by simp : B' + (B + -B') = B) ▸ h :) _ ((mul
-    (K.thetaShift_mem T ↑(u - (s - x))) (H.thetaShift_mem hg u)).imp id
-    fun k l m ↦ by have := K.ne_zero m; simp [↓k, u, riemannForm_swap _ l, m,
-    exp_sub, field, mul_sub,
-    exp_add, mul_add]) (s - u) :), ← iSup_pow, sq, mul_assoc, ciSup_le' fun _ ↦ ?_]
-  grw [mul_mul_mul_comm, add_right_comm, size_le_iSup (mul_shift_mem_sizes hφ hφ _)]
-  gcongr <;> apply size_le_iSup ⟨H, hg⟩
-
-omit [IsFullRankLattice L] in
-/-- If (B, χ) satisfies `IsAmpleType`, then for any form A and all large m, m ≠ 0 and mB − A has
-positive Riemann form. -/
-lemma IsAmpleType.eventually_isPosRiemann_smul_sub (G : IsAmpleType B χ) A : ∀ᶠ m : ℕ in atTop,
-  m ≠ 0 ∧ IsPosRiemann (m • B + -A) :=
-  (eventually_ne_atTop 0).mp (.mono (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ).zero_smul_const A
-  G.eventually_add_neg) fun m H n ↦ by simpa [← smul_assoc, n] using H.nsmul n)
 
 variable {B : LatticeForm L} {χ : V → ℂ} [hB : IsAppellHumbert B χ] [hp : IsPosRiemann B]
 

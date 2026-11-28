@@ -1,5 +1,5 @@
 import Lib.Shimura.Deformation.DrinfeldLifting
-import Lib.General.Geometry.SmoothnessCriterion
+import Lib.General.Geometry.SeparatingPoints
 import Lib.Shimura.TraceFormula.MarkedEqDefinite
 
 /-! General lemmas of algebraic geometry (textbook or folklore).
@@ -44,126 +44,11 @@ def ReducedClosure.proj j := C.incl ≫ Pi.π Z j
 instance : Nonempty (ReducedClosure F) := (exists_reduced_closure _).elim fun _ ⟨i, _, c, h, r⟩ ↦
   ⟨.mk (i ≫ _), homMk i, fun a ↦ homMk _ (by simp [reassoc_of% h]), (ext <| h ·), c, r⟩
 
-lemma ReducedClosure.hom_ext {T} {f g : T ⟶ _} (h : ∀ j, f ≫ C.proj j = g ≫ C.proj j) : f = g :=
-  (mono_of_mono_left _).1 _ _ (Pi.hom_ext _ _ h)
-
-lemma ReducedClosure.exists_lift (σ : A → _) (f : ∀ _, _ ⟶ _) (h : ∀ a j, C'.point a ≫ f j =
-  F j (σ a)) : ∃ g, (∀ j, g ≫ C.proj j = f j) ∧ ∀ a, C'.point a ≫ g = C.point (σ a) :=
-  have ⟨g, e⟩ := exists_lift_of_dense_preimage _ (lift f).1 (C'.isSeparatingFamily.2.mono
-    (forall_mem_range.2 fun a ↦ ⟨_, congr($((C.4 (σ a)).trans (by aesop : _ = _ ≫ _)).1 _)⟩))
-  have G j : homMk g (by simpa using e =≫ hom _) ≫ _ = _ := lift_comp_π f _ ▸ ext (e =≫ _)
-  ⟨_, G, fun _ ↦ C.hom_ext (by simp [*])⟩
-
 variable {R : CommRingCat} {W Z : Over (Spec R)} [IsProper W.hom] [IsSeparated Z.hom]
   {c : W ⟶ Z} {Δ : FiniteGrp} {s : Δ →* End W}
 
 attribute [local instance 10] Quotient.field rightAlgebra finitePresentation_of_projective
   IsFinite.of_isProper_of_locallyQuasiFinite finite_of_free
-
-/-- Chase–Harrison–Rosenberg. Let B be a finite A-algebra containing A, and G a finite group
-acting on B with ring of invariants A and simply transitively on the A-algebra maps B → k,
-for every field k over A. Then B is étale over A. -/
-lemma etale_of_simply_transitive {A B G} [CommRing A] [CommRing.{0} B] [Algebra A B] [Module.Finite
-  A B] [Group G] [Finite G] (I : Injective (algebraMap A B)) (σ : G →* (B →ₐ[A] B)ᵐᵒᵖ) (H :
-  ∀ k [Field.{0} k] [Algebra A k] (x y : B →ₐ[A] k), ∃! g, ∀ b, x ((σ g).unop b) = y b)
-  (V : ∀ s, (∀ g, (σ g).unop s = s) → ∃ a, algebraMap A B a = s) : Etale A B := by
-  let t := (∑ g, (σ g).unop.toLinearMap).codRestrictOfInjective (Algebra.linearMap ..) (id I)
-    fun s ↦ id (V _ fun g ↦ by simpa using Equiv.sum_comp (.mulRight g) (σ · |>.unop s))
-  choose u E using exists_forall_sub_mem_ideal (I := fun g ↦ ker (productMap (σ g).unop (.id ..)))
-    (fun _ _ ↦ isCoprime_iff_sup_eq.2 ∘ Not.imp_symm (exists_le_maximal _ · |>.elim fun m ⟨_, _⟩ ↦
-    by apply (H _ (.comp (mkₐ _ m) includeRight) (.comp (mkₐ ..) includeLeft)).unique <;>
-      simp_all [Ideal.Quotient.eq, ↓sup_le_iff, IsConcreteLE.le_iff])) (Pi.single 1 1)
-  obtain ⟨_, y, x, ⟨⟩⟩ := exists_sum_tmul_eq u
-  have K z : ∑ i, t (z * y i) • x i = z := by simp_all [Algebra.smul_def, t, sum_mul, sum_comm,
-    ← linearMap_apply, mul_assoc, ← mul_sum]
-  have J s := congr(∑ i, x i ⊗ₜ[A] $(K (s * y i)))
-  simp [↓tmul_sum, ↓← smul_tmul, sum_comm, ← sum_tmul, mul_right_comm, K] at J
-  rcases iff_exists_tensorProduct.2 ⟨_, fun s ↦ (sub_mul ..).trans (congr(_ * $(J 1) -
-    _).trans (by simp [mul_sum, J])), by simpa using E 1⟩, Projective.of_split
-    (.pi (t.comp ∘ .mulRight A ∘ y)) (Fintype.linearCombination _ x) (by bound)
-  exact .of_formallyUnramified_of_flat
-
-/-- Let R be a countable domain, with a map to ℂ, whose maps to fields of characteristic 0 are
-injective; W proper, Z separated over R; c: W → Z onto and Δ-invariant, Δ finite. If Δ is
-simply transitive on the non-empty fibres of c on complex points, then also on k-points for
-every field k of characteristic 0 (`IsGaloisCovering`). -/
-lemma isGaloisCovering_of_complex_points [Countable R] [Algebra R ℂ] (hR :
-  ∀ k [Field.{0} k] [CharZero k] (f : R →+* k),
-  Injective f) (b : ∀ g, (s g).asHom ≫ c = c) (hc : AlgebraicGeometry.Surjective c.left)
-    (o : ∀ y z :
-  specOver R ℂ ⟶ W, y ≫ c = z ≫ c → ∃! g, y ≫ (s g).asHom = z) : IsGaloisCovering c s := ⟨b, hc, by
-    intros
-    obtain ⟨x, ⟨⟩, ⟨⟩⟩ := lift' _ _ ‹_›
-    obtain ⟨z, φ, ⟨⟩, _⟩ := exists_countable_residue_point (fst .. ≫ hom W) x
-    set j := fromSpecResidueField _ z
-    choose ψ f using exists_ringHom_complex_extend (@hR _ _ φ.charZero (Spec.preimage (j ≫ fst .. ≫
-      hom W)).hom) (hR _ (algebraMap ..)) (by simp [Cardinal.aleph0_le_continuum.trans'])
-    specialize o (homMk (specMap ψ ≫ j ≫ fst ..) ?_) (homMk (specMap ψ ≫ j ≫ snd ..) ?_) <;>
-    simp_all [OverMorphism.ext_iff, cancel_epi, ← f, ← c.w, condition_assoc, -w]⟩
-
-/-- Let W → Z be a Galois cover (`IsGaloisCovering`) over a domain R, W proper and reduced, Z
-separated and smooth of relative dimension d. Then W ×_R k is smooth of relative dimension d
-for every field k ⊇ R of characteristic 0. -/
-lemma IsGaloisCovering.smoothOfRelativeDimension_baseChange [IsDomain R]
-    (G : IsGaloisCovering c s) d
-  [IsReduced W.left] [SmoothOfRelativeDimension d Z.hom] k [Field k] [CharZero k] [Algebra R k]
-  [FaithfulSMul R k] : SmoothOfRelativeDimension d (snd W.hom (specMap (algebraMap R k))) := by
-  let ι : Spec ⟨functionField _⟩ ⟶ Spec R := fromSpecStalk ..
-  obtain ⟨⟨ψ, e⟩, b, hc, o⟩ := (⟨IsFractionRing.lift (FaithfulSMul.algebraMap_injective R k), (_ ≫=
-    fromSpecStalk_eq ..).trans (map_comp .. ▸ congr(specMap $(lift_comp _)))⟩ : ∃ ψ, specMap ψ ≫ ι =
-    specMap (algebraMap R k)), G
-  let π := fst Z.hom ι
-  let q := snd c.1 π
-  have C {k} [Field k] y := (charZero_iff (@preimage _ ⟨k⟩ (y ≫ snd Z.hom ι)).1.injective).1
-    ψ.charZero
-  have O {X p} (q : X ⟶ _) (h : p ≫ c.1 = q ≫ π) w v (e : q v = q w) : ∃ g,
-    (s g).asHom.1 (p w) = p v :=
-    by obtain ⟨t, ⟨⟩, ⟨⟩⟩ := Pullback.exists_preimage_pullback _ _ e
-       exact fromSpecResidueField_apply t _ ▸ (@o _ _ (C (fromSpecResidueField _ t ≫ fst .. ≫ q))
-    (_ ≫ _ ≫ p) (_ ≫ _ ≫ p) (by grind [condition])).exists.imp fun _ ↦ (congrArg (· default) ·)
-  have et {P} [CommRing P] [IsDomain P] [IsIntegrallyClosed P] {A B : CommRingCat} {_ : Algebra P A}
-    (_ : Etale P A) {_ : Algebra A B} (_ : Module.Finite A B) [IsReduced B] {p u} [Mono p]
-    (hp : IsPullback p (specOver A B).hom c.1 (u ≫ π)) : Etale A B := ?_
-  rcases @isReduced_of_isReduced_stalk _ (⟨(fst c.1 π).stalkMap_surjective · |>.forall.2 (by simp
-    [IsNilpotent.map_iff, stalkMap_injective_of_flat])⟩),
-    of_finite_preimage_singleton q (q.surjective.forall.2
-    (((finite_range _).preimage (fst _ π).injective.injOn).subset <| O _ condition ·))
-  refine e ▸ c.w ▸ (smoothOfRelativeDimension_isStableUnderBaseChange d).1
-    (.of_right' (.of_hasPullback ..) (.paste_vert (.of_hasPullback ..) (.of_hasPullback ..)))
-    (d.zero_add ▸ smoothOfRelativeDimension_comp (hf := ⟨fun x ↦ ?_⟩) ..)
-  choose U _ V h hx e hs using (inferInstance : SmoothOfRelativeDimension d (snd _ ι)).1 (q x)
-  obtain ⟨⟨⟩, r⟩ := U.eq_bot_or_top.resolve_left (·.le (e hx)), h.preimage q
-  exact ⟨_, h, _, r, hx, _, etale_iff_isStandardSmoothOfRelativeDimension_zero.1 (et
-    hs.exists_etale_mvPolynomial.choose_spec.2 (q.app_eq_appLE ▸ q.finite_app _ h) ((isPullback _ _
-    _ _ (h.SpecMap_appLE_fromSpec q r _).symm (by simp)).flip.paste_horiz (.of_hasPullback ..)))⟩
-  have L k [CommRing k] [Algebra A k] y hy : ∃ χ : B →ₐ[A] k, specMap χ ≫ p = y :=
-    (specOver.map_bijective.2
-    (homMk _ (hp.lift_snd y _ hy))).imp fun _ e ↦ by simpa using! congr($e.1 ≫ p)
-  choose a h0 using fun g ↦ L B (p ≫ (s g).asHom.1) (by simp [← comp_left, b, hp.w])
-  let F := FractionRing P
-  let N := A ⊗[P] F
-  obtain ⟨h1, hm⟩ := h0 1, (h0 <| · * ·), fun {k} [Field k] [Algebra A k] ↦
-    C ((specOver A k).hom ≫ u), Etale.of_equiv (commRight P F A)
-  obtain H := fun {k} [Field k] [Algebra A k] (x y : B →ₐ[A] k) ↦ o k (specMap x ≫ p) (specMap y ≫
-    p) (by simp [hp.w, ← Spec.map_comp_assoc, ← ofHom_comp]), isReduced_of_field F N, of_finite F N
-  simp [← h0, ← reassoc_of% h0, ← Spec.map_comp_assoc, cancel_mono, cancel_mono_id, Spec.map_inj,
-    -Spec.map_comp, ConcreteCategory.hom_ext_iff] at h1 hm H
-  let Ω (m : MaximalSpectrum N) := AlgebraicClosure (_ ⧸ m.1)
-  have inj := ((equivPi _).injective_comp _).2 (.piMap (Ω · |> algebraMap _ |>.injective))
-  let χ := AlgHom.pi fun m ↦ (L (Ω m) _ (exists_point_over _ (hc.1 _)).choose_spec).choose
-  have hA := χ.comp_algebraMap ▸ @id (Injective (algebraMap ..)) (inj.comp
-    (includeLeft_injective (S := P) (IsFractionRing.injective ..)))
-  refine etale_of_simply_transitive (.of_comp (f := χ) hA) ⟨⟨(⟨a ·⟩), congr(⟨$(AlgHom.ext h1)⟩)⟩,
-    (congr(⟨$(AlgHom.ext <| hm · ·)⟩))⟩ @H fun s hb ↦ ?_
-  obtain ⟨v, hv : algebraMap _ _ v = _⟩ := (reindex_equiv (equivPi _)).2.1.1 ((range_piMap _).ge
-    fun m _ ↦ (InfiniteGalois.mem_bot_iff_fixed _).2 fun σ ↦ (H
-    ((σ.restrictScalars A).toAlgHom.comp (.comp (evalAlgHom _ _ m) χ)) _).exists.elim (hb · ▸ · _))
-  obtain ⟨x, ⟨⟩⟩ := toIntegralClosure_bijective_of_smooth (B := F).2.comp (includeLeft_surjective A
-    A (isIntegral_iff.1 ·.2 |>.imp (by bound))) ⟨v, .tower_bot inj (hv ▸ .map χ (.of_finite ..))⟩
-  use x, sub_eq_zero.1 (nilpotent_iff_mem_prime.2 fun q i ↦ (exists_ideal_over_prime_of_isIntegral
-    (q.under A) (ker χ) (comap_bot_le_of_injective _ hA)).elim fun Q ⟨hQ, j, e⟩ ↦ (O (_ ≫ u) hp.w
-    ⟨Q, j⟩ ⟨q, i⟩ congr(u ⟨$e.symm, _⟩)).elim fun g e ↦ congr($(p.injective (congr($(h0 g) _
-    ).trans e)).1).le (hQ (by erw [map_sub, hb]; simpa))).eq_zero
 
 open NumberField Matrix Polynomial LinearMap Nat ModuliPoint QuotientAddGroup
 variable {E} [Field E] [CMBase E] {d₀ n} [Fintype n] [HasQuadSubfield d₀ E] {𝔑 : 𝓞 E} {ν} {R :

@@ -25,17 +25,6 @@ of y in G with r^j y in T. -/
 def thetaRanks {G} [AddGroup G] (T : AddSubgroup G) (r j : ℕ) :=
   (Nat.card {y // r ^ j • y ∈ T}).sqrt
 
-/-- For finitely many variables J and any r, σ, `IsCutDegree` holds for all large d: any monomial
-ideal omitting at most σ i monomials of degree r^i for each i ≤ d does so for every i. -/
-lemma eventually_isCutDegree J [Finite J] r σ : ∀ᶠ d in .atTop, IsCutDegree J d r σ := .mono (by
-  induction' (⊥ : AddSemigroupIdeal (J →₀ ℕ)) using WellFoundedGT.fix with _ ih
-  obtain h | ⟨i, h⟩ := forall_or_exists_not _
-  · exact .of_forall fun _ _ l _ k ↦ (ncard_le_ncard (sdiff_le_sdiff_left l)).trans (h k)
-  filter_upwards [(finite_of_degree_eq _).sdiff.eventually_all.2 fun m a ↦ ih _ (left_lt_sup.2
-    (a.2 <| closure_le.1 · (mem_singleton m))), Filter.mem_atTop i] with d H l M _ a using
-    (not_subset.1 (h <| ncard_le_ncard · |>.trans (a i l))).elim
-    (H · ·.1 M (by simp_all [closure_le]) a)) fun _ (h : ∀ M ≥ ⊥, _) ↦ (h · bot_le)
-
 open MvPolynomial Module Submodule Ideal.Quotient Classical Matrix LinearMap Finite
 
 /-- The image of the submodule W of the polynomial ring A[X_J] in the quotient by the ideal T. -/

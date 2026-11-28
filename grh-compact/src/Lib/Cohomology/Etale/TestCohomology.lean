@@ -47,18 +47,6 @@ def locConstCoeff := liftCoeff (testIncl ⋙ locConstSpec Λ)
 test rings. -/
 abbrev mapOnTests := testIncl.whiskerLeft u
 
-/-- For u: X → Y and each degree i, the pull-back homomorphism H^i(Y, Λ) → H^i(X, Λ) on
-cohomology computed on test rings. -/
-noncomputable abbrev HV.map := H.map (locConstCoeff Λ) (freeAb.map (mapOnTests u))
-
-/-- The property of a map u: X → Y of functors on rings that pull-back H^i(Y, Λ) → H^i(X, Λ) is
-bijective for all i. -/
-abbrev Components := IsCohomEquiv (locConstCoeff Λ) (freeAb.map (mapOnTests u))
-
-/-- The image of u : X → Y, restricted to test rings, is dense in Y (`IsCohomDense`) for the
-coefficient functor of locally constant functions Spec A → Λ. -/
-abbrev HasCohomDenseImage := IsCohomDense (locConstCoeff Λ) (.range (mapOnTests u))
-
 /-- For a morphism s: X → Spec R, the map from the functor of points of X to h_R sending x ∈
 X(A) to the ring map R → A of s∘x. -/
 noncomputable def pointsToBase {X R} (s : X ⟶ Spec R) : Scheme.Spec.rightOp ⋙ uliftYoneda X ⟶ reprBy
@@ -70,15 +58,6 @@ def baseRingMap (x : X B) : R ⟶ B := (s B x).1
 
 @[simp] lemma baseRingMap_map {B'} f x : baseRingMap s (@X.map B B' f x) =
   baseRingMap s x ≫ f := by aesop (add simp baseRingMap)
-
-/-- For s: X → h_R and a subset I of R, the subfunctor of points x ∈ X(B) whose structure map R
-→ B sends I to 0. -/
-def zeroPoints := Subfunctor.mk (fun _ ↦ {x | ∀ a ∈ I, baseRingMap s x a = 0}) (by aesop)
-
-/-- For s: X → h_R and a subset I of R, the subfunctor of points x ∈ X(B) whose structure map R
-→ B sends every element of I to a unit. -/
-def unitPoints :=
-  Subfunctor.mk (fun _ ↦ {x | ∀ a ∈ I, IsUnit (baseRingMap s x a)}) (by simp_all [IsUnit.map])
 
 /-- For s: X → h_R and a ring map φ: R → B, the base change X_B = X ×_{h_R} h_B. -/
 abbrev baseChangeOf := fibreProd s (reprMap φ)

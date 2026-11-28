@@ -9,10 +9,6 @@ This file: Decay of the coefficient like (2/‖g‖)^h, constant free of the par
 open Matrix MeasureTheory Finset Real ComplexOrder Norms.L2Operator PosDef U
 variable {n} [Fintype n] {ε l h} (hg : @HasGap n _ ε l h) {c : ℕ} (hc : c ≤ h) (g : USign ε)
 
-lemma weightMinors_pos {z} (hz :
-  PosDef z) w : 0 < @weightMinors n _ w z := by apply finprod_induction <;>
-  simp_all [principalMinor, toSquareBlockProp, toBlock, det_pos, hz.submatrix, apply_ite]
-
 include hg hc
 
 /-- For l = 2λ of gap h, a natural number c ≤ h and g in U(diag ε): |ψ_λ(g)|²·|det a_g|^c ≤ 1, where

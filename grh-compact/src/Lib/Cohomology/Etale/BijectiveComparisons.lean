@@ -55,10 +55,6 @@ lemma IsCohomEquiv.of_bijective {F} (h : AllBijective (p ·)) : IsCohomEquiv F (
 lemma isPullback_fibreProd : IsPullback (snd u p) (fst ..) p u := by
   simp_all [fibreProd, fst, snd, ExistsUnique]
 
-lemma isPullback_cech {m} : IsPullback (proj p _ 0) (Y := cech ..) { app _ := ↾fun e ↦
-    ⟨(e.1 ·.succ), by grind⟩ } p (proj p m 0 ≫ p) := by simpa [cech, proj, ExistsUnique]
-      using ⟨by tauto, fun _ a _ x _ ↦ ⟨cons x a, by simp_all [funext_iff, forall_fin_succ]⟩⟩
-
 open Abelian Functor Subfunctor Ext H IsCohomEquiv ConcreteCategory Arrow BijectiveUpTo sigma
   IsPointwiseSurjective Iso
 variable {C : _} {C' C''} [Category C] [Category C'] [Category C''] {F G N :
@@ -87,10 +83,6 @@ lemma projective_and_eval_bijective F {B} z (hz : AllBijective (pointMap z ·)) 
   (· B (.of z) : (freeAb Y ⟶ F) → _) := let e := freeAb.mapIso (isoOfAppBijective _ hz).symm
   Y.map_id_apply B z ▸ ⟨e.retract.projective, (e.homFromEquiv.trans (homReprEquiv ..).1).bijective⟩
 
-lemma pointMap_id_bijective_of_fullyFaithful (ψ : C ⥤ C') [ψ.Full] [ψ.Faithful] c :
-  AllBijective (@pointMap _ _ (ψ ⋙ reprBy _) c ⟨𝟙 _⟩ ·) := fun _ ↦
-  ULift.map_bijective.2 ((homFromEquiv (.refl _)).bijective.comp ⟨by grind, ψ.map_surjective⟩)
-
 namespace Comparison
 
 /-- For u: Y' → h_A∘φ, the homomorphism F(A) → Hom(Z[Y'],F') sending x to the section taking y
@@ -109,10 +101,6 @@ lemma IsBijective.trans_iff (h : c'.IsBijective α') {γ} (e : α' ≫ whiskerLe
 
 lemma IsBijective.trans (h : c.IsBijective α) (h' : c'.IsBijective α') {γ} (e : α' ≫ whiskerLeft _
   α = γ := by exact freeAb.hom_ext) : (c.trans c').IsBijective γ := (h'.trans_iff e).2 h
-
-lemma isBijective_iff_of_coeff_iso {β} (γ : F ⟶ G) (γ' : _ ⟶ G') [IsIso γ] [IsIso γ'] (w :
-  whiskerLeft _ γ ≫ β = c.coeffHom ≫ γ') : c.IsBijective α ↔ IsBijective ⟨_, β⟩ α := by
-  simp [IsBijective, bijective_iff_of_comm_sq (c.pull_push _ _ _ w _), push_bijective_of_isIso]
 
 lemma homOfValue_app x B y : c.homOfValue u x B (.of y) = c.coeffHom B (F.map (u B y).down x) :=
   add_zero (F.map ..) ▸ rfl
@@ -202,15 +190,5 @@ lemma HasUnivPoints.isCohomEquiv_incl_iff (h : c.HasUnivPoints u) U {S} (e : S =
   S.ι) := e ▸ forall_congr' (bijective_iff_of_comm_sq (map_pull_eq_pull_map (n := _))
   (h.isBijective _) ∘' h.isBijective_subfunctor U)
 
-lemma isBijective_of_adj {U} (a : φ ⊣ U) : IsBijective (F := φ ⋙ F) ⟨U,
-  whiskerRight a.2 F⟩ (freeAbMap (𝟙 (U ⋙ Y'))) := HasUnivPoints.isBijective
-  fun A y ↦ ⟨_, _, a.1 A, rfl, fun _ _ f _ ↦ ((a.homEquiv ..).bijective.existsUnique f).imp (by
-  aesop (add simp a.homEquiv_unit)), by simpa [← map_comp_apply] using! bijective_id⟩
-
 include w e e'
 
-lemma bijectiveUpTo_congr : BijectiveUpTo (c.pull (freeAbMap u) ·) r ↔ BijectiveUpTo
-  (c.pull (freeAbMap v) ·) r := congr e e' (map_pull_eq_pull_map (freeAb.map_commSq ⟨w⟩).1)
-
-lemma isBijective_congr : c.IsBijective (freeAbMap u) ↔ c.IsBijective (freeAbMap v) := by simp_all
-  [IsBijective, forall_bijective_iff_bijectiveUpTo, bijectiveUpTo_congr w]

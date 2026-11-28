@@ -24,23 +24,6 @@ open CategoryTheory Category AlgebraicGeometry Limits MonoidalCategory Cartesian
   Algebra TensorProduct HasRingHomProperty MorphismProperty RingHom Module Flat LinearMap
   IsLocalRing Over CommRingCat Ideal Scheme Spec IsLocalization AtPrime AddMonObj
 
-/-- Over Artinian k, let A be a commutative group scheme, B, C abelian schemes, f : A → B a
-finite flat surjective homomorphism. A homomorphism g : A → C killing the points of ker f in
-finite local k-algebras factors through f by a homomorphism. -/
-lemma exists_factor_through_isogeny {k} [CommRing k] [IsArtinianRing k] {A B C} [AddObj A]
-  [IsAbelianScheme B] [IsAbelianScheme C] (f : A ⟶ B) [F : IsIsogeny f] (g : A ⟶ C) [IsAdditive g]
-  (h : ∀ S [CommRing S] [IsLocalRing S] [Algebra k S] [Module.Finite k S] [IsNoetherianRing S] (y :
-  specOver k S ⟶ _), y ≫ f = 0 → y ≫ g = 0) : ∃ j, IsAdditive j ∧ f ≫ j = g := by
-  choose S ι _ _ _ o H using exists_finite_kernel_ring F.2
-  choose I _ r using exists_ideal_le_ker_iff_factors ζ[C].1 (ι ≫ g).1
-  have : ι ≫ g = 0 := by
-    simpa [eq_zero_iff_factors_zero_section] using (r (.id _)).1 (eq_zero_of_localization ·
-      fun J _ ↦ (r _).2 (eq_zero_iff_factors_zero_section.1 (@h _ _ _ _ .of_quasiFinite
-      (EssFiniteType.isNoetherianRing k _) (specOver.map ⟨_, by tauto⟩ ≫ ι) (by simp [o]))) ·)
-  peel exists_hom_of_rel g _ (by bound) (by simp) (H · · |>.elim (by aesop))
-    (.singleton f.1) (by simp) fun _ _ ⟨⟩ ↦ ⟨homMk (𝟙 _), rfl⟩
-  simp [this _ (𝟙 _)]
-
 /-- A locally quasi-finite surjective homomorphism of abelian schemes over a local ring is an
 isogeny: it is finite and flat (and surjective).
 
@@ -113,16 +96,6 @@ lemma relIndex_comap_lattice {L} [IsFullRankLattice L] {F : V →ₗ[ℂ] V} (h 
       ofReal_inj, cast_abs, cast_det]
      rcongr; simpa [toMatrix_apply] using! (b.ofZLatticeBasis_repr_apply ..).symm
 
-/-- Let O be a valuation ring with fraction field ℂ, A a commutative group scheme over O, and
-V/L ≅ A(O) a uniformisation with dim V = d. For m ≠ 0, exactly m^{2d} points of A(O) are
-killed by m. -/
-lemma Uniformisation.card_torsion (u : Uniformisation A V) {m} (hm : m ≠ 0) :
-    .card {y : 𝟙_ _ ⟶ A // m • y = 0} = m ^ (finrank ℂ V * 2) := by
-  erw [← congr(Nat.card $((nsmulAddMonoidHom m).ker.map_comap_eq_self_of_surjective u.4)),
-    ← relIndex_ker, ← @Nat.cast_inj ℂ]
-  convert! @relIndex_comap_lattice _ _ u.L _ ((m : ℂ) • 1) _ (lsmul_injective ?_)
-    <;> simp_all [SetLike.ext_iff, pow_mul, sq, Nat.cast_smul_eq_nsmul, ↓det_smul]
-
 end
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory NumberField Over LineBundle OverMorphism
@@ -194,19 +167,6 @@ lemma hasClassLaws :
   D.HasClassLaws x.lineBundle.picClass := by apply X.class_laws.imp <;> simp [ParallelogramLaw,
   pairing, lineBundle, x.isGroupBaseChange.atPoint_picClass_pull] <;> solve_by_elim
 
-/-- For an object x, an integer b, a natural number k and scheme-valued points y, z of its abelian
-scheme, ⟨(β − b)^k y, z⟩ = ⟨y, (β̄ − b)^k z⟩ for the pairing of [N]. -/
-lemma pairing_pow_smul_adjoint (b : ℤ) k {T} : ∀ y z : T ⟶ _,
-  x.lineBundle.picClass.pairing ((D.β - b) ^ k • y) z =
-  x.lineBundle.picClass.pairing y ((star D.β - b) ^ k • z) := k.rec (by simp) fun k h y z ↦ by
-  rw [pow_succ, mul_smul, h, pow_succ', mul_smul]
-  generalize b = b, (_ : 𝓞 E) • z = z
-  induction b using
-    Polynomial.Chebyshev.induct <;> simp_all [D.star_beta, sub_smul, add_smul, two_smul,
-    ← sub_sub, ← sub_add, x.hasClassLaws.2] <;> grind [x.hasClassLaws.1.pairing_add_add_pairing_sub,
-    sub_add_cancel, pairing_comm, neg_sub, x.hasClassLaws.2 z y, sub_smul, one_smul, by
-    simpa [pairing.eq_1 _ 0] using x.hasClassLaws.1.pairing_add_add_pairing_sub (y - y)]
-
 /-- The object x' over S' is the pull-back of the object x over S along b : S' → S: as maps to
 the base of the family, x' = x∘b. -/
 abbrev IsPullbackAlong (x' x : ThetaObject X _) := b ≫ x = x'
@@ -243,8 +203,6 @@ lemma levelPoints_eq_pullSection l : x'.levelPoints l = h.isGroupBaseChange.pull
 
 end IsPullbackAlong
 
-lemma exists_isPullbackAlong : ∃ x', IsPullbackAlong b x' x := ⟨_, rfl⟩
-
 /-- For an object x over Spec R, the ring homomorphism O_E → R induced by x and the structure
 morphism of the base of the family to Spec O_E. -/
 def baseHom : 𝓞 E →+* R := (preimage (y ≫ τ)).hom
@@ -267,27 +225,6 @@ lemma IsPullbackAlong.baseHom_eq_comp [CommRing K] {φ : R →+* K} {x y : Theta
   y.baseHom = φ.comp x.baseHom := by simp [ThetaObject.baseHom, ← e]
 
 variable [IsLocalRing R] {φ : R →+* ℂ} {y y'} (h : IsPullbackAlong (specMap φ) y' y)
-
-/-- For an object over a local ring with ρ(β) = b ∈ ℤ, some ω sends points x of A vanishing
-modulo a square-zero ideal into that ideal, additively, compatibly with base change, with
-ω(cx) = ρ(c)ω(x); and ω(x) = 0 forces (β̄ − b)x = 0. -/
-lemma exists_tangent_log {b : ℤ} (hb : y.baseHom (D.β - b) = 0) : ∃ ω : ∀ ⦃C⦄ ⦃_ : Spec C ⟶ _⦄,
-  (_ ⟶ y.groupScheme) → C, ∀ ⦃C C' ψ⦄ [@IsSqZeroExt C C' ψ] ⦃t⦄ ⦃x : .mk t ⟶ y.groupScheme⦄,
-  IsInfinitesimal ψ x → (∀ c, ω (c • x) = preimage t (y.baseHom c) * ω x) ∧
-  (ω x = 0 → (star D.β - b) • x = 0) ∧ (∀ ⦃x'⦄, IsInfinitesimal ψ x' → ω (x + x') =
-  ω x + ω x') ∧ ψ (ω x) = 0 ∧ ∀ ⦃D χ t'⦄ (a : .mk (t' : Spec D ⟶ _) ⟶ Over.mk t), a.left = Spec.map
-  χ → ω (a ≫ x) = χ (ω x) := let ⟨V, z, m, ⟨J, M⟩, Y, ξ, k, E⟩ := X.signature b y
-  ⟨fun _ _ x ↦ tangentCoords z ((star D.β - b) • y.isGroupBaseChange.pointEquiv x) k,
-    fun _ _ ψ _ t x h ↦ by
-  have T {x} : IsInfinitesimal .. → IsInfinitesimal ψ (y.isGroupBaseChange.pointEquiv (T :=
-    .mk t) x) := y.isGroupBaseChange.pointEquiv.map_eq_zero_iff.2
-  obtain ⟨⟨i, M⟩, N⟩ := M (map_preimage t =≫ _), (T h).smul _
-  exact ⟨(by simp_all [smul_comm _ ·, M N, M (T h), baseHom, ← Matrix.map_mul, mul_vecMulVec,
-    map_smul']), fun _ ↦ y.isGroupBaseChange.pointEquiv.injective
-    (by simp_all [J.eq_zero_of_tangentCoords i N, M (T h), baseHom,
-    (E.1.map _).mul_right_eq_zero, funext_iff, mulVec_apply_eq_sum, mul_assoc, vecMulVec,
-    ← Finset.mul_sum]), fun _ h ↦ by simp [M N, (T h).smul], J.map_tangentCoords_eq_zero i N k,
-    fun _ _ _ a e ↦ by simpa using! congrFun (J.tangentCoords_comp i N ((map y).2 a) e) k⟩⟩
 
 lemma FullStructure.exists_isTranslationLift (e : y.FullStructure) {m l} (a : m • l = 0) : ∃ Φ,
   IsTranslationLift (y.lineBundle.pow m) (e.torsionPoint l) Φ := by

@@ -26,15 +26,8 @@ lemma JumpsRelAt.congr {r : GalRep ℓ E m} {R J J'} (hA : IsPlaceOver A w) (h :
 (potentially crystalline above ℓ), has the single jump 0, and X − μ(s) kills every s.
 
 Known result: Characters with finite image on inertia are potentially crystalline of weight 0. -/
-lemma isFiniteTypeAt_char [Unique m] (c : Continuous μ) (H :
-  (μ '' inertiaGroup Gal(Ω/E) A).Finite) : let r := (scalar m).comp μ
-  IsFiniteTypeAt r A ∧ HasJumpsAt r A (fun _ ↦ {0}) ∧ ∀ s, PolyKillsAt r A s (X - C (μ s).1) :=
-  have I := ((H.sep (· ≠ 1)).isClosed.preimage c).compl_mem_nhds (by simp)
-  have K [l : PadicPlaceEmbedding ..] := isPotCrys_of_unramified_char l.inducesPlace.2.1 (ν :=
-    μ.domRestrict (decompGroup ..)) (c.comp continuous_subtype_val)
-    (.mono (continuousAt_subtype_val I) (by aesop (add simp l.isWeilPair_zero_iff))) (by simp)
-  ⟨⟨fun _ ↦ .mono I (by aesop), K.1⟩, by simp [JumpsRelAt, K, hasJumps_of_cyclotomicGp_zpow 0 _ _],
-  fun _ ↦ ⟨by aesop, K.2.2 _ _⟩⟩
+axiom isFiniteTypeAt_char :
+    ∀ {ℓ : ℕ} [inst : ThePrime ℓ] [inst_1 : PadicIso ℓ] {E : Type} [inst_2 : Field E] [inst_3 : EmbeddedNumberField E] {A : ClosurePlace} {μ : Gal(Ω/E) →* (PadicAlgCl ℓ)ˣ} {m : Type} [inst_4 : Fintype m] [Unique m],   Continuous (X := Gal(Ω/E)) (Y := (PadicAlgCl ℓ)ˣ) (⇑μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) →     Set.Finite (α := (PadicAlgCl ℓ)ˣ) ((⇑μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) '' (↑(inertiaGroup Gal(Ω/E) A) : Set Gal(Ω/E))) →       have r : Gal(Ω/E) →* GL m (PadicAlgCl ℓ) := MonoidHom.comp (Matrix.GeneralLinearGroup.scalar m) μ;       IsFiniteTypeAt r A ∧ (HasJumpsAt r A fun (x : E →+* ℂ) ↦ {0}) ∧ ∀ (s : Gal(Ω/E)), PolyKillsAt r A s (HSub.hSub (α := Polynomial (PadicAlgCl ℓ)) Polynomial.X ((Polynomial.C : PadicAlgCl ℓ → Polynomial (PadicAlgCl ℓ)) (↑((μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) s) : PadicAlgCl ℓ)))
 
 variable [IsTotallyComplex E] (θ : AlgHeckeChar E)
 

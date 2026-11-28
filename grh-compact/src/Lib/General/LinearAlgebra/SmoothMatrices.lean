@@ -63,26 +63,6 @@ lemma exists_eigenvector_of_trace_identity {J} {B : J → End ℂ V} (st : ∀ a
 
 open Set Finsupp MvPolynomial
 
-/-- a = ∑ w_i F(p_i) for finitely many weighted points p_i, and ∑ w_i #M(p_i, y) = c for every y
-such that F(x) ≠ 0 whenever M(x, y) is nonempty. -/
-def IsSampleTotal {P A} (M : P → P → Set A) F c a := ∃ w, a = w.lift ℂ ℂ P F ∧
-  ∀ y, (∀ x, ∀ g ∈ M x y, F x ≠ 0) → lift ℂ ℂ P (fun x ↦ (M x y).ncard) w = c
-
-/-- Comparison of weighted orbit sums a, b with total weights c, d: let F vanish off S, and
-F' = F(x) on the orbit of m(x), x ∈ S. If, whenever F'(y) ≠ 0, the moves from y to the m(x) biject
-with those from the x to some z, then bc = da. -/
-lemma IsSampleTotal.mul_eq_of_double_count {P Q A B c d a b M N F} F' (H :
-  @IsSampleTotal P A M F c a) (H' : @IsSampleTotal Q B N F' d b)
-  (m : _ → _) (S : Set _) (o : ∀ x, F x ≠ 0 → x ∈ S) (v : ∀ x ∈ S, ∀ y, ∀ g ∈ N y (m x), F' y = F x)
-  (s : ∀ y, F' y ≠ 0 → ∃ z J, ∀ x, BijOn J (M x z) {g ∈ N y (m x) | x ∈ S}) : b * c = d * a := by
-  rcases H, H' with ⟨⟨_, rfl, hw⟩, u, rfl, hw'⟩
-  simp [mul_comm d, sum_mul, mul_sum, mul_assoc, u.sum_comm, ← fun y ↦ mul_eq_mul_left_iff.2 ((em'
-    _).imp_left (s y · |>.elim fun z ⟨_, b⟩ ↦ by simpa [(b _).ncard_eq] using hw z (by grind [BijOn,
-    MapsTo]))), ← fun x ↦ mul_eq_mul_left_iff.2 ((em' (F x = 0)).imp_left (hw' (m x) ∘ by grind))]
-  congr! 4
-  by_cases ‹P› ∈ S <;> simp [*] <;>
-    grind [→ nonempty_of_ncard_ne_zero, nonempty_def, Nat.cast_eq_zero]
-
 /-- If the images of p : κ → ι and q : κ' → ι cover ι, every complex polynomial in the variables
 ι is a sum of products of a polynomial in the variables p(κ) with one in the variables
 q(κ'). -/

@@ -81,45 +81,10 @@ open Filter MvPolynomial Finset Submodule Metric Matrix MonoidAlgebra Ideal.Quot
   Module IsAlgClosed IsUniformAddGroup
 variable {k K G n ι : Type} [Field k] [NormedField K] [Group G] [Fintype n] (S : Set (ι → K))
 
-/-- For a set S of functions ι → K, K a normed field, the closure of the K-span of S in the topology
-of uniform convergence. -/
-def uniformClosure : Submodule K (ι → K) := (topologicalClosure (M := UniformFun ..) (span K S) :)
-
 variable {S f}
-
-lemma mem_uniformClosure : f ∈ uniformClosure S ↔ ∀ ε > 0, ∃ g ∈ span K S, ∀ x, ‖f x - g x‖ ≤
-  ε := by simpa [dist_eq_norm] using!
-  mem_closure_iff_nhds_basis (UniformFun.hasBasis_nhds_of_basis _ _ f uniformity_basis_dist_le)
-
-/-- The submonoid N of pairs (t, (x_{η,i})) is closed, and Σ_i c_{η,i} x_{η,i} → t as η → 0⁺,
-uniformly over N. -/
-def IsApproximatingMonoid (s : Set.Ioi (0 : ℝ) → ℕ) (c : ∀ _, _ → K) (N :
-  Submonoid (K × ((Σ η, Fin (s η)) → K))) :=
-  IsClosed N.carrier ∧ TendstoUniformly (fun η (p : N) ↦ ∑ i, c η i * p.1.2 ⟨η, i⟩) (·.1.1) atBot
-
-/-- Let f ≠ 0 be a uniform limit of combinations of functions in S. There are y_i in S,
-coefficients c and a monoid N with `IsApproximatingMonoid`, containing (λ, (λ_i)) whenever a linear
-T preserving sup-norm bounds has Tf = λf and Ty_i = λ_i y_i. -/
-lemma isApproximatingMonoid_of_mem_closure (hf : f ≠ 0) (h : f ∈ uniformClosure S) : ∃ s c N,
-  IsApproximatingMonoid s c N ∧ ∃ y : _ → S, ∀ p : K ×
-  (_ → K), (∃ T : End K (ι → K), (∀ f r, (∀ x, ‖f x‖ ≤ r) → ∀ x, ‖T f x‖ ≤ r) ∧ T f = p.1 • f ∧
-  ∀ i, T (y i) = p.2 i • y i) → p ∈ N := (Function.ne_iff.1 hf).elim fun z (o : _ ≠ 0) ↦ by
-  choose s a y b using Subtype.forall'.1 (by
-    simpa [mem_span_set', mem_uniformClosure, ↓← Pi.sub_apply] using smul_mem _ (f z)⁻¹ h)
-  refine ⟨s, _, .topologicalClosure ⟨⟨_, (·.rec fun T _ ↦ .imp' (· * T) (by simp_all [mul_smul]))⟩,
-    .intro 1 (by simp)⟩, ⟨isClosed_closure, tendstoUniformly_iff.2 (eventually_lt_atBot ⟨·, ·⟩
-    |>.mono fun η e p ↦ (le_on_closure (by rintro q ⟨T, t, _, v⟩; simpa [v ⟨η, _⟩, *,
-    ← dist_eq_norm, mul_comm, ← mul_assoc] using t _ _ (b η) z) ?_ ?_ p.2).trans_lt e)⟩,
-    (·.rec y), subset_closure⟩ <;> fun_prop
 
 attribute [local simp] Multiset.esymm det_apply DFunLike.ext_iff Finsupp.sum lift_apply
   Function.comp_def mul_assoc Prod.fst_prod Prod.snd_prod eval_monomial mul_sum Finsupp.prod
-
-lemma IsApproximatingMonoid.tendstoUniformly_eval {P s c N} (h : IsApproximatingMonoid s c N) (B :
-  MvPolynomial ι K) (f : P → ι → N) : TendstoUniformly (fun η p ↦ ∑ i, c η i * B.eval
-  (f p · |>.1.2 ⟨η, i⟩)) (fun p ↦ B.eval (f p · |>.1.1)) atBot := B.induction_on' (fun m a ↦ by
-    simpa [mul_left_comm] using (uniformContinuous_mul_left' a).comp_tendstoUniformly (h.2.comp
-    fun p ↦ m.prod (f p · ^ ·))) fun _ _ ↦ by simpa [mul_add] using .add
 
 /-- Polynomials N(j,m) over k in X_0, X_1, … with N(0,m) = 1, N(j+1,m) = X_m N(j,1) − j
 N(j,m+1); N(j,1) expresses j!·e_j in power sums. -/
@@ -168,23 +133,6 @@ lemma exists_rep_of_pseudo [IsAlgClosed k] [CharZero k] {T} (h : ∀ B, (∀ x :
     simpa using hN 1 _ <| by simp [isIdempotentElem_map_piMatrixUnit f · |>.pow_succ_eq])
       (by simpa using! (h (X 1 - ∑ _ : n, 1):))
   simp_all; show t _ = _; aesop
-
-/-- Given `IsApproximatingMonoid` s c N and continuous r_x, suppose for each g a proper filter on N
-has first coordinate eventually in a complete L, second tending to (tr r_x(g))_x. Then (tr R(g), (tr
-r_x(g))_x) ∈ N for all g, some continuous semisimple R. -/
-lemma exists_trace_limit [TopologicalSpace G] [IsTopologicalGroup G] [IsAlgClosed K] [CharZero K] {s
-  c N} (h : IsApproximatingMonoid s c N) (F : G → Filter N) [∀ g, (F g).NeBot] {L} (hL : IsComplete
-  L) (w : ∀ g, ∀ᶠ p in F g, p.1.1 ∈ L) {r : _ → G →* GL n K} (hr : ∀ x, Continuous (r x)) (hφ : ∀
-  g x, (F g).Tendsto (·.1.2 x) (nhds (r x g).1.trace)) : ∃ R : G →* GL n K, Continuous R ∧
-  IsTraceNondeg R ∧ ∀ g, ((R g).1.trace, (r · g |>.1.trace)) ∈ N := by
-  choose T _ hT using fun g ↦ hL _ ((cauchy_map_iff_tendsto ..).2 ⟨map_neBot, ((h.2.comp _).sub
-    (h.2.comp _)).tendsto_of_eventually_tendsto (univ_mem' fun _ ↦ ((cauchy_map_iff_tendsto ..).1
-    (tendsto_finsetSum _ fun _ _ ↦ (hφ g _).const_mul _).cauchy_map).2) (by simp)⟩)
-    (tendsto_principal.2 (w g))
-  have m g := h.1.mem_of_tendsto (.prodMk_nhds (hT g) (tendsto_pi_nhds.2 (hφ g))) (by simp)
-  refine (exists_rep_of_pseudo fun D _ ↦ ?_).imp fun R ⟨n, e⟩ ↦ ⟨n.continuous_of_trace (funext e ▸
-    (h.2.comp (⟨_, m ·⟩)).continuous (.of_forall (by fun_prop))), n, (e · ▸ m _)⟩
-  simpa [*, eq_comm] using (h.tendstoUniformly_eval D ![(⟨_, m ·⟩)]).tendsto_at 0
 
 lemma det_one_sub_smul_eq_prod_roots {n} [Fintype n] (N : Matrix n n ℂ) c : (1 - c • N).det =
     (N.charpoly.roots.map (1 - c * ·)).prod := by simpa using! det_aeval_neg_eq_prod_roots N (1 +

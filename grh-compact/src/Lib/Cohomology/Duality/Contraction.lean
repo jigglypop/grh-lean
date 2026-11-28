@@ -82,9 +82,6 @@ def lerayHirsch S : (I →₀ TotalH S G) →ₗ[ℤ] TotalH (Φ S) F := lsum �
 supported families in total Ext(S, G) to total Ext(ΦS, F) is bijective. -/
 abbrev IsLerayHirschBasis S := Bijective (lerayHirsch θ S)
 
-lemma lerayHirsch_single i x : lerayHirsch θ S (.single i x) =
-  .comp (.map Φ x) (θ i).toTotalH := by simp [lerayHirsch]
-
 lemma lerayHirsch_naturality {A' C'} [Category A'] [Category C'] {Φ'} [@IsExactFunctor A' C' _ _ Φ']
   {G' T F' θ'} (r : TotalH S G →+ TotalH T G') {r' : _ →+ TotalH _ F'} (h : ∀ i x,
   mapThenComp Φ' (DirectSum.of _ (d i) (θ' i)) (r x) = r' (mapThenComp Φ (θ i).toTotalH x)) w :
@@ -151,9 +148,6 @@ lemma lerayHirsch.devissage : Devissage (truncMap <| degreeTrunc_comp_lerayHirsc
   obtain _ := subsingleton_of_id_eq_zero h, subsingleton_of_id_eq_zero
     (by simpa using Φ.congr_map h); aesop), fun _ e ↦ (longExact_hom e).five_lemma⟩
 
-lemma isClosedClass_lerayHirsch : IsClosedClass (IsLerayHirschBasis
-  θ ·) := by simp [bijective_lerayHirsch_iff, lerayHirsch.devissage.isClosedClass]
-
 /-- Dévissage: if maps f(S, n) satisfy `Devissage` and are bijective in all degrees for S =
 ℤ[Y], Y any disjoint union of representable functors, then they are bijective in all degrees
 for every S. -/
@@ -212,11 +206,6 @@ lemma surjective_and_dies_of_quotient_sieve {A} {R :
     v) (fun _ ↦ .of_existsUnique _ ((Equiv.ulift.existsUnique_congr (by aesop)).2 <| r _ ·.2)) n).1,
     fun _ k ↦ B.1 (freeAb.hom_ext (by rw [homOfValue_app]; simpa using k _ _ <| v · · |>.2))⟩
 
-/-- For φ: C' → C and a section q of X∘φ, the functor a ↦ (φ(a), q(a)) from C' to the category
-of elements of X. -/
-def sectionLift (q : (φ ⋙ X).sections) : C' ⥤ X.Elements :=
-  .mk (X.elementsMk _ <| q.1 ·) (⟨_, q.2 ·⟩)
-
 /-- For a section q of a set-valued functor X, the morphism from the constant one-point functor
 to X sending the point at c to q(c). -/
 def sectionMap (q : X.sections) : pointFunctor C ⟶ X := X.sectionsEquivHom _ q
@@ -224,13 +213,6 @@ def sectionMap (q : X.sections) : pointFunctor C ⟶ X := X.sectionsEquivHom _ q
 /-- For a set-valued functor X on C, the projection (c, x) ↦ c from the category of elements of
 X, pairs with x ∈ X(c), to C. -/
 abbrev elementsProj (X : C ⥤ Type 1) := π X
-
-lemma Comparison.HasUnivPoints.on_elements {E'} {u : E' ⟶ _} (h : c.HasUnivPoints u) :
-  HasUnivPoints (F := _root_.elementsProj X ⋙ F) ⟨Functor.Elements.precomp _ X, (_root_.elementsProj
-  _).whiskerLeft c.coeffHom⟩ (Y := _root_.elementsProj X ⋙ E) ((_root_.elementsProj _).whiskerLeft
-  u) := (h ·.1 · |>.elim fun b ⟨x, s, e, k, B⟩ ↦ ⟨(c.φ ⋙ X).elementsMk b _, x, ⟨s, rfl⟩, e,
-  fun _ w f l ↦
-  (k _ w f.1 l).elim fun g m _ ↦ ⟨⟨g, X.map_comp_apply .. ▸ m.2 ▸ f.2⟩, by bound⟩, B⟩)
 
 /-- For an element a = (c, x) of E, the forgetful map from morphisms out of a to morphisms out
 of c has universal points (`Comparison.HasUnivPoints`) for the restriction of G to the category of
@@ -243,19 +225,6 @@ lemma hasUnivPoints_reprBy_elements (a : E.Elements) :
 /-- The tautological section (c, x) ↦ x of the pull-back of X to its own category of elements. -/
 def tautSection : pointFunctor _ ⟶ elementsProj X ⋙ X := sectionMap ⟨_, (·.2)⟩
 
-/-- For the restriction of a coefficient G to the category of elements (c, x) of X, the map from
-the one-point functor to the pull-back of X given by the tautological section (c, x) ↦ x has
-universal points (`Comparison.HasUnivPoints`). -/
-lemma hasUnivPoints_elements : HasUnivPoints (.restrict (elementsProj X) G) tautSection :=
-  (⟨X.elementsMk · ·, ⟨⟩, 𝟙 _, by aesop, fun _ _ ↦ (⟨⟨·, ·.symm⟩, by aesop⟩),
-    by simpa using! bijective_id⟩)
-
-lemma isBijective_relFreeAb_taut U : IsBijective (.restrict (elementsProj X) G) (N :=
-  _root_.relFreeAb U) (relFreeAb.map (U := U.whisker _) tautSection le_rfl) :=
-  ((pull_hom_contravariant (relFreeAb.shortExact U).2 (relFreeAb.shortExact _).2 _ ⟨_, _, _,
-  freeAb.hom_ext, rfl⟩).five_lemma (hasUnivPoints_elements.isBijective_subfunctor _)).1
-  hasUnivPoints_elements.isBijective
-
 lemma bijective_total_iff_isBijective {α : N' ⟶ c.φ ⋙ N} :
   (Bijective fun x ↦ pullbackAlong α (.mapThenComp (restrictAlong _) (.homClass c.coeffHom) x)) ↔
   c.IsBijective α := congr(Bijective $(show AddMonoidHom.comp .. = _ by
@@ -263,17 +232,6 @@ lemma bijective_total_iff_isBijective {α : N' ⟶ c.φ ⋙ N} :
   (.trans (.and (DirectSum.map_injective _) (DirectSum.map_surjective _)) forall_and.symm)
 
 alias ⟨_, Comparison.IsBijective.bijective_totalH⟩ := bijective_total_iff_isBijective
-
-/-- The additive isomorphism from total Ext(N ⊗ ℤ[X], F) to total Ext(N, F) on the category of
-elements of X: restrict, then precompose with n ↦ n ⊗ [tautological point]. -/
-def sliceEquiv : TotalH (abTensor N (freeAb X)) F ≃+ TotalH (elementsProj X ⋙ N)
-  (elementsProj X ⋙ F) := .ofBijective ((TotalH.comp _).comp (map (restrictAlong _)))
-  (by simpa [mapThenComp] using! IsBijective.bijective_totalH ((devissage (.restrict ..)
-  (abTensor.flip (freeAb X)) ((restrictAlong _).whiskerLeft
-  (tensorPoint (freeAbMap tautSection)))).bijective_of_sigma_repr (fun _ _ ↦ (IsCohomEquiv.of_isIso
-  (freeAb.prod ..)).bij.trans (hasUnivPoints_elements.isBijective_of_isPullback (v :=
-  lift (𝟙 _) (toUnit _ ≫ tautSection)) (toUnit (_ ⋙ sigma _)) (snd ..) (isPullback_iff.2
-  ⟨by tauto, fun _ _ _ ↦ (⟨_, ⟨rfl, Prod.ext rfl ·.symm⟩, by bound⟩)⟩))) N))
 
 variable (A : Type) [CommRing A]
 
@@ -360,11 +318,6 @@ def IdealFamily.toZerosCoeff : G ⟶ I.zerosCoeff G where app _ := ofHom (mk' _)
 lemma IdealFamily.bijective_toZerosCoeff d (h : I.I d = ⊥) : Bijective (I.toZerosCoeff G d) :=
   ⟨fun _ _ ↦ (by simpa using eq_iff_sub_mem.1 · d (𝟙 _) h), mk_surjective⟩
 
-lemma IsCohomDense.isCohomEquiv_of_bijective_on {V} (h : @IsCohomDense C _ (pointFunctor C) F V)
-  (k : ∀ c, ⟨⟩ ∈ V c → Bijective (α c)) : IsCohomEquiv F α := LocalIso.isCohomEquiv (by
-  constructor <;> intros <;> apply h.of_preimage_le (toUnit _) <;> intro _ _ h
-  exacts [(k _ h).1 (α.naturality_apply .. ▸ by aesop), (eq_zero_iff _).2 ((k _ h).2 _)])
-
 lemma TestOver.exists_quotient B I : ∃ D π,
   RingHom.ker ((ringOf (𝟭 (TestOver A))).map (π : B ⟶ D)).hom = radical I ∧ Surjective
   π.1.1 ∧ (∀ E f, ⟨f⟩ ∈ killingMaps _ I E → ∃! k, π ≫ k = f) ∧ I.map π.1.1 = ⊥ := ⟨⟨_, B.2.quotient
@@ -412,14 +365,6 @@ protected def TorsionCoeff.onElements : TorsionCoeff (elementsProj X ⋙ g) := �
   (IsCohomDense.isCohomEquiv (M.zariski_descent fun b f ↦ (k (X.elementsMk b (X.map f.1 a.2))
   (Y.map ⟨_, rfl⟩ y) · · |>.imp fun _ ↦ .imp_right fun h b f ↦ congr($(Y.4 ..) _ ∈ _).ge ∘
   h (X.elementsMk b _) ⟨f, by simp [reprBy, reprFunctor]⟩)))⟩
-
-/-- The restriction of a theory Θ on C to the category of elements of a set-valued functor X on
-C, along the projection to C. -/
-def Theory.onElements : Theory (_root_.elementsProj X ⋙ g) := ⟨.onElements _, fun a I n ↦
-  (((hasUnivPoints_reprBy_elements a).isBijective_subfunctor ..).2.comp (Θ.restrict_surjective _
-  I n)).forall.2 (⟨Equiv.ofBijective _ ((hasUnivPoints_reprBy_elements a).isBijective n) ·,
-  map_pull_eq_pull_map ..⟩), fun a I x h ↦
-  by peel Θ.dies_near _ I x (fun b f ↦ h (X.elementsMk b (X.map f _)) ⟨_, rfl⟩); tauto⟩
 
 /-- Let x in F(c), F the coefficient of Θ, be killed by every c → d with I_d = 0. Each maximal
 ideal of g(c) misses some a such that every c → d making a invertible kills x or has I_d the
@@ -522,6 +467,3 @@ abbrev exteriorMapSnd := exteriorMap (.snd .. ∘ₛₗ φ)
   (φ m).1 • exteriorMapSnd φ x - ExteriorAlgebra.ι T' (φ m).2 * contraction φ x := by
     simp [contraction, contractLeft_ι_mul]; congr 1; induction x using left_induction <;> simp_all
 
-lemma contraction_mul {s : _ →ₗ[_] _} (h : ∀ m, s m = -m) x y : contraction φ (x * y) =
-  exteriorMap s (exteriorMapSnd φ x) * contraction φ y + contraction φ x * exteriorMapSnd φ
-  y := by induction x using left_induction <;> simp_all <;> abel

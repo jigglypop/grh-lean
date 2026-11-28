@@ -45,9 +45,6 @@ def thetaGeneric : Localization.Away (p : WittVector p c.TiltRing) →+* c.Gener
 lemma thetaGeneric_algebraMap_ainf a : c.thetaGeneric (algebraMap _ _ a) =
   c.structMap (theta a) := by erw [map_eq, fontaineTheta_map_tiltMap, structMap_coe]
 
-lemma thetaGeneric_mu :
-  c.thetaGeneric (algebraMap _ _ mu) = 0 := by simp [thetaGeneric_algebraMap_ainf, mu]
-
 /-- For a p-adic test with ring R, the quotient W(R^♭)[1/p]/(ker θ)², where θ: W(R^♭)[1/p] →
 R[1/p]. -/
 abbrev Thickening := _ ⧸ ker c.thetaGeneric ^ 2
@@ -91,9 +88,6 @@ def mapGeneric : c.GenericRing →ₐ[ℂ_[p]] d.GenericRing := ⟨map _ f.1 (po
   simp +instances [algebraMap_toAlgebra, algebraGenericRing, IsLocalization.map_map]; congr
   exact f.comp_algebraMap⟩
 
-lemma mapGeneric_algebraMap x : mapGeneric f (algebraMap _ _ x) = algebraMap _ _ (f.1 x) :=
-  lift_eq ..
-
 /-- For a morphism of p-adic tests, the induced ring map between the quotients W(R^♭)[1/p]/(ker
 θ)². -/
 def mapThickening : c.Thickening →ₐ[Ainf] d.Thickening := quotientMapₐ _ ⟨map _ (_ :
@@ -110,28 +104,10 @@ lemma thickeningProj_mapThickening : ∀ x, d.thickeningProj (mapThickening f x)
 def genericAlg : PadicTest ⥤ CommAlg ℂ_[p] := .mk _ (ofHom <| mapGeneric ·) (fun _ ↦
   hom_ext (AlgHom.ext map_id)) (by aesop (add simp [mapGeneric, IsLocalization.map_map]))
 
-/-- The functor from p-adic tests to test rings sending S to S[1/p]. -/
-def genericTest : PadicTest ⥤ TestRing := ObjectProperty.lift _ {genericAlg ⋙ forget₂ _
-  CommRingCat with obj := _, map f := CommRingCat.ofHom (mapGeneric f).1} (·.isTest.localization)
-
 end PadicTest
 
 /-- The coefficient on p-adic tests sending a test with ring R to the additive group of R[1/p]. -/
 abbrev genericCoeff := moduleCoeff (asModules genericAlg)
-
-/-- On p-adic tests S there is a natural isomorphism of ℂ_p-modules from ℂ_p ⊗_{O_C} (O_C
-⊗_{A_inf} W(S^♭))^, the hat denoting p-adic completion, to S[1/p], sending a ⊗ (1 ⊗ w) to
-a·θ(w), θ being Fontaine's map. -/
-lemma exists_periodAlg_iso_genericAlg : ∃ θ : asModules (tilt ⋙ periodAlg OC) ⋙ tensorWith _ _ ≅
-  asModules genericAlg, ∀ c a w, θ.hom c (a ⊗ₜ .of _ _ (1 ⊗ₜ w)) = c.structMap a * algebraMap _ _
-  (fontaineTheta _ p w) := let j := isoOfAppBijective (algFunctor.whiskerLeft (algCompletion.of ..))
-                             (AdicCompletion.of_bijective_iff.2 ·.isAdicComplete_prodRing)
-  ⟨isoWhiskerRight (isoWhiskerRight thetaIso _ ≪≫ j.symm) (asModules (𝟭 _) ⋙ tensorWith ..)
-    ≪≫ NatIso.ofComponents (·.isLocalization_generic _ |> (isLocalization_iff_isPushout _ ℂ_[p]).1
-    |>.symm.out.equiv.toModuleIso) fun f ↦ ModuleCat.hom_ext (tmul_ext fun _ _ ↦ by
-    erw [map_smul (mapGeneric f), mapGeneric_algebraMap]; rfl), fun c a w ↦ .trans
-    (congrArg (a • algebraMap c.ProdRing c.GenericRing ·) (c.thetaIso_hom_one_tmul w ▸ (congrArg _
-    (adicMap_algebraMap ..)).trans (j.hom_inv_id_app_apply ..))) (c.algebraGenericRing.4 ..)⟩
 
 end
 
@@ -155,55 +131,5 @@ def thickeningOver : PadicTest ⥤ CommAlg k := by
     c.uniqueLift.1.1.2 · ▸ (mapGeneric f).2 _)⟩).1 _)⟩, ?_, ?_⟩ <;> intros <;> ext ⟨⟩ <;>
     congrm ⟦?_⟧ <;> simp; exacts [map_id _, .symm (IsLocalization.map_map ..)]
 
-lemma hasZariskiDescent_genericOver {C} [Category C] Θ {F} (h : @HasPartitions C _ (Θ ⋙ ringFunctor)
-  F) : HasZariskiDescent (Θ ⋙ genericOver ⋙ forget₂ ..) F := h.hasZariskiDescent
-  ⟨_, by intros; ext; symm; apply mapGeneric_algebraMap⟩ (eq_zero_of_algebraMap_genericRing <|
-  Θ ·) fun _ ↦ (PadicTest.isTest _).isComparableRing_of_associated exists_associated_localization
-
 namespace thickeningOver
 
-/-- The natural k-algebra map W(R^♭)[1/p]/(ker θ)² → R[1/p] induced by θ, on p-adic tests. -/
-def proj : thickeningOver ⟶ genericOver := ⟨(CommAlg.homOfRingHom _ <| ·.uniqueLift.1.1.2 ∘'
-  _), by intros; ext; apply thickeningProj_mapThickening⟩
-
-/-- The additive map R[1/p] → W(R^♭)[1/p]/(ker θ)² sending θ(x) to the class of μx, where μ =
-[ε] − 1. -/
-def mulMu : genericOver c →+ thickeningOver c :=
-  c.thickeningProj.toAddMonoidHom.liftOfSurjective c.thetaGeneric_spec.1 ⟨.mulLeft ⟦_⟧, fun _ h ↦
-  (sq _).ge.trans_eq c.ker_thickeningProj_sq (mul_mem_mul c.thetaGeneric_mu h)⟩
-
-lemma mulMu_thickeningProj b : mulMu c (c.thickeningProj b) = (algebraMap _ _ mu * b :) :=
-  AddMonoidHom.liftOfRightInverse_comp_apply ..
-
-lemma proj_mulMu : ∀ t, proj c (mulMu c t) = 0 := c.thetaGeneric_spec.1.forall.2 fun _ ↦ by
-  erw [mulMu_thickeningProj, map_mul, thetaGeneric_mu, zero_mul]
-
-lemma mulMu_proj_mul b : ∀ t, mulMu c (proj c b * t) = b * mulMu c t :=
-  c.thetaGeneric_spec.1.forall.2 fun _ ↦ by
-  erw [← map_mul, mulMu_thickeningProj, mulMu_thickeningProj, mul_left_comm]; rfl
-
-lemma map_mulMu d (f : c ⟶ d) : ∀ t, thickeningOver.map f (mulMu c t) = mulMu d (genericOver.map f
-  t) := c.thetaGeneric_spec.1.forall.2 fun _ ↦ by erw [← thickeningProj_mapThickening,
-  mulMu_thickeningProj, mulMu_thickeningProj, map_mul (mapThickening f), AlgHom.commutes]
-
-/-- For a p-adic test with ring R, K = R[1/p] and B = W(R^♭)[1/p]/(ker θ)², the sequence 0 → K →
-B → K → 0 is exact, with π induced by θ and ι(θ(b)) = μb. -/
-lemma exact_mulMu_proj : Surjective (proj c) ∧ Injective (mulMu c) ∧ Exact (mulMu c) (proj c) := by
-  obtain ⟨⟨s, z⟩, t, u⟩ := c.thetaGeneric_spec, (IsUnit.mk0 (theta tau).1 (by simp)).map c.structMap
-  have e y (a : c.GenericRing) : mulMu c a = ⟦algebraMap _ _ xi * y⟧ ↔ t * a =
-    c.thetaGeneric y := by
-    obtain ⟨⟨⟩, ⟨⟩⟩ := s a
-    erw [mulMu_thickeningProj, Ideal.Quotient.eq, u, ← thetaGeneric_algebraMap_ainf, ← map_mul,
-      ← sub_mem_ker_iff, z, span_singleton_pow]
-    simp [← xi_mul_tau, mul_assoc, ← mul_sub, mem_span_singleton, sq]
-    exact IsLeftRegular.dvd_cancel_left (IsSMulRegular.of_flat (R := WittVector p c.TiltRing)
-      (.of_right_eq_zero_of_smul fun x h ↦ by_contra (verschiebung_nonzero · |>.elim fun j
-      ⟨y, m, e⟩ ↦ m (IsLeftRegular.pow (R := c.TiltRing) (p ^ j) c.isPerfectTorsionFree_tilt.2 (by
-      subst e; simpa using! (iterate_verschiebung_mul_coeff _ y 0 j).symm.trans congr(($h).1 _))))))
-  use s, by simpa [injective_iff_map_eq_zero'] using! e 0, ind fun x ↦ ⟨fun h ↦ mem_span_singleton.1
-    (z.le h) |>.elim fun _ ↦ (⟨_, · ▸ (e ..).2 (t.mul_inv_cancel_left _)⟩), by grind [proj_mulMu]⟩
-
-/-- For a p-adic test with ring R, the multiplicative map x ↦ [x] from the tilt R^♭ to B =
-W(R^♭)[1/p]/(ker θ)², the image of the Teichmüller lift. -/
-def teichmullerLift : tilt c →* thickeningOver c :=
-  (algebraMap _ c.Thickening).1.comp (@teichmuller p c.TiltRing ..)

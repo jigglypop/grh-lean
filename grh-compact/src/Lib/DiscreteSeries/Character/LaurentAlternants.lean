@@ -77,33 +77,7 @@ lemma torusEval_alternant x : torusEval x (alternant ε ν) = det (of fun a b �
 lemma eq_of_torusEval_eq (h : ∀ x, torusEval x P = torusEval x Q) : P = Q :=
   ext (orthonormal_mFourier.linearIndependent.of_comp _ (by aesop))
 
-/-- Weierstrass approximation on a torus: Laurent polynomials are uniformly dense in the
-continuous complex functions on (S¹)ⁿ. -/
-lemma denseRange_torusEval : DenseRange fun P ↦ ContinuousMap.mk (@torusEval n _ · P) :=
-  ((Homeomorph.arrowCongr
-  (.piCongrRight fun _ ↦ homeomorphCircle (by simp)) 1).isDenseEmbedding.dense_image.2
-  fun _ ↦ span_mFourier_closure_eq_top.ge ⟨⟩).mono (by simpa [Set.subset_def, Homeomorph.arrowCongr,
-  ← Finsupp.range_linearCombination] using (⟨⟨·⟩, by ext; simp [← homeomorphCircle_apply]⟩))
-
-lemma torusEval_comp_perm x : torusEval (x ∘ w) P =
-  torusEval x ⟨P.1.equivMapDomain (w.arrowCongr 1)⟩ := by simp [-Finsupp.sum]; grind [w.prod_comp]
-
-lemma torusEval_comp_eq_mul_iff {c} : (∀ x, torusEval (x ∘ w) P = c * torusEval x P) ↔ ∀ ν,
-  P.1 (ν ∘ w) = c * P.1 ν := by simpa [↓torusEval_comp_perm, ← coeff_inj,
-  Finsupp.ext_iff] using! Iff.intro (eq_of_torusEval_eq (Q := c • P)) (by lia)
-
-lemma isWeylAntisymm_alternant : IsWeylAntisymm ε (alternant ε ν).1 := by simp_all
-  [↓torusEval_alternant, ← torusEval_comp_eq_mul_iff, ← det_permute, submatrix]
-
 variable {l w} (hl : l.Injective) (x)
-
-/-- If f on the diagonal torus and d on K satisfy d(yxy⁻¹) = f(x) for all y in K and x in the
-torus, then f is invariant under every permutation w of the coordinates that preserves the
-signs ε. -/
-lemma apply_comp_perm_of_conj_invariant (hw : ε ∘ w = ε) {d f : _ → ℂ} (h : ∀ (y : maxCompactU ε) x,
-  d (y * diagTorusK x * y⁻¹) = f x) :
-  f (x ∘ w) = f x := h ⟨⟨permMatrixHom.toHomUnits w, ext (by simp_all [signMatrix])⟩,
-  ext (by simp)⟩ _ ▸ h 1 _ ▸ congr(d $(by ext; simp [diagTorus, ← map_inv]))
 
 include hl
 
