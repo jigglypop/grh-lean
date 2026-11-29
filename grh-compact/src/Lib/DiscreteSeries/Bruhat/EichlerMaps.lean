@@ -47,7 +47,3 @@ lemma Filling.frameGram_eq_frameImage γ : T.frameGram γ =
 @[simp] lemma Filling.frameGram_inv [h : IsHermUnit T.splitGram] : T.frameGram ↑γ⁻¹ =
   (T.frameGram γ)ᴴ := by simp [h.1, ← U.form_mul_inv_eq]
 
-omit [StarRing A] in
-lemma exists_mulVec_eq_single_det Z : ∃ y, Z *ᵥ y = Pi.single 𝔰.top (Z.det : A) ∧ y 𝔰.top =
-  leadingMinor Z 𝔰.top.castSucc := ⟨_, congr(col $Z.mul_adjugate 𝔰.top).trans (by simp), by
-  simp [adjugate_fin_succ_eq_det_submatrix']; rfl⟩

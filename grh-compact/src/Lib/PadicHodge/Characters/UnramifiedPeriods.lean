@@ -14,29 +14,6 @@ seal Finset.univ Finset.sum Finset.prod
 
 open Polynomial Finset Ideal Quotient PiTensorProduct Matrix Topology Multiset
 
-/-- Let S, T in a ring A commute with the image of a field K, and α_i, a_i ∈ K with a_i ≠ 0. If
-∏(T − a_i) = 0 and ∏(ST^k − α_i a_i^k) = 0 for all k ≥ 1, then ∏(S − α_i) = 0. -/
-lemma eval₂_eq_zero_of_pos_pow {K A n} [Field K] [Ring A] {g : K →+* A} {α a : Fin n → K}
-    (S T : Subring.centralizer (.range g)) (u : (∏ i, (X - C (a i))).eval₂ g T = 0) (o : ∀ i,
-    a i ≠ 0) (h : ∀ k > 0, (∏ i, (X - C (α i * a i ^ k))).eval₂ g (S.1 * T ^ k) = 0) :
-    (∏ i, (X - C (α i))).eval₂ g S = 0 := by
-  let Z := Subring.centralizer (.range g)
-  let := (g.codRestrict Z ?_).toAlgebra' ?_
-  norm_cast at *
-  simp_all [↓← show ∀ P (x : Z), aeval x P = eval₂ g x P from (hom_eval₂ · _ Z.subtype)]
-  set q := ∏ i, (X - C (a i))
-  obtain ⟨y, _⟩ := (((isUnit_of_dvd_unit (map_dvd (mk (span {q})) q.X_dvd_sub_C) (by simp [q, o,
-    IsUnit.map, Finset.prod_eq_zero_iff, coeff_zero_prod, -map_prod])).map (Pi.constRingHom (Fin n)
-    _)).map (tprodMonoidHom K)).mem_nonZeroDivisors, (monic_prod_X_sub_C a univ).finite_quotient
-  let ⟨p, m, z⟩ := (IsAlgebraic.of_finite K _).exists_nonzero_coeff_and_aeval_eq_zero y
-  simp_rw [aeval_eq_sum_range, ← map_pow] at z
-  apply_fun lift (.mkPiAlgebraFin ..) ∘ₗ PiTensorProduct.map fun i ↦ .coprod .id (Algebra.linearMap
-    K Z) ∘ₗ .mulLeft K (S, -α i) ∘ₗ AlgHom.toLinearMap ⟨lift _ (aeval (T, a i)).1 (by simp [*, q,
-    mem_span_singleton', aeval_prod_apply, eval_prod, Finset.prod_eq_zero (mem_univ i)]),
-    aeval_C _⟩ at z
-  simp_all [sum_range_succ', ← List.prod_ofFn, map_list_prod, Function.comp_def, sub_eq_add_neg]
-  all_goals simp_all [Z, Subring.mem_centralizer_iff, ← map_mul, mul_comm, Subtype.ext_iff]
-
 /-- Suppose r'(g)P = P r(φg) for g in a neighbourhood S of 1, P'P = 1, and the open embedding φ
 is conjugation by c ∈ Aut Ω. Then finite type, killing polynomials on S, and (if PP' = 1)
 jumps pass from r' at c⁻¹A to r at A. -/

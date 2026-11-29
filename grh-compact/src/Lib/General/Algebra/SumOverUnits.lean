@@ -1,4 +1,4 @@
-import Lib.General.NumberTheory.ClassNumberBound
+import Lib.General.Analysis.OstrowskiTaussky
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).
 

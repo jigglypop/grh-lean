@@ -91,9 +91,6 @@ end
 
 variable {R n k} [Field R] [Fintype n] [Fintype k] {X Y : Matrix n k R}
 
-lemma HasLeftInv.mulVec_injective : HasLeftInv X →
-  X.mulVec.Injective | ⟨l, _⟩ => .of_comp (f := l.mulVec) (by aesop_cat)
-
 lemma HasLeftInv.of_ker_le_bot : X.mulVecLin.ker ≤ ⊥ → HasLeftInv X := by
   simpa using exists_mul_add_mul_eq (y := diagonal 0) (x := X)
 

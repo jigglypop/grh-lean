@@ -40,9 +40,6 @@ lemma evalAt_adeleOfLocal_of_notMem {w} (h : w ∉ S) x : evalAt w (adeleOfLocal
 @[simp] lemma adeleOfLocal_mem_integralOff x :
   adeleOfLocal S x ∈ integralOff S := by simp_all [integralOff, ↓evalAt_adeleOfLocal_of_notMem]
 
-lemma adeleOfLocal_evalPlaces_mul a b : adeleOfLocal S (evalPlaces S b * a) =
-  b * adeleOfLocal S a := by grind [adeleOfLocal_evalPlaces, evalPlaces_adeleOfLocal]
-
 lemma mem_Ô_iff {x} : x ∈ Ô E ↔ evalPlaces S x ∈ O ∧
   x ∈ integralOff S := by simp [mem_O_locProd, mem_integralOff, mem_Ô]; grind
 
@@ -54,14 +51,6 @@ lemma sub_adeleOfLocal_mem_iff {x} : x - adeleOfLocal S (evalPlaces S x) ∈ Ô 
 
 instance : IsOpenUnits (LocProd S) := ⟨Units.isOpenEmbedding_val⟩
 
-lemma idealZeta_locProd_le : @idealZeta (LocProd S) _ O μ ≤
-  idealZeta (Ô E) μ := let f := (evalPlaces S).restrict (Ô E) O (by grind [mem_Ô_iff])
-  have s :
-    Surjective f.toAddMonoidHom := by aesop (add simp [Surjective, locProd_O_eq_map_evalPlaces])
-  have e (I : Ideal _) := I.toAddSubgroup.index_comap_of_surjective s
-  .trans_eq' (tsum_comp_le_tsum_of_injective (Subtype.map_injective (e · |>.trans_ne) (f := .comap
-    f) (Ideal.comap_injective_of_surjective f s)) _) (tsum_congr (congr($(e ·).cast⁻¹ ^ μ)))
-
 /-- The projection to the places of S carries Haar measure on the finite adeles integral off S
 to vol(Ô) times Haar measure on the product of the E_w, w in S. -/
 lemma map_evalPlaces_restrict_volume : (volume.restrict (integralOff S)).map (evalPlaces S) =
@@ -72,21 +61,6 @@ lemma map_evalPlaces_restrict_volume : (volume.restrict (integralOff S)).map (ev
 
 lemma denomIndex_ne_zero (a : LocProd S) : denomIndex O a ≠ 0 :=
   isCompact_O.relIndex_ne_zero_add (isOpen_O.preimage (continuous_const_mul _))
-
-lemma locallyIntegrable_sqrt_inv_norm (w : FinPlace E) : LocallyIntegrable fun x : LocField w ↦
-  1 + √(‖x‖⁻¹ - 1) := (locallyIntegrable_const 1).add (Integrable.locallyIntegrable ⟨by fun_prop, by
-  have ⟨a, h⟩ := NormedField.exists_one_lt_norm (LocField w)
-  grw [hasFiniteIntegral_iff_norm, lintegral_eq_lintegral_meas_le _ (.of_forall (by simp)) (by
-    fun_prop), setLIntegral_mono' (by simp) fun t k ↦ ?_,
-    (integrable_inv_one_add_sq.mul_const ‖a‖).restrict.lintegral_lt_top]
-  have ⟨d, z, b, _, c⟩ :=
-    rescale_to_shell h (by positivity : 0 < 1 + t ^ 2) (one_ne_zero' (LocField w))
-  refine (measure_mono fun x i ↦ mem_inv_smul_set_iff.2 (toNormedField.norm_le_one_iff.1
-    ((norm_mul_le d x).trans ?_))).trans ((distribHaarChar_mul _ (Units.mk0 d z)⁻¹ (LocInt
-    w)).ge.trans (by simpa [coe_nnreal_eq,
-    genIndex_eq_inv_distribHaarChar, ↓genIndex_eq_inv_norm] using ofReal_le_ofReal c))
-  simp_all [abs_of_nonneg, Real.le_sqrt']
-  grw [b, i, add_sub_cancel, inv_mul_le_one]⟩)
 
 /-- The finite set S of finite places of E is stable under complex conjugation. -/
 abbrev Finset.StarStable [NumberField.IsCMField E] := Fact (∀ w ∈ S, star w ∈ S)

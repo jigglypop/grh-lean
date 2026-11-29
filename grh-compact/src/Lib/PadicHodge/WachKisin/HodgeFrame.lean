@@ -193,11 +193,7 @@ lemma associated_E_xi : Associated ↑c.E xi := by simpa using! c.7
 
 lemma theta_E : theta c.E = 0 := theta_eq_zero_iff_xi_dvd.2 c.associated_E_xi.dvd'
 
-lemma z_dvd_E_sub_p : c.z ∣ c.E - p := by simp
-
 @[simp] lemma seriesEquiv_symm_z : c.seriesEquiv.symm c.z = X := c.seriesEquiv.left_inv X
-
-lemma z_pow_mem_span : c.z ^ c.e ∈ span {c.E, ↑p} := by simp [span_insert (_ * _), mem_sup_left]
 
 lemma exists_z_dvd_sub_const s : ∃ a t, s = algebraMap (WittFq c.f) _ a + c.z * t := by
   simp [← sub_eq_iff_eq_add', ← dvd_def, ← map_dvd_iff c.seriesEquiv.symm, X_dvd_iff]

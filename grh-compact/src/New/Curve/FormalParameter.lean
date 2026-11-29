@@ -96,14 +96,6 @@ lemma norm_coeff_le_of_deriv (hp : 13 ≤ p) (he : e = 1 ∨ e = 2) (hQ : p ^ e 
 
 end
 
-/-- Θ(ϖZ) is integral in degrees ≤ B whenever Z are series over 𝔬 without constant term whose
-couplings ∑ Z_{σ,c}^{p^j} Z_{pr_j σ,c}, j ∈ S, vanish modulo p and θ. -/
-def IsIntegralOnNullCone {p} [Fact p.Prime] {Φ c} [Fintype Φ] [Fintype c] (pr : ℕ → Φ → Φ) (S :
-  Finset ℕ) (ϖ : ℂ_[p]) θ B (Θ : MvPowerSeries _ ℂ_[p]) := ∀ {τ} (Z : Φ × c → _), (∀ x,
-  (Z x).constantCoeff = 0) → (∀ {Q : Type} [CommRing Q] [CharP Q p] (φ : _ →+* Q), φ (.C θ) = 0 →
-  ∀ j ∈ S, φ (∑ x, Z x ^ p ^ j * Z (pr j x.1, x.2)) = 0) →
-  ∀ ⦃m⦄, m.degree ≤ B → ‖(Θ.subst fun x ↦ ϖ • @seriesToCp p _ τ (Z x)).coeff m‖ ≤ 1
-
 open PowerSeries Complex IsUltrametricDist ComplexConjugate Nat
 
 attribute [-simp] map_smul

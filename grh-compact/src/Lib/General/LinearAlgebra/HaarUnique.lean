@@ -72,29 +72,6 @@ lemma norm_det_le_norm_det_of_posSemidef (hP : P.PosSemidef) (h : (Q - P).PosSem
     ‖P.det‖ ≤ ‖Q.det‖ := by simpa [← two_smul ℂ] using (ostrowski_taussky (hP.add
   hP) (le_iff.1 (add_le_add h (hP.1 ▸ star_le_star_iff.2 h))))
 
-/-- Cauchy–Schwarz inequality for determinants: if the complex block matrix with rows (P, A) and
-(B, Q), all blocks square of the same size, is positive semidefinite, then |det A|² ≤ |det
-P|·|det Q|. -/
-lemma norm_det_sq_le_of_posSemidef {B} (h : (fromBlocks P A B Q).PosSemidef) :
-    ‖A.det‖ ^ 2 ≤ ‖P.det‖ * ‖Q.det‖ := by
-  by_cases e : Q.det = 0
-  simp [*, ← exists_mulVec_eq_zero_iff] at *
-  peel e with v _
-  simpa [fromBlocks_mulVec, *, dotProduct, funext_iff] using h.dotProduct_mulVec_zero_iff (x :=
-    0 ⊕ᵥ v)
-  have q : Q.PosDef := (h.submatrix .inr).posDef_iff_det_ne_zero.2 e
-  let := q.isUnit.invertible
-  simpa [field, mul_comm] using norm_det_le_norm_det_of_posSemidef (.mul_mul_conjTranspose_same
-    q.inv.posSemidef A) ((q.fromBlocks₂₂ P A).1 ((isHermitian_fromBlocks_iff.1 h.1).2.1 ▸ h))
-
-open Norms.L2Operator in
-/-- Bessel's inequality for complex matrices: if E has operator norm at most 1, then X(1 −
-EEᴴ)Xᴴ is positive semidefinite for every X. -/
-lemma posSemidef_bessel {m n} [Fintype m] [Fintype n] {E : Matrix ι n ℂ} (h : ‖E‖ ≤ 1)
-    (X : Matrix m ι ℂ) : (X * (1 - E * Eᴴ) * Xᴴ).PosSemidef := .mul_mul_conjTranspose_same
-    ((norm_le_one_iff_of_nonneg _ E.posSemidef_self_mul_conjTranspose.nonneg).1 (by
-  grw [l2_opNorm_mul, l2_opNorm_conjTranspose]; bound)) X
-
 /-- For a bijection e from the disjoint union of finite sets n_i onto Y, the regrouping map α^Y
 → ∏_i α^(n_i), x ↦ (x(e(i,j)))_{i,j}, preserves the product volume measures. -/
 lemma measurePreserving_sigma (e : Sigma n ≃ Y) : MeasurePreserving fun (x : _ → α) i j ↦ x

@@ -116,21 +116,8 @@ noncomputable def freeLevelEquiv (h : ∀ g, classAut e.range K g = ⊥) {r : _ 
 
 variable {e ρ χ}
 
-/-- Let e be injective and `HasFiniteType` hold. If additive maps L(g): W → ℂ satisfy
-L(e(γ)xk)(χ(k)ρ(γ)v) = L(x)(v) for all γ, k, the class sum of g ↦ L(g)(δ(g)) is L(x)(v),
-where δ is `deltaForm` at x, v. -/
-lemma classSum_deltaForm (L : G → W →+ ℂ) {x v} (hL : ∀ γ (k : K), L (e γ * x * k) (χ k • ρ γ v) =
-  L x v) : classSum e.range K (fun g ↦ L g ((deltaForm e ρ χ x v).1.1 g)) = L x v := by
-  have t y γ := (hL γ⁻¹ ⟨x⁻¹ * e γ * y, ·⟩)
-  simp_all [-Nat.card_eq_fintype_card, Rat.smul_def]
-  rw [sum_eq_single (DoubleCoset.mk _ _ x), sum_eq_card_nsmul (b := L x v), inv_mul_eq_iff_eq_mul₀
-    (by simp)] <;> grind [card_classAut_out, DoubleCoset.out_eq', sum_eq_zero]
-
 variable [Module.Finite ℂ W]
 
 instance finite_levelSpace_smoothFormRep : Module.Finite ℂ (levelSpace (smoothFormRep e ρ) K χ) :=
   .of_injective _ (eq_of_eq_on_class_reps Quot.out_eq)
 
-lemma finrank_levelSpace_smoothFormRep (h : ∀ g, classAut e.range K g = ⊥) :
-  Module.finrank ℂ (levelSpace (smoothFormRep e ρ) K χ) = .card (DoubleCosets e.range K) *
-  Module.finrank ℂ W := by simp [(freeLevelEquiv _ ρ χ h).finrank_eq]

@@ -78,12 +78,3 @@ lemma exists_pairTheta_flip V' (l : G E t') (hl : V'.x.1 * l.mat = star (flipIde
     simp [ext_mat (g' := l * .neg _) (by simpa), *, pairTheta, field, flipCoords_map_omega,
     rep_apply_apply, ← onHom.map_mul, mul_pow]⟩
 
-/-- The ℂ-algebra map on polynomials sending the variable X_(τ,i,j) to −s_i t_j X_(τ,j,i):
-transposition with signs. -/
-noncomputable def flipPoly t s := bind₁ fun p :
-    InfinitePlace E × n × a ↦ (homSigns (-t) s p.2 : ℂ) • X (R := ℂ) (p.1, p.2.swap)
-
-lemma realMap_flipCoords_polyVector P : (flipCoords (s := s) hc ht).realMap (polyVector _ P) =
-  polyVector _ (flipPoly t' s P) := by
-  ext; simp [realMap, ← aeval_eq_eval, aeval_bind₁, ↓vac_realEquiv, flipPoly]
-  congr; aesop (add simp [holCoord_eq, flipCoords, mul_comm])

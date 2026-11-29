@@ -59,11 +59,6 @@ structure IsFromU1 S I (χ : Gal(Ω/E) →* C) where
     (.conjClosure S), (∀ w ∈ I \ S.conjClosure, Valued.v ((ideleAt w a).1 - 1) < 1) → η a = 1) ∧
     ∀ x (g : Gal(Ω/E)), artinMap Gal(Ω/E) x = g → χ g = η (x / star x)
 
-/-- Given a ring map e:O→O', a character ψ:G→O' and a matrix representation ρ over O, the
-representation g ↦ ψ(g)·e(ρ(g)) over O'. -/
-def twistRep (e : O →+* O') (ψ : G →* O') (ρ : G →* Matrix n n O) :=
-  smulMonoidHom.comp (ψ.prod (e.mapMatrix.1.comp ρ))
-
 variable (ρ : Gal(Ω/E) → Matrix n n O) (S L B) [AddCommGroup B] [Module O B]
 
 /-- The O-submodule of functions from a topological space G to an O-module B consisting of the
@@ -91,7 +86,3 @@ the decomposition groups if e ≠ 0. -/
 def shaLocalSet := {g : Gal(Ω/E) | ∃ A : ClosurePlace, A.valuation ℓ < 1 ∧
   if e = 0 then g ∈ inertiaGroup _ A else g ∈ decompGroup _ A ∧ cycChar Ω ℓ g = 1}
 
-/-- The locally constant cocycles z in (Λ/ℓ^νΛ)(−e), unramified outside ℓ, vanishing on
-`shaLocalSet` for e, and, if e ≠ 0, odd: z(g^c) = −z(g). -/
-def shaOdd := .pi (shaLocalSet ℓ E e) ⊥ ⊓ (⨅ _ : e ≠ 0, LinearMap.ker (1 + .funLeft _ _ conjGal)) ⊓
-  selmerModule (tateTwist ℓ E Λ e) (placesDividing E ℓ) ∅ (QuotSpan (ℓ ^ ν : Λ))

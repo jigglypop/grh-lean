@@ -147,11 +147,6 @@ lemma TensorChain.pure_smul (c : ℕ → ℂ) m : (∀ j < m, g j = c j • f j)
 @[congr] lemma TensorChain.pure_congr {m} : (∀ j < m, g j = h j) → pure g m = pure h m := by
   simpa using pure_smul h 1 m
 
-/-- The composite of the first p double steps (`TensorChain.liftInPairs`) at the pure tensors f_{2i}
-⊗ f_{2i+1} agrees at every x with the composite of the first 2p single steps b_j(f_j). -/
-lemma TensorChain.liftInPairs_pure p x : compUpTo (liftInPairs b · (f _ ⊗ₜ f _)) p x =
-  compUpTo (b · (f _)) _ x := p.rec rfl fun _ ↦ congrArg (_ ∘ _)
-
 lemma isUnit_of_mapMatrix {R n} [CommRing R] [Fintype n] {S} [CommRing S] (f : R →+* S)
     [IsLocalHom f] {M} : IsUnit (f.mapMatrix (m := n) M) → IsUnit M := by
     simp [↓isUnit_iff_isUnit_det, ↓← f.map_det]

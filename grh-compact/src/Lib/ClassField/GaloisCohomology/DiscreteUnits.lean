@@ -17,28 +17,6 @@ open Quotient AddMonoidHom AddSubgroup Classical Function MulAction QZ ZMod
 
 variable {ℓ r k : ℕ} (R Γ : Type) [CommRing R] [Group Γ] [TopologicalSpace Γ]
 
-/-- Let ℓ be prime, r > 0, Y a finite abelian group, p: Y → (ℤ/ℓ^r)^ι additive, t: Fin k → ι,
-and #Y[ℓ]·ℓ^{k+1} ≤ ℓ^{|ι|}. Then some vector n with a unit entry vanishes at all t(j) and
-is orthogonal to p(Y). -/
-lemma exists_primitive_relation {Y ι} [Fact ℓ.Prime] [AddCommGroup Y] [Fintype ι] (p : Y →+ ι →
-  ZMod (ℓ ^ r)) (t :
-  Fin k → ι) (hr : 0 < r) (h : .card (Submodule.torsionBy ℕ Y ℓ) * ℓ ^ (k + 1) ≤ ℓ ^ Fintype.card
-  ι) : Finite Y → ∃ n, (∀ x, p x ⬝ᵥ n = 0) ∧ (∀ j, n (t j) = 0) ∧ ∃ i, IsUnit (n i) := by
-  by_contra! ⟨_, H⟩
-  have := (index_map_eq (.pi ⊤ fun _ ↦ range (ℓ • .id _)) (mk' (fun n ↦ (mk' (p · ⬝ᵥ n) (by simp), n
-    ∘ t)) (by aesop)).rangeRestrict_surjective fun n e i _ ↦ ((@isUnit_natCast_iff_not_dvd_pow ℓ _
-    (n i).val Fact.out hr).not_left.1 (by simp [H n (congr($e.1.1 ·))
-    (congr($e.1.2 ·))])).natCast.imp (by aesop)).ge.trans ((index_antitone (by
-    rintro _ ⟨⟨_, n, ⟨⟩⟩, ⟨⟩⟩; use ℓ • n, by tauto, map_nsmul ..)).trans (index_range (f := ℓ • .id
-    _).trans_le (Nat.card_le_card_of_injective (fun x ↦
-    ((ofZMod _).comp (QuotientAddGroup.lift (range (ℓ • .id _))
-    x.1.1.1 (by simpa [LE.le] using (congr($(x.2).1.1 ·)))), fun j ↦ (⟨_, congr($(x.2).1.2 j)⟩ : ker
-    (ℓ • .id _)))) fun x y e ↦ by ext z; exacts [ofZMod_injective congr($e.1 z), congr($e.2 z)])))
-  erw [index_pi, index_range, Nat.card_prod, Nat.card_fun,
-    IsAddCyclic.card_nsmulAddMonoidHom_ker] at *
-  exact (h.trans (by simpa [Nat.gcd_eq_right, hr.ne', ← index_eq_card, index_range])).not_gt
-    (mul_lt_mul_of_pos_left (Nat.pow_lt_pow_succ Fact.out) Nat.card_pos)
-
 /-- A discrete Γ-module over R: an R-module with the discrete topology and a continuous R-linear
 action of the topological group Γ. -/
 structure DiscreteModule where of ::

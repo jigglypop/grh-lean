@@ -19,7 +19,4 @@ open WittVector renaming constantCoeff → π
 variable {p} [ThePrime p] {d} {c : Chart} [Fintype d]
 attribute [-simp] map_smul smul_right_inj Matrix.mul_smul
 
-attribute [local simp] map_smul' smul_smul mulVec_sub Set.image_pair pow_succ mul_sub Units.smul_def
-  comp_def map_mulVec
-attribute [local simp ←] mul_assoc mul_pow Subalgebra.smul_def OFlat.frobEnd_apply iterate_frobenius
 

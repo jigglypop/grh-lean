@@ -114,10 +114,6 @@ lemma riemannForm_swap : B.riemannForm v u = -B.riemannForm u v := by simp
 
 @[simp] lemma riemannForm_self : B.riemannForm u u = 0 := by simp
 
-lemma eq_zero_of_exp_eq_one {W} [AddCommGroup W] [Module ℝ W] (φ : W →ₗ[ℝ] ℝ) : (∀ x,
-  (𝐞 (φ x)).1 = 1) → φ = 0 := by grind [(φ.surjective · 2⁻¹).mt, coe_fourierChar_eq_exp,
-  exp_pi_mul_I, ofReal_inv, ofReal_ofNat 2]
-
 @[simp] lemma thetaShift_zero : B.thetaShift 0 f = f := by simp
 
 @[simp] lemma thetaShift_mul : (B + B').thetaShift u (f * g) =
@@ -135,15 +131,6 @@ instance [h : IsPosRiemann B] [NeZero n] : IsPosRiemann (n • B) := h.nsmul NeZ
 
 variable {B B' : LatticeForm L} {χ χ' l m a} [hB : IsAppellHumbert B χ] (ha :
   a ∈ B.dualLattice) (hf : f ∈ B.thetaSpace χ)
-
-/-- The term exp(B(x, y − x + l) − B(l,y) − B(l,l)/2)/χ(l) of the Poincaré series at (x, y), for
-l in L. -/
-def IsAppellHumbert.poincareTerm (_ : IsAppellHumbert B χ) x y (l : L) :=
-  (B x (y - x + l) - B l y - B l l / 2).exp / χ l
-
-/-- The Poincaré series K(x, y) = ∑_{l ∈ L} exp(B(x, y − x + l) − B(l,y) − B(l,l)/2)/χ(l) of
-Appell–Humbert data (B, χ). -/
-def IsAppellHumbert.poincareSeries x y := tsum (hB.poincareTerm x y)
 
 lemma mem_dualLattice_nsmul : a ∈ ((m : ℕ) • B).dualLattice ↔ m • a ∈ B.dualLattice :=
   forall_congr' (by simp)
@@ -179,12 +166,6 @@ lemma IsAppellHumbert.le_dualLattice : L ≤ B.dualLattice := fun l _ _
 lemma IsAppellHumbert.exp_riemannForm_pow_eq_one {n m b} : n • a ∈ L → m • b ∈ L →
   exp (π * I * B.riemannForm a b) ^ (2 * n * m) = 1 :=
   (by simpa [← @ofReal_inj (_ * _)] using hB.le_dualLattice · _ ·)
-
-lemma IsAppellHumbert.of_riemannForm_eq (h : IsAppellHumbert B' χ') (e : B.riemannForm =
-  B'.riemannForm) (k : ∀ l ∈ L, χ l = χ' l) : f ∈
-  B.thetaSpace χ → (fun z ↦ ((B' z z - B z z) / 2).exp * f z) ∈ B'.thetaSpace χ' := by
-  apply And.imp (((differentiable_of_symm (B' - B) _).clm_apply _).mul_const _).cexp.mul <;> intros
-    <;> simp [← exp_add, ← mul_rotate (exp _), *] <;> grind [sub_eq_riemannForm]
 
 include hf
 

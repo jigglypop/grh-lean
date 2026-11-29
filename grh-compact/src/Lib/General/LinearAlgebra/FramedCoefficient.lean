@@ -47,55 +47,11 @@ lemma trace_mul_logOneAdd (h : ‖X‖ ≤ 2⁻¹) D : let f s := trace (D * ((1
     ?_ <;> apply ContinuousOn.intervalIntegrable <;> simp [Matrix.inv_def] <;> fun_prop
     (disch := grind [inv_one_add_bounds (norm_smul_le_of_le_one _ h _)])
 
-/-- If X has Hilbert–Schmidt norm at most ½, then det(1+X) = exp(tr lg X), where lg is
-`logOneAdd`; an integrated form of Jacobi's formula. -/
-lemma det_one_add_eq_exp_trace_logOneAdd (h : ‖X‖ ≤ 2⁻¹) :
-  (1 + X).det = cexp (logOneAdd X).trace := by
-  obtain ⟨⟨i, e⟩, u⟩ := trace_mul_logOneAdd h 1,
-    (inv_one_add_bounds <| norm_smul_le_of_le_one · h ·)
-  refine have := integral_eq_sub_of_hasDerivAt ?_ (i.sub i) (f := fun t ↦
-      (1 + t • X).det / exp (∫ s in 0..t, ((1 + s • X)⁻¹ * X).trace)); by simp_all; grind
-  simp_intro s hs
-  convert! ((hasDerivAt_det (nonsing_inv_mul ..) ((((hasDerivAt_id s).smul_const X).const_add
-    1).const_mul _)).const_mul (1 + s • X).det).div (integral_hasDerivAt_right (i.mono_set
-    ?_) ⟨⊤, ?_⟩ ?_).cexp _
-  any_goals simp [field, Set.Icc_subset_Icc, *]
-  all_goals simp [Matrix.inv_def]; fun_prop (disch := simp [*])
-
-lemma norm_logOneAdd_le (h : ‖X‖ ≤ 2⁻¹) : ‖logOneAdd X‖ ≤ 2 * ‖X‖ :=
-  (norm_integral_le_of_norm_le_const fun _ _ ↦ by grw [norm_le_insert', ← sub_one_mul, norm_mul_le,
-  (inv_one_add_bounds (norm_smul_le_of_le_one _ h)).2]).trans_eq (by ring)
-
-lemma norm_proj_mul_le (h : IsStarProjection P) (a : ‖X‖ ≤ ρ) : ‖P * X‖ ≤ ρ := by
-  simpa [sub_mul, two_mul P, ← two_smul ℝ, norm_smul] using
-    norm_add_le_of_le (frobenius_norm_mul_of_unitary h.two_mul_sub_one_mem_unitary.1 X ▸ a :) a
-
 variable (p) [@DecidablePred.{1} n p]
 
 /-- The diagonal complex matrix with entry 1 at the indices satisfying the condition p and 0 at
 the other indices. -/
 def coordProj : Matrix n n ℂ := diagonal (if p · then 1 else 0)
-
-lemma isStarProjection_coordProj :
-  IsStarProjection (coordProj p) := by aesop (add simp [isStarProjection_iff', coordProj, star])
-
-lemma norm_entryMask_le {r} [DecidableRel r] : ‖entryMask r
-  X‖ ≤ ‖X‖ := by simp [frobenius_norm_def]; gcongr; bound
-
-lemma isAccretive_of_norm_sub_one_lt (h : ‖X - 1‖ < 1) : X.IsAccretive :=
-  ((StarOrderedRing.isStrictlyPositive_iff_spectrum_pos _ (.add_star_self X)).2 fun x ↦ Not.imp_symm
-    fun _ ↦ ⟨Units.mk0 (x - 2 : ℝ) (by grind) • .oneSub ((2 - x)⁻¹ • (1 - X - star (X - 1))) (by
-    grw [norm_smul_of_nonneg, norm_sub_le, norm_sub_rev, norm_star, h] <;> bound), by
-    simp [Algebra.algebraMap_eq_smul_one]; match_scalars <;> grind⟩).posDef
-
-lemma flenstedJensen_shift_eq_conj (hg : l.HasGap h) {u} (hu : ∀ i j, ¬(l i < l j ∧ ε i = ε j) →
-  u i j = 0) (a : X.IsAccretive) (b : ((1 - u) * X).IsAccretive) :
-  l.flenstedJensen 1 ((1 - u) * X)ᴴ = conj (l.flenstedJensen 1 X) := have := b.det_ne_zero
-  have k : 1 - u ∈ _ := mem_blockDiagAlg.2 (by aesop)
-  have := flenstedJensen_eq_of_accretive hg (one_mem _) (by simpa) k (by aesop)
-  by simp_all [flenstedJensen, conj_weightMinors, mul_comm, mul_assoc,
-    hg.isKDominant_lowestKType.weightMinors_oppBorel_mul hg.neg.1 _ k (by
-    simp_all [IsBorelMatrix, BlockTriangular]; grind), diagChar, ← integral_conj]
 
 open Polynomial Lagrange Real Calc MeasureTheory
 
@@ -129,19 +85,3 @@ omit [IsHermInvolution J] in
 @[fun_prop] lemma continuous_psiInFrame :
   Continuous l.psiInFrame := by fun_prop [HCParam.psiInFrame]
 
-lemma measurePreserving_frameEquiv : MeasurePreserving (frameEquiv (p := p)) :=
-  measurePreserving_haarU _ p.1 1 _ (by simp [p.2]) (by tauto)
-
-lemma integral_comp_frameEquiv {E} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : USign ε → E) :
-    ∫ g, f (frameEquiv g) = ∫ g, f g :=
-  measurePreserving_frameEquiv.integral_comp frameEquiv.measurableEmbedding _
-
-/-- Let l = 2λ have gap 500n³+A for ε, n ≥ 1, J a hermitian involution, p invertible with p*Jp =
-diag(ε). Then g ↦ deg_λ·ψ_λ(p⁻¹gp) is a kernel (`IsIdempotentKernel`) on U(J) for the compact dual
-measure. -/
-lemma isIdempotentKernel_psiInFrame [Nonempty n]
-    (hg : l.HasLargeGap A) : IsIdempotentKernel (l.formalDegree *
-  l.psiInFrame ·) := have h := HCParam.HasLargeGap.isIdempotentKernel_dsKernel hg.neg
-  by simpa [dsKernel, formalDegree] using! show IsIdempotentKernel ((-l).dsKernel <| frameEquiv
-    ·) by use by fun_prop, measurePreserving_frameEquiv.integrable_comp_of_integrable h.2 <;>
-    simp [h.4, ← h.3, ← h.5, ← integral_comp_frameEquiv]

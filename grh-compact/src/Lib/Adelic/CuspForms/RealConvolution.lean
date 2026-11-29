@@ -50,9 +50,6 @@ lemma Space.integral_quotMeasure_eq_classSum {F f} (hi : V.Γ.FixesLeft F) (hx :
 
 instance : IsMulCommutative (Gf E Unit) := ⟨⟨by aesop (add simp [Matrix.mul_apply, mul_comm])⟩⟩
 
-lemma measureReal_pos_of_isLevel (K : Subgroup (Gf E n)) [o : IsLevel K] : 0 < volume.real
-  (SetLike.coe K) := ENNReal.toReal_pos (o.2.measure_ne_zero _ (by simp)) o.isCompact.measure_ne_top
-
 open Finset Matrix.Norms.L2Operator CompactlySupported Asymptotics
 
 attribute [local simp] realConv mul_assoc Prod.mul_def typeKernel U.one_le_norm
@@ -65,9 +62,6 @@ compactly supported continuous function x ↦ ∏_w α_w(x_w⁻¹) on G_∞. -/
 noncomputable def bumpProduct (α : _ → Bumps s) := (⟨⟨fun x ↦ ∏ w, (α w).1.1 (x w)⁻¹, by fun_prop⟩,
   .intro (isCompact_univ_pi (α · |>.2.inv)) (by grind [prod_eq_zero_iff,
   image_eq_zero_of_notMem_tsupport, Set.mem_inv])⟩ : C_c(GInf E s, ℂ))
-
-lemma le_prod_opNorm [Nonempty n] (g : GInf E s) : 1 ≤ ∏ w, ‖(g w).1.1‖ ∧ ∀ w, ‖(g w).1.1‖ ≤
-    ∏ w, ‖(g w).1.1‖ := ⟨by simp [one_le_prod₀], (by grw [← Finset.subset_univ {·}] <;> simp)⟩
 
 /-- A cusp kernel of order B on G_∞: a kernel e with ‖x‖^j e(x) integrable for j ≤ B+1, ‖x‖^B
 e(x) bounded (‖x‖ = ∏‖x_w‖), and α ∗ e = e for some continuous compactly supported α. -/

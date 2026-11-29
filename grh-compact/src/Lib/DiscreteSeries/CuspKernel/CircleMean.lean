@@ -91,62 +91,6 @@ structure IsIdempotentKernel (e : G → ℂ) where
 lemma IsIdempotentKernel.convolution_self (h : IsIdempotentKernel e) y : ∫ z, e z * e (z⁻¹ * y) =
   e y := by simpa [h.4] using h.5 1 y
 
-attribute [-instance] SubfieldClass.toSubringClass in
-attribute [-simp] map_mul norm_pow in
-attribute [local simp] norm_coe_le_norm DFunLike.ext_iff Prod.mul_def mul_add mul_assoc
-  mul_le_mul_of_nonneg_left sub_mul in
-/-- Let e be a kernel (`IsIdempotentKernel`), |e|ℓ integrable, H continuous, |H(xg)−H(x)| ≤ ℓ(g), D
-≤ G×ℂˣ, H(zg) = H(g)−log|c| on D, each neighbourhood W of 1 having c, |c| ≠ 1, with
-(xWx⁻¹×{c})∩D ≠ ∅ for all x. Then ∫e(g)f(xg)dg = 0 for bounded continuous f left invariant
-under {r : (r,1)∈D}.
-
-Known result: Schur orthogonality; coefficients of integrable discrete series are cusp forms. -/
-lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology G]
-    [LocallyCompactSpace G] [BorelSpace G] [(@volume G _).IsHaarMeasure] (H ℓ : G → ℝ) (D :
-  Subgroup _) (k : IsIdempotentKernel e) (hℓ : Integrable fun g ↦ ‖e g‖ * ℓ g) (hH : Continuous H)
-  (hl : ∀ x g, |H (x * g) - H x| ≤ ℓ g) (hP : ∀ z ∈ D, ∀ g, H (z.1 * g) = -‖z.2.1‖.log + H g)
-  (hb : ∀ W ∈ nhds 1, ∃ c : ℂˣ, ‖c.1‖.log ≠ 0 ∧ ∀ x, ∃ b ∈ W, (x * b * x⁻¹, c) ∈ D) (f : G →ᵇ ℂ)
-  (hN : ∀ r, (r, 1) ∈ D → ∀ g, f (r * g) = f g) x : ∫ g, e g * f (x * g) = 0 := by
-  have he := k.2
-  choose hi hd using fun {k} (hk : Integrable k) (f : G →ᵇ ℂ) x ↦
-    And.intro ((IsBoundedMeasurable.of ⟨_, f.norm_coe_le_norm⟩).integrable_mul_comp hk (x * ·)) (by
-    grw [L1.norm_of_fun_eq_integral_norm, ← integral_mul_const, norm_integral_le_of_norm_le]
-    fun_prop; simp : ‖∫ g, k g * f (x * g)‖ ≤ ‖hk.toL1‖ * ‖f‖)
-  let T := (⟨⟨fun f ↦ ofNormedAddCommGroup _ (continuous_of_dominated (by fun_prop) (by simp)
-    (he.norm.mul_const ‖f‖) (.of_forall (by fun_prop))) _ (hd he f), by simp [*, integral_add]⟩, by
-    simp [mul_left_comm]⟩ : _ →ₗ[ℂ] _).mkContinuous _ (norm_le_of_nonempty.2 <| hd he ·)
-  choose τ hτ b hW hb using hb _ ((by fun_prop :
-    ContinuousAt (DomMulAct.mk ·⁻¹ • he.toL1) _) (Metric.ball_mem_nhds _ one_half_pos))
-  obtain ⟨ha, n, h0, hn⟩ := by simpa using And.intro (hb 1) (exists_nat_gt (0 ⊔ ∫ g,
-    ‖.pi / ‖τ.1‖.log‖ * ‖e g‖ * ℓ g))
-  let m := ofNormedAddCommGroup (circleMap 0 1 <| H · * ((↑n)⁻¹ * (.pi * ‖τ.1‖.log⁻¹))) (by
-    fun_prop) 1 (by simp)
-  let p := T.eqLocus 1 ⊓ ⨅ r ∈ D.comap (.inl ..), (compContinuousCLM _ _ (.mulLeft r)).eqLocus 1
-  have V f : T (T f) = T f := by simpa [k.convolution_self, T] using fun x ↦
-    (_root_.integral_conv id he he (.of ⟨_, (f.norm_coe_le_norm <| x * ·)⟩)).2
-  let U : p →L[ℂ] p := (compContinuousCLM _ _ (.mulLeft (b 1))).restrict fun f k ↦ by
-    simp_all +zetaDelta [← mul_assoc]
-    intros; convert k.2 _ (by simpa using mul_mem (mul_mem ha ‹_›) (inv_mem ha)) _ using 2; simp
-  let S : p →L[ℂ] p := (T * .mul _ _ m).restrict fun f k ↦ ⟨V _, by simp_all +zetaDelta [hP (_, 1)]⟩
-  have w := (1 - U).opNorm_le_bound one_half_pos.le fun ⟨f, k, l⟩ ↦ norm_le_of_nonempty.2 fun x ↦
-    show ‖f x - f _‖ ≤ _ * ‖f‖ by
-    simp_all [T]; grw [← hW]; simpa [dist_eq_norm', ← mul_assoc, *, integral_sub, he.comp_mul_left,
-      ← l _ (by simpa using div_mem (hb x) ha) (_ * x), ← integral_mul_left_eq_self (fun g ↦ e (_ *
-      g) * _) (b x)] using! hd (he.sub (he.comp_mul_left (b x)⁻¹)) f x
-  have := by simpa [((by ext; simp [U, S, T, ← integral_const_mul, *, hP _ ha, add_mul, exp_add, m,
-    circleMap, mul_left_comm] : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S)).pow_right
-    n).eq, mul_sub, smul_pow, ← exp_nat_mul, h0.ne', field, mul_two, SameRay.rfl.norm_add] using
-    norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le le_rfl w)
-  refine congr($((Function.Injective.of_ker S fun ⟨f, k, _⟩ h ↦ Subtype.ext (norm_le_zero_iff.1
-    (le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn) ((le_div_iff₀' (by simpa)).1
-    (norm_le_of_nonempty.2 fun x ↦ .trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_))))).iterate _ ((this
-    _ ⟨V f, by simp_all [T]⟩).trans (iterate_map_zero ..).symm)).1 x)
-  simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge
-  rw [← mul_div, mul_right_comm, ← integral_const_mul]
-  apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
-  grw [(lipschitzWith_circleMap 0 1).norm_sub_le, ← hl]
-  simp [field, ← sub_mul]
-
 /-- Let T_θ, θ on the circle, be a jointly measurable family of maps preserving an s-finite
 measure μ. If f is integrable and the mean over θ of f(T_θ x) is g(x) for every x, then ∫ f
 dμ = ∫ g dμ. -/

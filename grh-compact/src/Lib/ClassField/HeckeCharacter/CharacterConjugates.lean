@@ -92,17 +92,6 @@ weight 0 with tame part ψ, and ψ trivial outside S. -/
 noncomputable def tameChars (S : Finset (FinPlace E)) := ofDiv {μ : _ × _ | HasWeight μ.1 0 μ.2 ∧
   ∀ w ∉ S, μ.2 w = 1} ⟨1, .one, by simp⟩ fun _ a _ b ↦ ⟨a.1.mul b.1.inv, by simp_all⟩
 
-/-- Every complex character of the class group of U(1) of tame level S, pulled back to U(1)(𝔸), is a
-character of weight 0 with tame part trivial outside S. -/
-lemma exists_mem_tameChars (χ : _ ⧸ rationalU1 ⊔ integralU1 S →* ℂ) : ∃ μ : tameChars S, ∀ u,
-  μ.1.1.1 u = χ u := by apply ((reindex_equiv (Pi.monoidHomMulEquiv ..).symm).2.1.1
-  (exists_monoidHom_extend (.pi fun w : S ↦ reduceU1 w.1)
-  ((χ.toHomUnits.comp _).domRestrict _) ⊥ fun u a ↦ ext (le_comap_mk' _ χ.ker (mem_sup_right
-  ⟨u.2.1, (congr($a ⟨·, ·⟩))⟩)))).elim fun φ H ↦ (exists_hasWeight (ψ := updateFinset 1 S
-  (.ofUnitHom <| φ ·)) (χ.comp _) (le_sup_left.trans (le_comap_mk' _ χ.ker)) ?h (congr($(H.2 ⟨·, ·,
-  nofun⟩).1).symm.trans ?_)).elim fun _ ⟨h, k⟩ ↦ ⟨⟨(_, _), h, ?h⟩, k⟩ <;> simp_all
-  [finprod_tame_eq_prod_reduceU1 (S := S), updateFinset, ← S.prod_attach, Pi.monoidHomMulEquiv]
-
 /-- There are finitely many characters of weight `0` and given tame level. -/
 instance finite_tameChars : Finite (tameChars S) :=
   .of_injective (fun χ ↦ (toUnits.comp (lift (rationalU1 ⊔ integralU1 S)
@@ -142,13 +131,3 @@ lemma AutChar.HasWeight.norm_map_eq_one [h : μ.HasWeight e ψ] u (hu : u.1.1 = 
   H⟩ ↦ by simpa [pow_eq_one_iff_of_nonneg, n.ne', by simpa using
   (norm_map_unitary <| .comp σ <| @Φ E _ _ ·)] using congr(‖σ $H‖)
 
-/-- Let μ have weight e and tame part ψ, and let σ ∈ Aut ℂ permute the CM type: σ∘Φ_v =
-Φ_{p(v)}. Then some ν has weight e∘p⁻¹, tame part σ∘ψ, and ν(u) = σ(μ(u)) whenever u has
-archimedean component 1. -/
-lemma AutChar.HasWeight.exists_conj (h : μ.HasWeight e ψ) {σ : ℂ ≃+* ℂ} {p : _ ≃ _} (he : ∀ v x,
-  σ (Φ v x) = Φ (p v) x) : ∃ ν, HasWeight ν (e ∘ p.symm) (ψ · |>.ringHomComp σ) ∧ ∀ u, u.1.1 = 1 →
-  ν.1 u = σ (μ.1 u) := by refine (exists_hasWeight ⟨⟨fun u ↦ (∏ v, u.1.1 (p v) ^ e v) * σ
-  (μ.1 u / ∏ v, u.1.1 v ^ e v), ?_⟩, ?_⟩ (fun u a ↦ (exists_unitary_of_mem_rationalU1 a).elim
-  (by simp [μ.2 u a, he, norm_map_unitary _ ·, ← ·, ← norm_pos_iff])) (S := h.1.toFinset) ?_ fun u
-  a ↦ congr($(Finset.prod_equiv p ?_ ?_) * $(?_))).imp fun _ ↦ .imp_right ?_ <;> simp +contextual
-  [h.2, ← norm_pos_iff, mul_zpow, MulEquivClass.map_finprod, *]; grind

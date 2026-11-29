@@ -36,11 +36,6 @@ lemma name_projOn f : V.name S Ψ (V.projOn S f) = V.name S Ψ f := by simp [nam
 
 lemma smul_name (c : ℂ) f : c • V.name S Ψ f = V.name S (c • Ψ) f := by simp
 
-/-- If T is a set of finite places disjoint from S ∪ S̄, the projection P^T fixes Ψ⊗vac, for
-every function Ψ named at the places of S. -/
-lemma projOn_name_vacElem {T} (hT : Disjoint S.conjClosure T) : V.projOn T (V.name S Ψ V.vacElem) =
-  V.name S Ψ V.vacElem := by simp (disch := simp; grind [star_star]) [name]
-
 lemma localInner_boxIndicator_mulVec (g : GL n _) : localInner S (boxIndicator n S)
   (boxIndicator n S <| g.1 *ᵥ ·) = (‖glMultiplier (cutGL (idem_mul_self S) g)‖ ^ 2 :)⁻¹ := by
   erw [← latticeMeasure_inter_eq_glMultiplier, ← integral_indicator_one
@@ -97,11 +92,5 @@ variable [IsSchwartzBruhat S Ψ]
 where y₊ is the part of y above S ∪ S̄ and Ψ′ = `schrodingerAct` S y Ψ. -/
 lemma ϱ_name y f : V.ϱ (finVec (idem S.conjClosure • y)) (V.name S Ψ f) =
   V.name S (schrodingerAct S y Ψ) f := by cases exists_schrodingerComb_eq hS ‹_›; aesop
-
-/-- For S disjoint from its conjugate and Ψ, Ψ′ Schwartz–Bruhat above S, ⟨Ψ ⊗ f, Ψ′ ⊗ f′⟩ equals the
-inner product of Ψ and Ψ′ above S times ⟨P^S f, P^S f′⟩. -/
-lemma dataInner_name [IsSchwartzBruhat S Ψ'] f f' : V.dataInner (V.name S Ψ f) (V.name S Ψ' f') =
-  localInner S Ψ Ψ' * V.dataInner (V.projOn S f) (V.projOn S f') := by grind [name_schrodingerComb,
-  dataInner_heisenbergComb, → exists_schrodingerComb_eq, LinearMap.mem_range]
 
 attribute [irreducible] name

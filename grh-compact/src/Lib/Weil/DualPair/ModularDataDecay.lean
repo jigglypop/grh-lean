@@ -33,35 +33,6 @@ end
 variable {E n n' : Type} [Field E] [CMType E] {𝔪 : Modulus E} [Fintype n] [Fintype n'] {s : n → ℤˣ}
   {s' : n' → ℤˣ} (S : Space E n s) (T : Space E n' s')
 
-/-- Suppose Ψ(y) ≠ 0 forces the matrix of entries of y arranged by e to have a left inverse
-modulo 𝔪. Then wherever the adelic lift of Ψ is nonzero, the matrix so arranged is primitive
-over O_w at each w dividing 𝔪. -/
-lemma isPrimitiveMatrix_of_liftFn_ne_zero {ι Ψ} (e : Matrix n' n ι) (l : ∀ y, Ψ y ≠ 0 →
-  HasLeftInv (e.map y)) ⦃w x⦄ (o : w ∈ 𝔪.places) (h : 𝔪.liftFn Ψ x ≠ 0) :
-  IsPrimitiveMatrix (LocInt w).1 ((e.map x).map (evalAt w)) := ((dite_ne_right_iff.1 h).imp
-  fun _ ↦ l _).elim fun i ⟨L, l⟩ ↦ ⟨by solve_by_elim [idem_mul_mem_Ô.1], _, .symm
-  ⟨by simpa [o] using! Matrix.map_mul.symm.trans congr(Matrix.map $((Matrix.mul_assoc ..).trans
-        (isUnit_of_mapMatrix (residue _) (M :=
-  L.map (surjInv residue_surjective ∘ modulusResidue _ o) * e.map
-  fun j ↦ ⟨_, mem_Ô.1 (i j) w⟩) (by simpa [comp_def, surjInv_eq] using! congr(IsUnit (Matrix.map $l
-  (modulusResidue _ o))))).val_inv_mul) (LocInt w).subtype), by simp [IsIntMatrix]⟩⟩
-
 lemma Space.height_sum_le g h : (S.sum T).height (.sum (g, h)) ≤ S.height g * T.height h := by
   simp [height, field, firstMinimum_pos, inf_le_firstMinimum_sum.trans']
 
-lemma modDatum_eq_sum [WeilData E] Ψ v : modDatum S T 𝔪 Ψ v = ∑ x,
-  Ψ x • modDatum S T 𝔪 (Pi.single x 1) v := by nth_rw 1 [pi_eq_sum_univ' Ψ]; simp [-Pi.single_apply,
-  modDatum, comp_def, ← Finset.sum_fn, ← Pi.smul_def, -smul_eq_mul]
-
-/-- Let 𝔪 ≠ (1), Ψ be supported on left invertible matrices mod 𝔪, and θ the kernel of v ⊗ Ψ.
-For each M there are B, N, C with |θ(g,h)| ht(g)^M ≤ C mom_N(v) ht(h)^B for all g, h and all
-v with finite N-th moment. -/
-lemma pairTheta_modDatum_decay [WeilData E] a b {Ψ} (o : Nonempty 𝔪.places) (h :
-  support Ψ ⊆ {y | HasLeftInv y}) M : ∃ B N C, ∀ v h g, weightedNorm N v ≠ ⊤ → ‖pairTheta S T a b
-  (modDatum S T 𝔪 Ψ v) (g, h)‖ * S.height g ^ M ≤ C * (weightedNorm N v).toReal * T.height h ^
-  B := let ⟨_, _, H⟩ := (pairThetaKer ..).swap.moderate_growth; ⟨_, _, (exists_norm_name_le a b
-    𝔪.disjoint_places_star vacElem_mem_finitePart ..).imp fun _ D v k g ↦ (D v g k (θ _) _
-    _ · (one_le_height k) (height_pos g) (H k g) fun l ↦ (T.exists_short_basis_matrix.choose_spec
-    k).rec fun Y u ↦ ⟨_, (S.exists_short_isotropic l).imp fun x ⟨h0, i, e⟩ ↦ ⟨_, _, u, e, le_rfl,
-    .inr i, by simp [← vecAtPoint_hom], .inl fun y c ↦ (S.mul_coordMatrix_ne_zero h0 (_ * (_ * Y.map
-    _)) ((isPrimitiveMatrix_of_liftFn_ne_zero _ (by tauto) o.some.2 c).2.imp (by tauto)) :)⟩⟩)⟩

@@ -42,11 +42,6 @@ lemma IsHCParam.eq_hcParameter i : l w i = hcParameter κ e (card n) w (decrPosi
     (h w).2; rw [decrPosition, card_bijective (Fin.mk _ <| b ·) (t := Iio ⟨_, b i⟩)] <;> simp [H,
     hcParameter_strictAnti.lt_iff_gt, ↓bijective_iff_injective_and_card]; intro; grind
 
-lemma IsHCParam.exists_decrPosition_eq {q} (hq : q < card n) : ∃ i, decrPosition (l w) i = q ∧
-  l w i = hcParameter κ e (card n) w q ∧ ∀ x <
-  l w i, q < #{k | x < l w k} := ((exists_equiv_decrPosition (h w).1).choose.surjective ⟨q, hq⟩).imp
-  (by grind [eq_hcParameter, card_lt_card, ssubset_iff.2 ⟨·, _⟩])
-
 lemma IsHCParam.hasGap c : (l w).HasGap c := ⟨(h w).1, by grind [h.eq_hcParameter], nofun⟩
 
 /-- If l is twice the Harish-Chandra parameter of (κ, e), then for signs all 1, `lowestKType` of l_w

@@ -1,4 +1,4 @@
-import Lib.General.Analysis.ZpowSum
+import Lib.General.Algebra.TangentNakayama
 import Lib.Shimura.AbelianScheme.KernelRing
 
 /-! General lemmas of algebraic geometry (textbook or folklore).

@@ -173,19 +173,12 @@ variable {n R : Type*} [Fintype n] [CommRing R]
 to e_{σ(i)}. -/
 abbrev permGL : Perm n →* GL n R := permMatrixHom.toHomUnits
 
-lemma permGL_mem_intGL σ {O : Subring R} : permGL σ ∈ intGL n O := ⟨permGL σ, by aesop⟩
-
-lemma diagGL_mul_permGL (t : n → Rˣ) σ : diagGL t * permGL σ = permGL σ * diagGL (t ∘ σ) := by aesop
-
 attribute [local simp] Perm.inv_def BlockTriangular diagonal_apply Matrix.single transvection
   PEquiv.mul_toMatrix_toPEquiv PEquiv.toMatrix_mul_apply Units.val_inj mem_intGL_iff_det zero_lt_iff
 
 attribute [simp] Representation.inv_apply_eq_iff
 
 variable (σ : Perm n) {i j : n} (h : i ≠ j) {F : Type*} [Field F] [Valued F ℤᵐ⁰]
-
-lemma permGL_mul_transvectionGL (a : R) : permGL σ * transvectionGL h a =
-  transvectionGL (σ.injective.ne h) a * permGL σ := by aesop
 
 instance : IsLocalRing 𝒪[F] := inferInstance
 
@@ -281,12 +274,6 @@ omit [CompactSpace 𝒪[F]]
 lemma mem_proIwahori_iff_of_unitriangular (u : g ∈ unitriangular id _) :
     g ∈ proIwahori ↔ ∀ i j, i < j → v (g i j) ≤ 1 := by simp_all; grind
 
-lemma transvectionGL_mem_proIwahori {a : F} (H : v a < 1 ∨ v a ≤ 1 ∧ i < j) :
-  transvectionGL h a ∈ proIwahori := by simp; grind
-
-omit [LinearOrder n] in
-lemma diagGL_mem_intGL (h : ∀ i, v (t i).1 = 1) : diagGL t ∈ intGL n 𝒪[F] := by aesop
-
 lemma v_diag_eq_one_of_mem_proIwahori (h : g ∈ proIwahori) j :
   v (g j j) = 1 := by simpa using v.map_one_add_of_lt (h.2.2 j)
 
@@ -336,12 +323,6 @@ subgroup I₁, the operators U_t = (mean over I₁)∘ρ(diag t) satisfy U_t U_{
   compactMean ρ.ρ proIwahori (ρ (diagGL (t * t')) x) := by rw [map_compactMean_of_factor _ fun _ k ↦
   (exists_unipotent_conj_mem_proIwahori ht' k).imp fun _ ↦
   .imp (conj_unitriangular_mem_proIwahori ht) (by simpa using hx ⟨_, ·⟩)] <;> simp_all
-
-/-- The monoid homomorphism t ↦ U_t from dominant torus elements to endomorphisms of the vectors
-fixed by the pro-p Iwahori subgroup. -/
-def iwahoriHeckeHom : @dominantTorus n F _ _ _ →* Module.End ℂ (levelSpace ρ.ρ proIwahori) :=
-    ⟨⟨fun t ↦ (compactMean .. * ρ (diagGL t)).restrict fun _ _ ↦
-  compactMean_mem_levelSpace _, by aesop⟩, by aesop⟩
 
 end
 

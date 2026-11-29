@@ -13,25 +13,6 @@ sorting by adjacent swaps. -/
 open Module Cardinal Finsupp IsAlgClosed LieModule LieSubalgebra LinearMap Matrix Submodule
   Module.Basis
 
-/-- Auerbach's lemma. Let linear forms ℓ_a on a finite-dimensional K-space, a in a compact
-space, have only 0 as common zero, with φ∘ℓ_a(v) continuous in a for φ: K → L normed. Then
-some ℓ_a are the coordinates of a basis z with all ‖φ(ℓ_a(z_k))‖ ≤ 1. -/
-lemma exists_auerbach {K U A L ι} [Field K] [AddCommGroup U] [Module K U] [Module.Finite K U]
-    [Fintype ι] {_ : TopologicalSpace A} [CompactSpace A] [NormedField L] (b : Basis ι K U) (ℓ : A →
-    Dual K U) (h : ∀ v, (∀ a, ℓ a v = 0) → v = 0) (φ : K →+* L) (hc : ∀ v, Continuous fun a ↦ φ
-    (ℓ a v)) : ∃ᵉ (S : ι → A) (z), (∀ k, coord z k = ℓ (S k)) ∧ ∀ a k, ‖φ (ℓ a (z k))‖ ≤ 1 := by
-  choose a p using not_forall.1 (AlternatingMap.coe_multilinearMap_injective.ne
-    b.dualBasis.det_ne_zero ∘ MultilinearMap.ext_of_span_eq_top fun _ ↦
-    span_eq_top_of_ne_zero (by simpa using mt <| h ·))
-  choose S hS using (funext (φ.map_det <| b.dualBasis.toMatrix <| ℓ ∘ ·) ▸ (continuous_matrix (by
-    simp [Basis.toMatrix, (hc _).comp', continuous_apply])).matrix_det).norm.exists_forall_ge' a
-    (by simp)
-  have p := (norm_pos_iff.2 (by simpa)).trans_le (hS a)
-  have q := b.dualBasis.is_basis_iff_det.2 (by simpa using! p)
-  use S, (dualBasis (.mk q.1 q.2.ge)).map (evalEquiv ..).symm, by bound
-  simpa [p, Basis.det] using fun a k ↦ congr(‖φ ($(det_smul_mk_coord_eq_det_update ..) _)‖).trans_le
-    (Function.comp_update ℓ S .. ▸ hS _ :)
-
 /-- Let f : K → ℂ and g : K → L be injective ring maps from a nonzero countable commutative
 ring, L an algebraically closed field of the cardinality of ℂ. Then g = σ ∘ f for some
 isomorphism σ : ℂ → L. -/
@@ -65,22 +46,8 @@ lemma minors_eq_zero_iff {X} {v : n → X → k} :
     (fun _ ↦ span_flip_eq_top_iff_linearIndependent.2 H) (φ' := 0) h) _), fun h x ↦
     det_eq_zero_of_not_linearIndependent_cols (h ∘ .of_comp (.funLeft k k x))⟩
 
-/-- Homogenisation by a linear form F: for a polynomial P over R of total degree at most N there
-is a homogeneous G of degree N with φ(G) = φ(P) for every R-algebra map φ with φ(F) = 1. -/
-lemma exists_homogenization {ι R N} [CommRing R] {F} (c : @MvPolynomial.IsHomogeneous ι R _ F 1) P
-    (h : P.totalDegree ≤ N) : ∃ G, MvPolynomial.IsHomogeneous G N ∧ ∀ {A : Type} [CommRing A]
-    [Algebra R A] (φ : _ →ₐ[R] A), φ F = 1 → φ G = φ P :=
-    ⟨_, .symm ⟨fun v e ↦ by simpa [e] using congr(v $P.sum_homogeneousComponent), .sum _ _ _ fun n
-    _ ↦ .subst (by grind) ((c.pow (N - n)).mul (P.homogeneousComponent_mem n))⟩⟩
-
 variable {k : Type*} {W ι} [Field k] [IsAlgClosed k] [AddCommGroup W] [Module k W] (φ : ι → End k W)
   {S : Submodule k W} [Module.Finite k S]
-
-lemma exists_antitone_of_swap {α N} [LinearOrder α] (f : Fin N → α) (P : Equiv.Perm _ → _)
-    (h0 : ∃ σ, P σ) (h : ∀ σ i j, i ⋖ j → f (σ i) < f (σ j) → P σ → P (σ * .swap i j)) :
-    ∃ σ, P σ ∧ Antitone (f ∘ σ) := (Set.exists_max_image P (toLex <| f ∘ ·) Subtype.finite h0).imp
-    fun σ ⟨M, m⟩ ↦ ⟨M, (antitone_iff_forall_covBy _).2 fun i _ c ↦ not_lt.1
-    (h σ _ _ c · M |> m _ |>.not_gt ⟨i, by simp_all [Equiv.swap_apply_def]; grind [CovBy]⟩)⟩
 
 /-- For commuting endomorphisms φ_m of a finite-dimensional space over an algebraically closed
 field and a proper subspace U, there are scalars χ_m whose joint generalised eigenspace is
@@ -93,13 +60,6 @@ lemma exists_eigenvector_of_commute (hS : ∀ m, ∀ x ∈ S, φ m x ∈ S)
   cases' by simpa [*, genWeightSpace] using congr($(iSup_genWeightSpace_eq_top' k L S) ≤ U) with χ H
   exact ⟨_, H ∘ .trans (iInf_mono' (⟨⟨_, subset_lieSpan ⟨·, rfl⟩⟩, le_rfl⟩)),
     (exists_forall_lie_eq_smul _ _ _ χ).imp' (↑) fun _ ⟨h, e⟩ ↦ by simp [← S.coe_smul, ← e, h]⟩
-
-lemma exists_eigenvector_of_functional' (hS : ∀ m, ∀ x ∈ S, φ m x ∈ S)
-    (c : ∀ m n, ∀ x ∈ S, φ m (φ n x) = φ n (φ m x)) {η : ι → k} (l : W →ₗ[k] k) (h0 : ¬S ≤ l.ker)
-    (h : ∀ m x, l (φ m x) = η m * l x) : ∃ x ∈ S, x ≠ 0 ∧ ∀ m, φ m x = η m • x := by
-  have ⟨χ, H, e⟩ := exists_eigenvector_of_commute φ hS c (h0 ∘ comap_subtype_eq_top.1)
-  convert e; contrapose H; exact iInf_le_of_le ‹_› (iSup₂_le fun n _ ↦ n.rec bot_le
-    fun _ i _ ↦ (by simpa [*] using i ·))
 
 /-- A representation of a commutative monoid on a non-zero finite-dimensional space over an
 algebraically closed field has a common eigenvector, and its eigenvalues form a character. -/

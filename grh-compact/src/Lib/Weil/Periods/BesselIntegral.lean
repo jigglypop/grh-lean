@@ -42,14 +42,6 @@ lemma Space.finCoord_homAtPoint : finCoord (V.homAtPoint V' x) =
 adelic matrix x : V → V′ given in rational coordinates. -/
 noncomputable abbrev Space.homHeisOp := (V.hom V').ϱ (V.homAtPoint V' x)
 
-/-- The k o are theta lifts for the characters a o: for every polynomial P and functional t, some t′
-satisfies ∫ θ(`twistedPairWeil` (a o) (g, h)(v_P ⊗ Φ))·t(g_∞⁻¹φ(g_f)) dg = t′(h_∞⁻¹(k o Φ φ)(h_f))
-for all o, Φ, φ, h. -/
-def Space.IsThetaLift {O : Type*} κ e e' (a : O → _) (k : O → ((stdSpace E ι).hom
-  (stdSpace E ι')).finitePart →ₗ[ℂ] AlgForm (E := E) ι κ e →ₗ[ℂ] AlgForm ι' κ e') := ∀ P t, ∃ t',
-  ∀ o Φ φ h, ∫ g, θ _ (twistedPairWeil (a o) (g, h) (integrated _ (polyVector _ P) Φ.1)) *
-  algFormCoeff 1 t φ g ∂(stdSpace ..).quotMeasure = algFormCoeff 1 t' (k o Φ φ) h
-
 namespace Grading
 
 variable {E ι X : Type} [Field E] [CMType E] [Fintype ι] [Fintype X] {s} {ε : _} {N} {V : Space E ι
@@ -85,17 +77,6 @@ lemma isCocompact_ratBessel : (Y.ratBessel.subgroupOf Y.besselGroup).Cocpt := by
 
 attribute [local grind] gradeOf_stringReversal gradeOf_inl Finset.sum_eq_zero
 
-/-- Let the adelic vector x lie in grades > max(0, k) and y in grade −k. Then the Eichler map of
-x, y and ½h(y,y) is the matrix in rational coordinates of some u in the unipotent group
-`Grading.unipotent`. -/
-lemma exists_eichlerMap x y k (h : ∀ p, Y.gradeOf p ≤ 0 ⊔ k → x p = 0 := by grind) (h' : ∀ q,
-  Y.gradeOf q ≠ -k → y q = 0 := by grind) : let J := V.J.map (↑); ∃ u ∈ Y.unipotent,
-    V.ratCoordMatrix u = eichlerMap J x y
-  (toAdele 2⁻¹ * star y ⬝ᵥ J *ᵥ y) := have H := V.isHermitian_J.map _ (star_toAdele · |>.symm)
-  by refine ((reindex_equiv V.toRatCoords).2.1.1 (_root_.exists_unitary_eq_eichlerMap
-    H ?_ ?_ ?_)).imp fun u f ↦ ⟨?_, f⟩ <;> simp [↓star_mul, ↓star_form H, *,
-    dotProduct, ↓dotProduct_mulVec, Y.vecMul_J_apply, vecMulVec] <;> grind [star_zero]
-
 /-- The measure on the Bessel (Fourier–Jacobi) subgroup B of Y that computes integrals over the
 quotient of B by its rational points: Haar measure times a chosen cutoff. -/
 noncomputable abbrev besselMeasure := (Y.ratBessel.subgroupOf Y.besselGroup).qms haar
@@ -106,39 +87,3 @@ instance isFiniteMeasure_besselMeasure : IsFiniteMeasure Y.besselMeasure :=
 instance : @IsMulRightInvariant Y.besselGroup _ _ haar :=
   isMulRightInvariant_of_finite_covolume Y.isFiniteMeasure_besselMeasure
 
-/-- For distinct grade 1 indices v, one κ gives ∫_{[B]} φ = κ∫_{[U(X)]} M whenever φ is
-continuous on U(V)(𝔸), left invariant under rational points of B, and φ(na) = f_a(c·(n −
-1)_{v,X}) for unipotent n, f_a continuous periodic of mean M(a), M continuous on [U(X)]. -/
-lemma integral_besselMeasure_eq_of_mean {q} [Fintype q] (v : q ↪ {l // Y.gradeOf l = 1}) :
-  let row n (p : q × X) := Y.c * (V.ratCoordMatrix n - 1) (v p.1) (Y.indexEquiv (.inl p.2))
-  ∃ κ, ∀ {φ} {f : _ → _ → ℂ} {M}, Y.ratBessel.FixesLeft φ → Continuous φ → (∀ᵉ (n ∈ Y.unipotent)
-    (a), φ (n * Y.inclX a) = f a (row n)) → (∀ a, IsContPeriodic (_root_.ratVectors ..) (f a) ∧
-    quotMean (_root_.ratVectors ..) (f a) = M a) → Continuous M → (stdSpace ..).Γ.FixesLeft M → ∫ r,
-    φ r ∂Y.besselMeasure = κ * ∫ a, M a ∂(stdSpace ..).quotMeasure := by
-  intro row
-  obtain ⟨⟨p, hp, hu, hX, h1', hΓ⟩, C⟩ := Y.exists_besselGroup_proj, Y.isCocompact_ratBessel
-  choose u v' e using fun b : q × X → _ ↦ Y.exists_eichlerMap (Pi.single 1 1 ∘ Y.gradeOf) (fun l ↦
-    ∑ k, ite (l = Y.indexEquiv (.inl k.2)) ↑Y.c.1⁻¹ 0 * star (b k)) 0
-  have := V.isEmbedding_ratCoordMatrix.continuous_iff.2
-    ((continuous_congr e).2 (by fun_prop [eichlerMap]))
-  have w (n : Y.unipotent) b : row (n * u b) = b + row n := funext fun k ↦ by
-    have := (Y.mem_unipotent.1 n.2).mul (Y.mem_unipotent.1 (v' b)) le_rfl
-    suffices row (u b) k = b k by simp [row, mul_sub, sub_mul] at *; grind
-    have := @v.2.subsingleton _ _ _ ⟨by simp [reindex_equiv Y.indexEquiv]; omega⟩
-    simp [row, e, (v _).2, vecMulVec_apply, Y.vecMul_J_apply, stringReversal, gradedGram,
-      ← mul_assoc, Y.c.2, sum_prod_type, sum_subsingleton _ k.1, ← map_mul]
-  have o : IsClosed ((stdSpace ..).Γ.comap p).carrier := isClosed_of_discreteTopology.preimage hp
-  refine (exists_integral_quotMeasure_push _ _ _ hp (⟨_, hX ·⟩) hΓ).imp' _ fun κ H φ f M hi hc k fp
-    l l' ↦ .trans (sub_eq_zero.1 ((integral_sub ?_ ?_).symm.trans
-    (integral_quotMeasure_eq_zero_of_mean _ ?_ ?_ (mem_comap.2 ∘ hΓ ·) (_root_.ratVectors ..).qms
-    (fun r b ↦ ⟨⟨_, Y.unipotent_le_besselGroup (v' b)⟩ * ⟨_, Y.unipotent_le_besselGroup
-    (hu r)⟩⁻¹, ?_⟩) 1 ?_ zero_ne_one (fun g r ↦ ?_) ?_))) (H M l.measurable l')
-  repeat' first | apply integrable_of_cocompact C | fun_prop | simp +contextual [*,
-    (isMulRightInvariant_of_finite_covolume (isFiniteMeasure_quotMeasure_of_cocompact haar (Γ :=
-    (Y.ratBessel.subgroupOf _).subgroupOf _) (C.imp' _
-    fun _ ↦ .imp (·.preimage_val o) (· · |>.rec (⟨⟨·, hΓ _ ‹_ ∧ _›.1⟩, ·⟩))))).1, (h1' _).1]
-  simp [fun b ↦ by simpa [↓w ⟨_, inv_mem (hu _)⟩] using (hi _
-    (Y.inclX_mem_ratBessel g.2) _).trans (k _ (mul_mem (inv_mem (hu g⁻¹)) (v' b)) (p r)), l' _ g.2]
-  rw [← (fp _).2, ← quotMean_translate (fp _).1, ← average_quotMeasure_eq_quotMean _ volume,
-    integral_sub_average]
-  exact (fp _).1.imp (by fun_prop) (by simp +contextual [add_assoc])

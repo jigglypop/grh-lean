@@ -80,10 +80,6 @@ open Int Complex AddSubgroup LinearMap ComplexConjugate CategoryTheory MonoidalC
 variable {O} [CommRing O] [ValuativeArc O] {A} [AddObj A] {V V'} [FinComplexSpace V]
   [FinComplexSpace V'] (u : Uniformisation (O := O) A V)
 
-lemma Uniformisation.linear_ext {F G : V' →L[ℂ] _} (h : ∀ z, u.expMap (F z) = u.expMap (G z)) : F =
-  G := F.ext (by simpa using
-  TotallyDisconnectedSpace.eq_of_continuous (β := u.L) _ ((F - G).2.subtype_mk (by simp [*])) · 0)
-
 /-- Let L be a lattice in a finite-dimensional complex space V and F an injective ℂ-linear
 endomorphism of V with F(L) ⊂ L. Then the index of L in F⁻¹(L) equals det F times its
 complex conjugate, that is |det F|². -/
@@ -95,6 +91,16 @@ lemma relIndex_comap_lattice {L} [IsFullRankLattice L] {F : V →ₗ[ℂ] V} (h 
       ← Algebra.norm_complex_apply, ← det_restrictScalars, ← det_toMatrix (b.ofZLatticeBasis ℝ),
       ofReal_inj, cast_abs, cast_det]
      rcongr; simpa [toMatrix_apply] using! (b.ofZLatticeBasis_repr_apply ..).symm
+
+/-- Let O be a valuation ring with fraction field ℂ, A a commutative group scheme over O, and
+V/L ≅ A(O) a uniformisation with dim V = d. For m ≠ 0, exactly m^{2d} points of A(O) are
+killed by m. -/
+lemma Uniformisation.card_torsion (u : Uniformisation A V) {m} (hm : m ≠ 0) :
+    .card {y : 𝟙_ _ ⟶ A // m • y = 0} = m ^ (finrank ℂ V * 2) := by
+  erw [← congr(Nat.card $((nsmulAddMonoidHom m).ker.map_comap_eq_self_of_surjective u.4)),
+    ← relIndex_ker, ← @Nat.cast_inj ℂ]
+  convert! @relIndex_comap_lattice _ _ u.L _ ((m : ℂ) • 1) _ (lsmul_injective ?_)
+    <;> simp_all [SetLike.ext_iff, pow_mul, sq, Nat.cast_smul_eq_nsmul, ↓det_smul]
 
 end
 
@@ -202,6 +208,8 @@ lemma levelPoints_eq_pullSection l : x'.levelPoints l = h.isGroupBaseChange.pull
   ← h, ← h.comp_toFamily, h.isGroupBaseChange.pullSection_comp_assoc]) (by simp))
 
 end IsPullbackAlong
+
+lemma exists_isPullbackAlong : ∃ x', IsPullbackAlong b x' x := ⟨_, rfl⟩
 
 /-- For an object x over Spec R, the ring homomorphism O_E → R induced by x and the structure
 morphism of the base of the family to Spec O_E. -/

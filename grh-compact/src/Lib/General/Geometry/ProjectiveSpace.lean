@@ -213,9 +213,6 @@ lemma LineBundle.IsHomogCoords.map {i : ι} {L : LineBundle X ι} {t : Spec A �
   L.IsHomogCoords t v) {R} :
   L.IsLinearSystem → IsUnit (v i) → ∀ φ, L.IsHomogCoords (@Spec.map A R φ ≫ t) (φ ∘ v) := by grind
 
-lemma LineBundle.IsHomogCoords.mul (l : L.IsHomogCoords t v) {w} :
-    N.IsHomogCoords t w → (L.mul N).IsHomogCoords t fun i ↦ v i.1 * w i.2 := by simp; grind
-
 lemma LineBundle.IsHomogCoords.ne_zero (l : L.IsHomogCoords t v) [IsLocalRing A] :
     ∃ i, v i ≠ 0 := (L.exists_landsIn t).imp (by aesop)
 
@@ -236,13 +233,6 @@ and the same homogeneous coordinates under L are equal. -/
 def LineBundle.IsProjEmbedding {S ι} L (s : X ⟶ S) := IsLinearSystem L ∧ IsProper s ∧
   ∀ {i : ι} {A a b}, (LandsIn a (L.opens i) ∧ LandsIn b (L.opens i) ∧ ∀ j, L.transition i j A a =
   L.transition i j A b) → a ≫ s = b ≫ s → a = b
-
-/-- If L satisfies `LineBundle.IsProjEmbedding` for s: X → S, two A-valued points of X with the same
-image in S and the same homogeneous coordinates v are equal, provided one of them lands in some open
-U_i. -/
-lemma LineBundle.IsProjEmbedding.eq_of_isHomogCoords {a} (h : L.IsProjEmbedding s) (o : a ≫ s =
-  t ≫ s) (x : L.IsHomogCoords a v) (y : L.IsHomogCoords t v) (u : ∃ i,
-  LandsIn a (L.opens i) := by apply LineBundle.exists_landsIn) : a = t := by grind [IsProjEmbedding]
 
 protected lemma LineBundle.IsProjEmbedding.of_isPullback {T p t b} : L.IsProjEmbedding s →
   IsPullback p t s b → @IsProjEmbedding Y T _
@@ -284,14 +274,6 @@ lemma LineBundle.exists_picClass_eq_pull_hyperplane [Finite κ] [o : Surjective 
   simpa [SetLike.ext_iff, o.1.forall] using fun x ↦ flip Exists.imp (L.exists_landsIn
     (Y.fromSpecResidueField x ≫ p)) fun i a ↦ (k i _ _ a).imp fun j ↦ (@N.2 ⟨a, ·.isUnit⟩ default)
   all_goals simp at *; grind
-
-/-- A linear system N indexed by κ on X, with any s: X → S, is the pull-back of O(1), cover and
-transition functions included, along some morphism X → ℙ^κ × S over S. -/
-lemma LineBundle.IsLinearSystem.exists_hom_projSpace [Finite κ] (h : N.IsLinearSystem) (s : X ⟶ S) :
-  ∃ j, j ≫ snd = s ∧ ((ProjSpace.hyperplaneBundle κ).pull fst).pull j = N :=
-  (exists_picClass_eq_pull_hyperplane (𝟙 _) h.isSection (by grind [transition_self])).imp'
-  (prod.lift · s) (by grind [pull_comp, lift_fst, lift_snd, ext_of_transition_eq_mul, pull,
-  ProjSpace.isLinearSystem_hyperplaneBundle])
 
 /-- For s: X → S, some linear system on X with finitely many coordinates satisfies
 `LineBundle.IsProjEmbedding` for s. -/

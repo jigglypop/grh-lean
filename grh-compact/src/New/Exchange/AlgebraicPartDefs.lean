@@ -17,9 +17,6 @@ attribute [local grind] Data.auxPair Data.signsW mem_attachFin Fintype.card_subt
 
 variable {P} (D : Data P) (j : D.LiftIndex) {E n : Type} [Field E] [CMType E] [Fintype n]
 
-lemma Data.card_Y_le {j} (hj : j ≤ D.m) :
-    Fintype.card (D.Y j) ≤ D.n D.m := by simp [n]; grw [hj]; grind
-
 /-- At each infinite place the doubled parameter on Y_m has distinct entries, each an entry of
 twice the Harish-Chandra parameter of the weight (`Data.columnsY`, `Data.lastEntry` m). -/
 lemma Data.isHCParam_Y : IsHCParam D.columnsY (D.lastEntry D.m)
@@ -189,18 +186,6 @@ lemma LValueData.theta_pairWeil_fockDatum η y g h :
     dotProduct_schurJet_mulVec]
   simp [harmonicPoly_eq_schurCoeffPoly, realPairWeil_schurCoeffPoly X.isLiftWeight]
 
-/-- If all jet degrees vanish, every coordinate of `LValueData.kernelForm` at finite points g, h is
-the theta kernel `modKernel` with characters 1 and b, polynomial 1 and the datum
-`AuxPair.resDetDatum` modulo M²Q. -/
-lemma LValueData.kernelForm_of_jetDeg_eq_zero g h (k : X.jetDeg = 0) i : X.kernelForm g h i =
-  modKernel (stdSpace ..) (stdSpace ..) 1 X.auxPair.b
-  (X.levelModulus 2) (X.auxPair.resDetDatum fun i ↦ ·.map (levelResidueAt i)) 1 (1, g) (1, h) := by
-  simp [kernelForm, mulVec_apply_eq_sum]
-  erw [← LinearMap.sum_apply, ← map_sum, jet_jetSeries_eq_theta,
-    ← pairWeil_integrated_fin]; congr; simp [AuxPair.a]
-  apply C_injective; simpa [nablaBasis_eq_one, schurDetExp, k, smul_eq_C_mul] using
-    sum_schur_smul_nablaBasis X.isLiftWeight.1 ..
-
 lemma LValueData.theta_eq_inner_kernelForm y g' : X.auxPair.θ y (x, g') =
   inner ℂ (X.kernelForm g') y := by simp [inner, LevelPlaces.LevelForm.innerAt_eq_stdClassSum,
   AuxPair.θ, AuxPair.conjKernel, pairTheta, X.theta_pairWeil_fockDatum, conj_gramForm]
@@ -211,15 +196,6 @@ of u ↦ (θΞ')(1, uz), θ the descent `AuxPair.θ`. -/
 lemma LValueData.inner_trivialLift g y : inner ℂ X.trivialLift y = stdClassSum X.chosenLevel
   (X.auxPair.θ y ⟨1, · * g⟩) := by simpa [theta_eq_inner_kernelForm,
   trivialLift_eq_stdClassSum_translate _ g] using map_classSum (innerSLFlip ℂ y) _
-
-omit [WeilData E] in
-/-- The hook constant of the weight κ of the auxiliary pair data of X, in rank |n| at every place,
-equals the product over infinite places τ of (dg τ)!. -/
-lemma LValueData.hookNumber_eq_prod_factorial : hookNumber X.auxPair.κ (rankAt n) = ∏ τ,
-  (X.jetDeg τ).factorial := by rw [hookNumber, (?_ : highestPoly .. =
-  ∏ y ∈ .image (⟨⟨·, 0, X.one_lt_card.le⟩, 0⟩) ⊤, .X y ^ X.jetDeg y.1.1), prod_X_pow,
-  fockPairing_monomial, Finsupp.prod_indicator_index] <;> simp [highestPoly, tableauPoly, minor,
-  @Fin.val_inj _ _ ⟨1, X.one_lt_card⟩, Function.Injective]; rfl
 
 namespace Data.Pair
 

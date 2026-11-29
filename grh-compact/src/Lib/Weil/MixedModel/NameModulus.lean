@@ -149,19 +149,6 @@ instance isSchwartzBruhat_liftFn : IsSchwartzBruhat 𝔪.places (𝔪.liftFn Ψ)
   (IsSchwartzBruhat.locally_constant 𝔪.places).comp (_ * ·))),
   isSchwartzBruhat_boxIndicator (S := 𝔪.places).3.imp (by aesop)⟩
 
-/-- The inner product, over the places dividing 𝔪, of the lifts of two functions Ψ, Ψ' on
-(O_E/𝔪)^n is the mean over y ∈ (O_E/𝔪)^n of the conjugate of Ψ(y) times Ψ'(y). -/
-lemma localInner_liftFn Ψ' : localInner 𝔪.places (𝔪.liftFn Ψ) (𝔪.liftFn Ψ') =
-  star Ψ ⬝ᵥ Ψ' / Fintype.card (n → 𝔪.ResRing) := by
-  let F := star Ψ * Ψ'
-  have := (fourier_boxIndicator 0 0 (univ.sum F)
-    (by simp [(AddGroup.addRight_bijective _).sum_comp])).symm.trans
-    ((integral_finsetSum ⊤ fun y _ ↦ (isSchwartzBruhat_liftFn _ (F <| y + ·)).integrableOn
-    continuous_one).trans (sum_eq_card_nsmul (𝔪.reduction_surjective.comp_left.forall.2 fun y ↦ by
-    simpa [Pi.add_def, ← 𝔪.reduction_idem_mul (y _), ← map_add, -map_mul] using!
-    setIntegral_add_mem (𝔪.liftFn F) (m := (y ·)) (by simp))))
-  simp_all [localInner, F, dotProduct]
-
 /-- The additive character r ↦ ψ_f(ȷ α ᾱ t⁻¹ r̃) of O_E/𝔪, where t is the chosen idele
 generating 𝔪 and r̃ ∈ Ô lifts r. -/
 def primAddChar := (exists_primitive_residue_addChar ⟨𝔪.reduction_surjective,

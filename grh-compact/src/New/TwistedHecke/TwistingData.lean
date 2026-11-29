@@ -81,40 +81,15 @@ def depth k n r β := (exponentOf (a := n) β).weight (T.deepIndicator (k := k) 
 def excessWeight := (ite (x = T.rootVar a a' x.2) (T.P ^ (1 + (x.2 - 1 - i).val)) 0 -
   ite (x = T.rootVar a' a x.2) (T.P ^ (x.2 - i).val) 0 : ℝ) / T.q
 
-/-- The submodule of vectors F with (ρ(g)F)_β in the ideal I for all β in B and all g in the
-Levi subgroup of τ, ρ acting in degree n. -/
-def translatesIn τ (I : Ideal R) (B : Set _) := (⟨⟨⟨{F | ∀ g ∈ @levi k W _ τ, ∀ β ∈ B,
-  (T.letterRep n g *ᵥ F) β ∈ I}, by aesop⟩, by simp⟩, by simp_all [mul_mem_left]⟩ : Submodule R _)
-
-/-- Columns F such that (ρ(g)F)_β lies in I whenever g is block diagonal with blocks a', k−a'
-and β has excess (`TwistingData.excessWeight`) above h at some letter. -/
-abbrev excessCond I h :=
-  T.translatesIn n (twoBlock k a') I {β | ∃ i, h < (exponentOf β).weight (T.excessWeight i a a')}
-
-/-- The space V_d of forms F of degree n in each letter such that, for all g in GL_k(W), ρ(g)F
-has only monomials of depth at least d. -/
-abbrev deepForms k n r d := T.translatesIn n 0 ⊥ {β | T.depth k n r β < d}
-
 attribute [local simp] symPowMatrix linSubst polyAction kroneckerPi letterRep pow_mul' excessWeight
   depth blockDiagonal mulVec_eq_sum
 attribute [local grind!] TwistingData le_self_pow NeZero
-
-omit [NeZero N] in
-lemma one_lt_P : (1 : ℝ) < T.P := mod_cast by lia
-
-lemma one_lt_q : (1 : ℝ) < T.q := mod_cast by grind
 
 omit [NeZero N] in
 lemma frobenius_pow_congr x : ↑T.p ∣ T.ι (s + n) x - T.ι s x ^ T.P ^ n := have := T.frobenius_congr
              by induction n <;> simp_all [pow_succ']
 
 variable {n r i a a' g x}
-
-omit [NeZero N] in
-lemma w_ne_zero [CharZero R] : T.w ≠ 0 := by grind [Nat.cast_inj, T.prime.pos]
-
-omit [NeZero N] in
-include T in lemma finite_residueField : Finite (ResidueField W) := by grind [Nat.card_pos_iff]
 
 lemma p_dvd_letterMatrix_of_mem_parahoric (hg : g ∈ parahoric W τ) i j (h : ite (T.isEven s)
   (τ i < τ j) (τ j < τ i)) : ↑T.p ∣ T.letterMatrix s g i j := ((isUnit_one_sub_self_of_mem_nonunits
@@ -128,10 +103,6 @@ lemma p_dvd_letterMatrix_of_mem_parahoric (hg : g ∈ parahoric W τ) i j (h : i
 lemma polyAction_X : T.polyAction g (X x) = ∑ b,
   C (T.letterMatrix x.2 g b x.1) * X (b, x.2) := by simp
 
-lemma diagonal_pow_depth (x : R) : diagonal (x ^ T.depth k n r ·) = kroneckerPi fun s ↦
-  symPowMatrix n (diagonal (n := Fin k) (x ^ T.deepIndicator r ⟨·, s⟩)) := by ext; simp [apply_ite,
-  -aeval_eq_bind₁, aeval_monomial, C_mul_X_eq_monomial, monomial_pow, ← monomial_sum_prod]; grind
-
 /-- For a coefficient vector F, g sends ∑_β F(β) x^β to ∑_β (ρ(g)F)(β) x^β: the matrix ρ(g) =
 `TwistingData.letterRep` n g represents the action on forms of degree n in each letter. -/
 lemma polyAction_polyOfCoeffs F : T.polyAction g (polyOfCoeffs F) =
@@ -144,9 +115,3 @@ lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by 
 @[simp] lemma one_add_val_sub_one_sub : 1 + (s - 1 - i).val = ite (s = i) N (s - i).val := by
   zify; simp [sub_right_comm, ZMod.cast_sub_one]
 
-lemma five_mul_P_pow_le_q : 5 * T.P ^ s.val ≤
-  T.q := by grw [T.five_le_P, ← pow_succ', q]; gcongr <;> grind
-
-lemma excessWeight_mem_Icc : T.excessWeight i a a' x ∈ Set.Icc (-5⁻¹) 1 :=
-  (unitInterval.div_mem (by simp) (by simp)
-  (Nat.mono_cast (T.five_mul_P_pow_le_q (x.2 - i)))).elim (by simp [sub_div, ite_div]; grind)

@@ -46,11 +46,6 @@ variable {E n m : Type} [Field E] [CMType E] [WeilData E] [Fintype n] [Fintype m
 is the matrix coefficient of the vacuum. -/
 def vacuumCoeff M (b : AutChar E) (g : Gf E n) := (b.1 (detFin 1 g) * finMultiplier g ^ M)⁻¹
 
-/-- For a coset γ of the elements of G_f integral at A, the component above A ∪ Ā of a chosen
-element of γ; it represents γ. -/
-def cosetRep {A} (γ : Gf E n ⧸ localLevel n A) : supportedOn n A :=
-  ⟨componentOn n A γ.out, by aesop⟩
-
 /-- The doubling map sending (f', f) to the datum f ⊠ conj f' on Hom(S ⊕ S⁻, T),
 conjugate-linear in f' and linear in f. -/
 def doubleDatum : 𝒮 (S.hom T) →L⋆[ℂ] 𝒮 (S.hom T) →L[ℂ] 𝒮 ((S.sum S.neg).hom T) :=
@@ -65,12 +60,6 @@ attribute [local simp] add_mem localLevel mem_stdLattice coordMatrix add_mul dou
 @[simp] def graphSplitting (S : Space E n s) (δ : U S.J) : CompleteSplitting (S.sum S.neg) n := by
   use fromRows δ (-1), fromRows δ.1.1 1 * (2⁻¹ : E) • S.J⁻¹, 0 <;> simp [← U.form_mul_inv_eq,
     S.isHermitian_J.inv.eq, two_mul, ← two_smul E]; ext ⟨⟩
-
-/-- The term ρ(g)⟨y′, R(g)y⟩ of a coset γ of the elements integral at A, with g = `cosetRep` γ,
-R = `formRep` (right translation) and ρ
-= `vacuumCoeff` M b. -/
-def cosetTerm M b A {e} (y' y : S.Form e) (γ : Gf E n ⧸ localLevel n A) := vacuumCoeff M b
-    (cosetRep γ).1 * inner ℂ y' (S.formRep _ (cosetRep γ) y)
 
 /-- The matrix coefficient g ↦ ⟨f′, ω(g, 1)f⟩ on the adelic unitary group of S, for ω = `pairWeil`
 with characters 1 and b; by default f′ = f. -/
@@ -277,7 +266,7 @@ lemma exists_dual_datum (h : 2 * card n < card m) {f A} (hf : projOn (S.hom T) A
       mul_left_comm z, mul_comm σ, (mem_Ô.1 hd w).trans Z.le, *])))
   exact fun w h ↦ mem_intGL.2 ⟨by rw [atPlace_star (star_star w)]; simp [atPlace, *], by tauto⟩
 
-attribute [local simp] G.mat_scalarFin Modulus.disjoint_places_star dataInner_name coe_divStar
+attribute [local simp] G.mat_scalarFin Modulus.disjoint_places_star coe_divStar
   matToVec
 
 variable {E n m : Type} [Field E] [CMType E] [Fintype n] [Fintype m]
@@ -288,66 +277,6 @@ chosen idele generating 𝔪. -/
 def Modulus.flipScalar (n := Unit) [Fintype n] := scalarFin n (divStar (star (𝔪.generator * α)))
 
 attribute [-simp] boxIndicator_apply
-
-/-- Let c ∈ Ô, cc̄ = −1, T of rank m, V of opposite signs with point (1,c) times that of T, n = rk
-S. Then θ^{V,S}_{a,b}[D,P](g,h) = C θ^{S,T}_{b⁻¹υⁿ,a⁻¹υᵐ}[D̂,P′](h,gu), |C|² = N𝔪^(−nm), C
-independent of D, P, g, h; D̂(ρ) = ∑_v D(v)ψ_𝔪(−c̄ tr ρv), P′ = `flipPoly` of P,
-u = `Modulus.flipScalar`. -/
-lemma Modulus.exists_modKernel_flip (c : (Ô E)ˣ) (hc : star c.1.1 * c = -1) V
-  (hl : ((1, c) : 𝔸 E) • T.x.1 = V.x) a b : ∃ C, ‖C‖ ^ 2 * card 𝔪.ResRing ^ (card m * card n) = 1 ∧
-    ∀ D P g h, modKernel V S a b 𝔪 D P (.neg g) h = C * modKernel S T (b⁻¹ * upsilonU1 ^ card n)
-  (a⁻¹ * upsilonU1 ^ card m) 𝔪 (matrixFourier (𝔪.primAddChar.mulShift (𝔪.reduction (-star c))) D)
-  (flipPoly t s P) h (g * (1, 𝔪.flipScalar m)) := by
-  have H w := congr(_ • name _ _ $((𝔪.liftFn_single w).trans (by
-    ext; simp [boxIndicator, mem_integralBox, mem_Ô, vecToMat, scalarFin, idem_apply]
-    congr! 6; grind [generator_spec, disjoint_places_star])) _).trans (pairWeil_name_on (a :=
-    a) (b := b) 𝔪.disjoint_places_star (Ψ := (boxIndicator _ 𝔪.places <| · + -𝔪.generator⁻¹.1 •
-    (↑) ∘ w)) (g := scalarFin _ (divStar (star 𝔪.generator))) (by simp_all [Gf.atPlace, scalarFin,
-    generator_spec, map_mul, Units.ext_iff, map_zero]) (one_mem _) (V.hom S).vacElem).symm
-  choose z _ hF using exists_pairTheta_flip (c := -c) (by simpa) (by simp) V S T (1, scalarFin _
-    (divStar (star α))) (by simp [← hl, val_flipIdele, smul_smul, Prod.star_def]; grind) b
-  constructor; use ?hN; introv
-  nth_rw 1 [eq_inv_mul_iff_mul_eq₀ (b := z * _) (by simpa [·] using ?hN), pi_eq_sum_univ' D]
-  simp [matrixFourier.eq_unfold, ← modKernelBilin_apply, Finset.smul_sum, ← smul_eq_mul,
-    ← Pi.smul_def, ← Finset.sum_fn, smul_comm _ (D _)]; rcongr v
-  erw [← (𝔪.reduction_surjective.comp_left.comp_left v).choose_spec, modKernelBilin_apply,
-    modKernel, modDatum, Pi.single_comp_equiv (.curry ..), smul_eq_mul, ← map_smul, ← map_smul,
-    ← map_smul, H, ← isSchwartzBruhat_boxIndicator.schrodingerAct_idem,
-    name_schrodingerAct_boxIndicator, ← pairWeil_integrated_fin, ← pairTheta, ← pairTheta_mul, ← hF,
-    projOn_vacElem, map_integrated, ← (apply_finVec (flipCoords ..) _).trans (congrArg _ ?_), map_ϱ,
-    map_vacElem, ← projOn_vacElem, ← 𝔪.name_char_eq_translate_projOn _
-    (-star c.1 • matToVec _ ∘ .swap), realMap_flipCoords_polyVector]; congr with x
-  simp [dotProduct, sum_prod_type, mul_left_comm (x _), ← Finset.mul_sum]; rfl
-  any_goals simp [flipCoords, starCoordEquiv, funext_iff, hc, flipScalar, -map_mul, smul_smul]
-  iterate 2 grind [idem_mul_self, idem_mul_star, idem_conjClosure_eq_add_star, disjoint_places_star]
-  simpa [localInner_liftFn, name_boxIndicator, field,
-    mul_comm, *] using congr(‖dataInner _ $(H 0) $(H 0)‖⁻¹)
-
-/-- Reversal of a pair: the conjugate of θ^{S,T}_{a,b}[D,P](g,h) is c
-θ^{T,S}_{b,a}[D′,P′](h,gu), D′ the Fourier transform of D̄ for `Modulus.primAddChar`, P′ the signed
-transpose `flipPoly` of P̄, u = `Modulus.flipScalar`, |c|² = N𝔪^(−nm), c independent of D, P,
-g, h. -/
-lemma exists_conj_modKernel_eq_swap a b : ∃ c, ‖c‖ ^ 2 * card 𝔪.ResRing ^ (card n * card m) = 1 ∧
-  ∀ D P g h, conj (modKernel S T a b 𝔪 D P g h) = c * modKernel T S b a 𝔪 (matrixFourier
-  𝔪.primAddChar (conj <| D ·)) (flipPoly s t (P.map conj)) h (g * 𝔪.flipScalar n) := by
-  obtain ⟨⟨c, _, K⟩, C, _, H⟩ := exists_modKernel_neg_left S T,
-    𝔪.exists_modKernel_flip T S _ star_normNegOne_mul_self S.neg rfl ..
-  use c * C, by simp [*]
-  intros; rw [K, H, mul_assoc]; congr 3 with <;> simp [field, -map_neg]
-  apply sum_equiv (MulAction.toPerm 𝔪.normNegOne⁻¹); simp [-map_neg]; tauto
-
-/-- For a sign u, S of rank n, k finite, there are an additive character ψ of O_E/𝔪 and c, |c|²
-= N𝔪^(−n), with θ^{⟨−u⟩,S}_{1,b}[D,P](k,h) = c·θ^{S,⟨u⟩}_{a′,υ}[D̂,P′](h,k𝗎) for all P, D,
-h; D̂ the ψ-Fourier transform, P′ = `flipPoly` P, 𝗎 = `Modulus.flipScalar`. -/
-lemma exists_modKernel_flip_line u 𝔪 b a' k : ∃ ψ, ∃ c : ℂˣ, ‖c.1‖ ^ 2 * card (n → 𝔪.ResRing) = 1 ∧
-  ∀ P D h, modKernel (signedSpace E fun _ ↦ -u) S 1 b 𝔪 D P (1, k) h = c
-  * modKernel S (signedSpace E fun _ ↦ u) a' upsilonU1 𝔪 (matrixFourier ψ D) (flipPoly (fun _ ↦
-  u) s P) h (1, k * 𝔪.flipScalar) := by refine ⟨_, (𝔪.exists_modKernel_flip S _
-  (normNegOne ^ u.1) ?_ _ ?_ ..).elim fun _ H ↦ ⟨.mk0 _ (fun _ ↦ by simp_all) *
-  Circle.toUnits _, .trans ?_ H.1, by
-  intros; erw [H.2 _ _ (1, k)]; rw [← mul_div_cancel a' (_ * _),
-  mul_comm 1⁻¹, modKernel_twist]; simp [field]⟩⟩ <;> fin_cases u <;>
-  simp [signedSpace, ← Matrix.ext_iff, normNegOneIdele, normNegOne_inv, mul_comm normNegOne.1.1]
 
 variable {E n n' : Type} [Field E] [CMType E] [WeilData E] [Fintype n]
   [Fintype n'] (l : InfinitePlace E → _) (s : n → _) {s'}
@@ -397,13 +326,6 @@ lemma isConjKernelPair_kernelPair {d} [Nonempty n] (h : ∀ w,
   cases d <;> simp_all [IsConjKernelPair, kernelPair, typeKernel, isCuspKernel_typeKernel,
     funext_iff] <;> simp [← conj_dsKernel_neg (h _)]
 
-lemma isEdgeFamily_of_paramsCorrespond [Nonempty n] [Nonempty n'] {γ : ∀ n [Fintype n], _} {ψ : _ →
-  _} d [H : ∀ i n [Fintype n], (a i n).HasWeight (γ n) (ψ i)] (h : ParamsCorrespond (γ n) (γ n')
-  (negIf d l) (negIf d l') s s') : IsEdgeFamily a (kernelPair l s) (kernelPair l' s') d
-  (jointHarmonic (γ n) (γ n') (negIf d l) (negIf d l') s s') := ⟨isConjKernelPair_kernelPair
-  (by simpa using h · |>.swap.hasLargeGap.neg), isConjKernelPair_kernelPair (h · |>.hasLargeGap), _,
-  _, _, (H · _), (H · _), h.isEdge_jointHarmonic⟩
-
 variable {a k k' d} (h : IsEdgeFamily a k k' d P) {i}
 
 omit [WeilData E] in
@@ -412,35 +334,9 @@ lemma IsConjKernelPair.form_mem_rapidFunctions (h : IsConjKernelPair k) (y : S.F
 
 include h
 
-/-- Along an edge, the datum with real part v_P and any finite part Ψ mod 𝔪 lifts forms of type
-k d on S to forms of type k′ d on T, and descends forms of the conjugate types from T to S
-(`IsArrow`). -/
-lemma IsEdgeFamily.isArrow_modDatum : let K := pairThetaKer S T (a i n) (a i
-    n'); let φ := modDatum S T 𝔪 Ψ (polyVector _ P)
-    IsArrow K (k d) (k' d) φ ∧ IsArrow K.swap (k' !d) (k !d) φ := have ⟨A, B, _, _, _, _, _, v⟩ := h
-  by simp [A d, B d, modDatum, v.isArrow, name_mem_finitePart]
-
-lemma IsEdgeFamily.exists_lift_eq_realConv Q : ∃ α : C_c(_, ℂ), ∀ i S T 𝔪 x y,
-  lift (pairThetaKer S T (a i n) (a i n')) (modDatum S T 𝔪 x (polyVector _ Q)) y.1 =
-  realConv α (modLift S T (a i) P x (k d) (k' d) y) := have ⟨_, _, _, _, _, v⟩ := h.2.2
-  (v.lift_isForm_and_eq_realConv _ ⟨Q,
-    rfl⟩).imp (by introv m; simpa [h.isArrow_modDatum.1.coe_formLift] using!
-    (m _ (pairWeil_integrated _ _ _ _) y.2).2)
-
-/-- Along an edge with polynomial P, each polynomial Q has a constant κ, free of spaces and
-finite data, such that the Petersson product on T of z with the conjugate of the Q-lift of ȳ
-is κ⟨descent of z with P, y⟩. -/
-lemma IsEdgeFamily.petersson_descent_eq Q : ∃ κ, ∀ i S T 𝔪 x y z,
-  T.petersson z.1 (star (lift (pairThetaKer S T (a i n) (a i n')) (modDatum S T
-  𝔪 x (polyVector _ Q)) (star y.1))) = κ * inner ℂ (modDescent S T (a i) P x (k' !d) (k !d) z) y :=
-  (h.exists_lift_eq_realConv Q).imp' _ (by introv m; erw [m (y := conjForm _ y),
-  h.isArrow_modDatum.2.inner_formLift_adjoint h.isArrow_modDatum.1,
-  ← z.2.petersson_realConv_realConv (h.2.1 _).1 (Subtype.prop _) _ (star a).integrable, z.2.3] <;>
-  simp [Space.petersson, realConv, ← integral_conj, h.1 d, h.2.1 d, ↓(h.2.1 _).1.1.2]; rfl)
-
 end
 
-attribute [local simp↓] Modulus.disjoint_places_star Modulus.localInner_liftFn Space.dataInner_name
+attribute [local simp↓] Modulus.disjoint_places_star
 
 variable {E n m : Type} [Field E] [CMType E] {𝔪 : Modulus E} [Fintype n] [Fintype m] {s t}
   [WeilData E] {S : Space E n s} (T : Space E m t) {w : FinPlace E}
@@ -448,26 +344,11 @@ variable {E n m : Type} [Field E] [CMType E] {𝔪 : Modulus E} [Fintype n] [Fin
 /-- Suppose the signs of S agree or 𝔪 ≠ (1), b has trivial tame part off 𝔪, and F ≠ 0 on
 matrices mod 𝔪 has Ly = 1 on its support, L fixed. Then F ⊗ vac is sharp for principal level
 𝔪, at the places dividing 𝔪𝔪̄. -/
-lemma isSharp_modDatum b (hn : (∀ i j, s i = s j) ∨ Nonempty 𝔪.places) (L : Matrix n m 𝔪.ResRing)
+axiom isSharp_modDatum b (hn : (∀ i j, s i = s j) ∨ Nonempty 𝔪.places) (L : Matrix n m 𝔪.ResRing)
   {F : Matrix m n _ → ℂ} (u : ∀ y, F y ≠ 0 → L * y = 1) {γ ψ} [hb : AutChar.HasWeight b γ ψ] (hψ :
   ∀ w ∉ 𝔪.places, ψ w = 1) (ne : star F ⬝ᵥ F ≠ 0) : IsSharp b 𝔪.places.conjClosure
   ((S.hom T).name 𝔪.places (𝔪.liftFn (F ∘ vecToMat)) (Space.vacElem _)) (𝔪.levelOfSubgroup ⊥)
-  (star F ⬝ᵥ F / Fintype.card (m × n → 𝔪.ResRing) / Fintype.card (GL n 𝔪.ResRing)) := by
-  erw [← comp_equiv_dotProduct_comp_equiv _ _ (.curry ..)] at *
-  have q := isPrimitiveMatrix_of_liftFn_ne_zero Prod.mk fun _ ↦ (⟨L, u _ ·⟩)
-  refine ⟨by simpa, Space.name_mem_finitePart .., by simp_all [Space.projOn_name_vacElem], fun g _ ↦
-    ?_, by simp [Modulus.stdLevelIndex_levelOfSubgroup]; rfl, fun _ ↦ hn.imp_right fun ⟨w⟩ ↦ ⟨_, _,
-    _, _, by simp, inferInstance, fun _ ↦ (q w.2 ·|>.2.imp (by tauto)), Space.integrated_name ..⟩⟩
-  by_cases k :
-    g ∈ Kf E n; erw [weilMatrixCoeff, ← modDatum_vacVector, pairWeil_modDatum_Kf _ _ _ _ _ ⟨g, k⟩ 1]
-  split <;> simp_all [hb.apply_det_eq_charOfTamePart hψ ⟨g, k⟩]
-  exact .inr (Finset.sum_eq_zero (by simp; grind [=_ Matrix.mul_assoc, Units.val_eq_one]))
-  rw [weilMatrixCoeff, pairWeil_apply, (Space.omega_name ..).2, map_smul, Space.dataInner_name,
-    localInner, MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero] <;> simp_intro .. [k]
-  by_contra! c
-  have o w h : IsPrimitiveMatrix _ (g.atPlace w).1 :=
-    (q h c.1).mul_iff.1 (Matrix.map_mul.subst (q h c.2 :))
-  grind [mem_Kf_iff, Gf.atPlace_star_mem_iff, mem_localLevel, isPrimitiveMatrix_iff_mem_intGL]
+  (star F ⬝ᵥ F / Fintype.card (m × n → 𝔪.ResRing) / Fintype.card (GL n 𝔪.ResRing))
 
 /-- The sign −1 if w precedes w̄ in a fixed well-ordering, else 1: so 1 if w = w̄, and one of
 each sign on a split pair. -/

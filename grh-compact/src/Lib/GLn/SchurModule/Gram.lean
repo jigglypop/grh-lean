@@ -95,15 +95,6 @@ f(yᵀx), f the highest weight product of leading minors. -/
   sum_coords_nablaBasis (weylKernel_mem_nablaFam X), map_weylKernel, weylKernel_borelMul]) i)) •
   _).trans (sum_coords_nablaBasis (weylKernel_mem_nablaFam X)))))
 
-/-- The Gram matrix `weylGram` does not depend on the labelling of the places: for a bijection p
-from Φ to Ψ, that of (n, κ) is that of the data transported to Ψ, with rows and columns
-reindexed along p. -/
-lemma PolyRep.weylGram_eq_submatrix {Ψ} [Fintype Ψ] κ (p : Φ ≃ Ψ) : weylGram n κ = (weylGram _
-  _).submatrix (p.piCongrLeft' _) (p.piCongrLeft' _) := let e := Prod.map p.symm.sigmaCongrLeft id
-  toLin'.injective (ext_weylEval 0 fun y _ _ ↦ nablaCombination_injective (.trans (toPoly_weylEval
-    _) (by simpa [toPoly, rowSubst, nablaBasis, e, weylKernel, highestPoly, reindex_equiv p.symm,
-    reindex_equiv (p.piCongrLeft' _).symm] using congr(rename e $(toPoly_weylEval (y ∘ e))).symm)))
-
 @[simp] lemma map_toPoly : map φ (toPoly n κ ξ) = toPoly n κ (φ ∘ ξ) := by simp [toPoly, ← C_mul']
 
 include h

@@ -12,11 +12,6 @@ variable {E : Type} [Field E] [CMBase E] {D : PEL E} {Z : AlgebraicGeometry.Sche
   {τ : Z ⟶ AlgebraicGeometry.Spec (CommRingCat.of (NumberField.RingOfIntegers E))}
   {X : ThetaFamily D Z τ} {R : Type} [CommRing R]
 
-lemma ThetaObject.obj_isThetaStructure (x : ThetaObject X (AlgebraicGeometry.Spec ⟨R⟩))
-  [IsLocalRing R] : IsThetaStructure (D.lagrangian.addSubgroupOf _)
-  (.comp x.levelPoints (AddSubgroup.inclusion D.T_le_levelTorsion)) x.isProjEmbedding.1
-  (X.theta_law _ x.isGroupBaseChange).choose := Exists.choose_spec _
-
 open Nat AddSubgroup AlgebraicGeometry CategoryTheory FractionalIdeal LinearMap NumberField
   Submodule MonoidalCategory Complex Finset LineBundle
 section
@@ -45,6 +40,30 @@ variable {E : Type} [Field E] [CMBase E] {D : PEL E} {R : CommRingCat}
   {τ : Z ⟶ AlgebraicGeometry.Spec (CommRingCat.of (NumberField.RingOfIntegers E))}
   {X : ThetaFamily D Z τ} (y : ThetaObject X (Spec R)) [IsLocalRing R]
 
+/-- On the abelian scheme of an object y over a local ring, multiplication by a non-zero element
+a of O_E is finite, flat and surjective. -/
+lemma ThetaObject.finite_flat_surjective_smul {a : 𝓞 E} (ha : a ≠ 0) :
+  IsIsogeny (a • 𝟙 y.groupScheme) := by
+  choose c e using Ideal.mem_span_singleton'.1 (Ideal.span {a}).absNorm_mem
+  refine finite_flat_of_quasiFinite _ (@.of_comp _ _ _ _ (c • 𝟙 y.groupScheme).1 ?_) (@.of_comp _ _
+    _ (c • 𝟙 y.groupScheme).1 _ ?_) <;> simp_all [← Over.comp_left, smul_smul, mul_comm,
+    cast_smul_eq_nsmul,
+    -cast_natAbs, IsAbelianScheme.nsmul_surjective, locallyQuasiFinite_of_pull_picClass
+    y.isProjEmbedding _ (pull_nsmul_eq_sq_smul y.hasClassLaws.1 _)]
+
+/-- Let A be the abelian variety of an object of the family over ℂ. Every injective O_E-linear
+map (𝔸_f / Ô)ⁿ → A(ℂ) has all torsion points of A(ℂ) in its image. -/
+lemma ThetaObject.exists_apply_eq_of_torsion (x : ThetaObject X (Spec ⟨ℂ⟩)) {f :
+  _root_.AdelicTorsion E D.Index →ₗ[𝓞 E] 𝟙_ _ ⟶ x.groupScheme} (i : (⇑f).Injective) y : (∃ m ≠ 0,
+  m • y = 0) → ∃ l, f l = y | ⟨m, hm, h⟩ => have c :=
+    (x.isProjEmbedding.nonempty_uniformisation x.smoothOfRelativeDimension).some.card_torsion hm
+  have := finite_of_card_ne_zero (c.trans_ne (by aesop))
+  (((Subtype.map_injective (by simp_all [← map_nsmul, cast_smul_eq_nsmul])
+    i).bijective_of_nat_card_le
+    ((card_torsionBySet_adelicTorsion (I := Ideal.span {↑m}) (by simpa)).trans_ge (c.trans (by
+    simp [↓Ideal.absNorm_span_natCast, finrank_eq_two_mul_card_infinitePlace, RingOfIntegers.rank,
+      abelianDim, ↓Module.finrank_fin_fun]; ring)).le)).2 ⟨y, h⟩).rec (⟨·, congr($(·))⟩)
+
 variable {O : Type} [CommRing O] [ValuativeArc O]
   {X : CategoryTheory.Over (AlgebraicGeometry.Spec (CommRingCat.of O))} {ι κ V V' : Type}
   [FinComplexSpace V] [FinComplexSpace V'] {L : Submodule ℤ V} {B : LatticeForm L}
@@ -62,11 +81,6 @@ namespace HasThetaCoords
 
 include h
 
-lemma pull {S' L' e' f} F (he : ∀ z, e (F z) = e' z ≫ f) (hF : ∀ l ∈ L', F l ∈ L := by aesop) :
-    @HasThetaCoords S' _ V' _ L' e' (N.pull f) (B.pullForm F) (χ ∘ F) (θ ∘ F) :=
-  ⟨h.1.pull f, h.rec (by simp_all [isAppellHumbert_iff, riemannForm]),
-  (h.3 · |>.imp (by fun_prop) (by aesop)), (he · ▸ h.4 _ :)⟩
-
 /-- If θ gives theta coordinates of type (B, χ) for N along e, then the monomials of degree m in
 θ give theta coordinates of type (mB, χ^m) for the m-th power of N. -/
 lemma pow m : HasThetaCoords L e (N.pow m) (m • B) (χ ^ m) fun z i ↦ ∏ a, θ z (i a) := by
@@ -79,9 +93,6 @@ lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords 
   h.2.shift a, by simp [↓h.2.thetaShift_mem, h.3], (he · ▸ h.4 _ |>.smul (by simp))⟩
 
 include h'
-
-lemma mul : HasThetaCoords L e (N.mul M) (B + B') (χ * χ') fun z p ↦ θ z p.1 * θ' z p.2 := ⟨h.1.mul
-  h'.1, h.2.add h'.2, fun _ ↦ thetaSpace.mul (h.3 _) (h'.3 _), fun _ ↦ (h.4 _).mul (h'.4 _)⟩
 
 /-- Let e be holomorphic, and let θ, θ' be theta coordinates along e of N, M, of types (B, χ),
 (B', χ') for L. A section w of N ⊗ M⁻¹, L-periodic along e, pulls back to Gθ'_a/θ_i where

@@ -24,30 +24,6 @@ variable {k G m : Type} [Field k] [Group G] [Fintype m] (μ : G →* kˣ) (R : G
 noncomputable abbrev twistByChar := MonoidHom.mk' (fun g ↦ μ g • R g) (by aesop (add simp
         smul_mul_smul))
 
-lemma IsTraceNondeg.twist {R : G →* GL m k} (h : IsTraceNondeg R) μ :
-  IsTraceNondeg (twistByChar μ R) := by simp_all [IsTraceNondeg, Submodule.mem_span, Units.smul_def]
-
-/-- Over algebraically closed k of characteristic 0, let r₀, r₁ be semisimple of rank n+t with
-tr r₀ − Σψ₀ⱼ = tr r₁ − Σψ₁ⱼ, no character ψ₀ᵢ being a ψ₁ⱼ. Then some semisimple s of rank n
-has tr rᵢ = tr s + Σψᵢⱼ. -/
-lemma IsTraceNondeg.exists_cancel_chars {n t : Type} [Fintype n] [Fintype t] [CharZero k]
-  [IsAlgClosed k] (hN : Fintype.card m = Fintype.card n + Fintype.card t) {r : _ → G →* GL m k} (h :
-  ∀ i, IsTraceNondeg (r i))
-  {ψ : Fin 2 → t → G →* kˣ} (hne : ∀ i j, ψ 0 i ≠ ψ 1 j) {T : G → k} (ht : ∀ i g, (r i g).1.trace
-  = T g + ∑ j, (ψ i j g).1) : ∃ s : G →* GL n k, IsTraceNondeg s ∧ ∀ g, T g = (s g).1.trace := by
-  choose _ _ _ s f _ u a using exists_wedderburn (k := k) ⟨⟨fun g i ↦ ((r i g).1, (ψ i · g |>.1)),
-    by aesop⟩, by bound⟩ (.id _) fun x m ↦ by simp_all [funext_iff, Prod.ext_iff, forall_and,
-    fun i ↦
-    (h i).hasSemiprimeSpan (x i).1 (by induction m using Submodule.span_induction <;> aesop)]
-  let τ i := (Matrix.traceLinearMap ..).coprod (-∑ j, .proj j) ∘ₗ .proj i ∘ₗ f.toLinearMap
-  exact (exists_rep_of_trace u (τ 0) (by simp [τ]; grind [Matrix.trace_mul_comm]) (fun i ↦ by
-    by_contra H; choose j _ using fun o ↦ Function.ne_iff.1 fun E : (f (piMatrixUnit i) o).2 = 0 ↦
-      H (by simp [τ, E, trace_of_idempotent congr(($(isIdempotentElem_map_piMatrixUnit f i) o).1),
-      (LinearMap.ext_on_range u (by simp_all) : τ 0 = τ o)])
-    have (g) o := congr((f $(show piMatrixUnit i * (s g - s g i 0 0 • 1) * piMatrixUnit i = 0 by
-      simp [← Pi.single_mul_left]) o).2 (j o))
-    exact hne (j 0) (j 1) (by ext; simp_all)) (by aesop)).imp (by aesop)
-
 open Matrix Polynomial IsAlgClosed
 variable {k : _} {n} [Field k] [IsAlgClosed k] [Fintype n] (A : Matrix n n k)
 
@@ -59,22 +35,6 @@ lemma det_aeval_neg_eq_prod_roots q : (aeval (-A) q).det = (A.charpoly.roots.map
   forall_and, ← (splits _).eval_eq_prod_roots_of_monic, charpoly_monic, card_roots_eq_natDegree,
   neg_add_eq_sub, eval_charpoly, algebraMap]
 
-lemma trace_pow_eq_sum_roots m : (A ^ m).trace = (A.charpoly.roots.map (· ^ m)).sum := by
-  rw [trace_eq_sum_roots_charpoly, (charpoly _).funext, roots_multiset_prod_X_sub_C]
-  simpa [eval_charpoly, eval_multiset_prod] using!
-    (det_aeval_neg_eq_prod_roots A <| C · - (-X) ^ m :)
-
-/-- Over an algebraically closed field of characteristic 0, if tr A^m = tr B^m + ∑_{e∈S} α_e^m
-for all m ≥ 0, with S finite, then the characteristic polynomial of A is that of B times
-∏_{e∈S} (X − α_e). -/
-lemma charpoly_eq_mul_of_trace_pow_add [CharZero k] {r ι} [Fintype r] {B : Matrix r r k} S
-  (α : ι → k) (h : ∀ m, (A ^ m).trace = (B ^ m).trace + ∑ e ∈ S, α e ^ m) : A.charpoly = B.charpoly
-  * ∏ e ∈ S, (X - C (α e)) := have H s t := by simpa [Finsupp.linearCombination, Finsupp.sum,
-    -nsmul_eq_mul, ← Finset.sum_multiset_map_count] using (Multiset.toFinsupp.injective <| ((
-  linearIndependent_monoidHom ..).comp _ (powersHom k).injective).restrict_scalars' ℕ · : _ → s = t)
-  funext (by simp [eval_prod, (splits _).eval_eq_prod_roots_of_monic, charpoly_monic, H _
-    (_ + S.1.map α) (funext (by simpa [Pi.multiset_sum_apply, trace_pow_eq_sum_roots] using! h))])
-
 end
 
 open Filter MvPolynomial Finset Submodule Metric Matrix MonoidAlgebra Ideal.Quotient LinearMap
@@ -85,54 +45,6 @@ variable {S f}
 
 attribute [local simp] Multiset.esymm det_apply DFunLike.ext_iff Finsupp.sum lift_apply
   Function.comp_def mul_assoc Prod.fst_prod Prod.snd_prod eval_monomial mul_sum Finsupp.prod
-
-/-- Polynomials N(j,m) over k in X_0, X_1, … with N(0,m) = 1, N(j+1,m) = X_m N(j,1) − j
-N(j,m+1); N(j,1) expresses j!·e_j in power sums. -/
-noncomputable def newtonPoly : ℕ → ℕ → MvPolynomial ℕ k := Nat.rec 1 fun j b m ↦
-  X m * b 1 - j • b (m + 1)
-
-lemma eval_newtonPoly (s : Multiset k) : ∀ j, eval (fun m ↦ (s.map (· ^ m)).sum) (newtonPoly j 1) =
-  j.factorial * s.esymm
-  j := have (a : k) p j : ∀ m, eval (fun m ↦ a ^ m + p m) (newtonPoly j.succ m) = eval p (newtonPoly
-    j.succ m + j • a • newtonPoly j m + a ^ m • newtonPoly j 1) ∧ (newtonPoly j.succ
-    m).constantCoeff = (0 : k) := by induction j with (simp_all [newtonPoly]; grind)
-  by induction s using Multiset.induction with rintro ⟨⟩ <;> simp! [*, this 0 0, newtonPoly.eq_1 0,
-    Multiset.sum_map_mul_left, Multiset.powersetCard_zero_right] <;> ring
-
-/-- Pseudo-representations (Procesi, Taylor): over an algebraically closed field k of characteristic
-0, a function T: G → k satisfying every polynomial identity that holds among traces of homomorphisms
-G → GL_n(k) is the trace of a semisimple representation G → GL_n(k). -/
-lemma exists_rep_of_pseudo [IsAlgClosed k] [CharZero k] {T} (h : ∀ B, (∀ x : G →* GL n k, eval (x ·
-    |>.1.trace) B = 0) → eval T B = 0) : ∃ r, IsTraceNondeg (n := n) r ∧ ∀ g, (r g).1.trace =
-  T g := by
-  let t := (aeval T).toLinearMap ∘ₗ Finsupp.lift _ k G X ∘ₗ (coeffLinearEquiv k).1
-  have h B (b : ∀ ρ : _ →ₐ[k] _, eval (trace <| ρ ·) B = 0) : B.eval t = 0 := B.aeval_bind₁ T _
-    ▸ h _ (by simpa [← aeval_eq_eval, aeval_bind₁] using b <| lift _ _ _ <| (Units.coeHom _).comp ·)
-  have c x y := by simpa [@trace_mul_comm n n] using h (X (x * y - y * x))
-  let I : Ideal _ := ⟨((mul k _).compr₂ t).ker.1, (by simp_all [c ·])⟩
-  have : I.IsTwoSided := ⟨by aesop⟩
-  let τ : _ ⧸ I →ₗ[k] _ := liftQ _ t (mul_one · ▸ congr($(·) 1))
-  have hN l : ∀ x, (∀ m, x ^ m.succ = l ^ m • x) → ∃ j : ℕ, τ x = j * l := mk_surjective.forall.2
-    fun x _ ↦ have e j : ∀ m, (newtonPoly j.succ m.succ).eval (τ <| x ^ ·) =
-      l ^ m * ∏ i ∈ range (j + 1), (τ x - i * l) := by induction j with simp_all [newtonPoly,
-      prod_range_succ] <;> grind [‹∀ _, _› 0]
-    by grind [e (Fintype.card n) 0 ▸ eval_rename (x ^ ·) t _ ▸ h _ (by simp [eval_rename,
-      eval_newtonPoly, trace_pow_eq_sum_roots, card_roots_eq_natDegree]), prod_eq_zero_iff]
-  have : Module.Finite k (_ ⧸ I) :=
-    rank_lt_aleph0_iff.1 (.trans' Cardinal.natCast_lt_aleph0 (not_le.1
-    ((le_rank_iff.trans mk_surjective.comp_left.exists).not.2 (·.rec fun (s : Fin (Module.finrank k
-    (Matrix n n k) + 1) → _) l ↦ minors_eq_zero_iff.1 (fun b ↦
-    by simpa using! h (of (X <| s · * b ·))ᵀ.det (by simpa using! minors_eq_zero_iff.2 (mt
-    (·.of_comp (pi (traceLinearMap n k k ∘ₗ mulRight k ·)) |>.fintype_card_le_finrank) (by simpa
-    using .refl)) <| · ∘ b)) ((l.map' _ (ker_liftQ_eq_bot' _ _ rfl)).map' (ltoFun ..)
-      (by aesop))))))
-  choose _ _ _ s f _ u _ using exists_wedderburn (k := k) ((mk I).1.comp (of ..))
-    (.id G) (mk_surjective.forall.2 fun x _ _ ↦ eq_zero_iff_mem.2 (by
-    ext; simpa using! hN 0 ↑(x * _) (by cases · with simp_all [pow_succ', ← mul_assoc])))
-  peel exists_rep_of_trace u (τ ∘ₗ f) (by simpa using fun x y ↦ (f x).ind₂ c (f y)) (by
-    simpa using hN 1 _ <| by simp [isIdempotentElem_map_piMatrixUnit f · |>.pow_succ_eq])
-      (by simpa using! (h (X 1 - ∑ _ : n, 1):))
-  simp_all; show t _ = _; aesop
 
 lemma det_one_sub_smul_eq_prod_roots {n} [Fintype n] (N : Matrix n n ℂ) c : (1 - c • N).det =
     (N.charpoly.roots.map (1 - c * ·)).prod := by simpa using! det_aeval_neg_eq_prod_roots N (1 +

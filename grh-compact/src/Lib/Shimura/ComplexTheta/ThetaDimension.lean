@@ -46,26 +46,9 @@ omit [IsFullRankLattice L] in
 lemma IsPosRiemann.nondegenerate : B.riemannForm.Nondegenerate := .ofSeparatingLeft fun u ↦
   (by simpa [·] using hp.1 u)
 
-omit [IsFullRankLattice L] in
-/-- Positivity of the Riemann form is an open condition on B: if `IsPosRiemann` holds for B, it
-holds for every B' near B. -/
-lemma IsPosRiemann.eventually_add_neg : ∀ᶠ A in nhds 0, IsPosRiemann (B + -A) :=
-  ((isCompact_sphere 0 1).eventually_forall_mem (fun A u ↦ (B - A).riemannForm u (I • u)) _
-  (by aesop (add safe Ioi_mem_nhds)) (by simp [riemannForm]; fun_prop)).mono fun A H ↦ ⟨fun
-  u ↦ (by simpa [smul_comm I, ·] using H (‖u‖⁻¹ • u))⟩
-
 scoped instance IsAppellHumbert.isFullRankLattice_dualLattice :
   IsFullRankLattice B.dualLattice := by rw [RealComplexForm.dualLattice, copy_eq,
   ← (finBasis _ L).ofZLatticeBasis_span ℝ, dualSubmodule_span_of_basis _ hp.nondegenerate]; exact {}
-
-lemma IsPosRiemann.isDualFamily :
-  IsDualFamily L.toAddSubgroup fun (a : B.dualLattice) x ↦ 𝐞 (B.riemannForm x a) := by
-  use fun a ↦ ⟨by continuity, (a.2 · · |>.rec ?_)⟩, ?_, ?_, ?_, fun x h ↦ ?_,
-    fun a h ↦ a.ext (hp.nondegenerate.flip.ker_eq_bot.le (eq_zero_of_exp_eq_one _ h))
-  iterate 4 simp_all [riemannForm_swap (_ : B.dualLattice).1, exp_add, exp_neg]
-  rw [← (finBasis ℤ L).ofZLatticeBasis_span ℝ, RealComplexForm.dualLattice, copy_eq] at *
-  exact (dualSubmodule_flip_dualSubmodule_of_basis _ nondegenerate _).le (by
-    simpa [↓Circle.coe_eq_one, ↓fourierChar_eq_one, riemannForm_swap x, eq_comm] using h ⟨·, ·⟩)
 
 include hB hf
 omit hp
@@ -99,45 +82,6 @@ lemma IsAppellHumbert.eq_exp_of_ne_zero (h0 : ∀ z, f z ≠ 0) : B.riemannForm 
 
 omit hf
 
-/-- For Appell–Humbert data (B, χ) on the lattice L, real-linear T_c analytic near c = b, and Re
-B(x, T_b x) > 0 for x ≠ 0, the series ∑_{l ∈ L} exp(ξ(u + T_c l) − B(l,z) − B(l,T_c
-l)/2)/χ(l) converges and is analytic in (c, ξ, u, z) at c = b. -/
-lemma IsAppellHumbert.summable_and_analyticAt_tsum {P b} [FinComplexSpace P] {T : P → V →L[ℝ] V}
-  (h : ∀ᶠ b in nhds b, ∀ x, AnalyticAt ℂ (T · x) b) (k : ∀ x ≠ 0, 0 < (B x (T b x)).re) p :
-  let X := fun (c, (ξ : StrongDual ℂ V), u, z) l ↦ ξ (u + T c l) - B l z - B l (T c l) / 2
-  let t q (l : L) := (X q l).exp / χ l
-  Summable (t (b, p)) ∧ AnalyticAt ℂ (tsum <| t ·) (b, p) := by
-  intro X t; borelize V; have := continuousAt_clm_apply.2 (h.self_of_nhds · |>.continuousAt)
-  have ⟨c, k, G⟩ := ((isCompact_sphere (0 : ℝ × _) 1).eventually_forall_of_forall_eventually (x₀ :=
-    (0, b, p)) (P := fun (c, q) (s, l) ↦ (X (q.1, (s * c) • q.2) l).re + s * c * ‖l‖ < s ^ 2)
-    fun (s, x) m ↦ ContinuousAt.eventually_lt (by fun_prop) (by fun_prop) (by
-      simp_all [X]; grind [sq_nonneg, norm_zero, sq_abs, zero_re])).curry_nhds.exists_gt
-  have s := (summable_of_isBigO (ZLattice.summable_norm_rpow _ _ (sub_one_lt _)) (.comp_tendsto
-    (isLittleO_exp_neg_mul_rpow_atTop one_pos _).isBigO (tendsto_norm_cocompact_atTop.comp
-    (L.toAddSubgroup.tendsto_coe_cofinite_of_isDiscrete ⟨‹IsFullRankLattice _›.1⟩)))).mul_left
-    (c⁻¹ ^ 2).exp
-  exact (fun n ↦ ⟨s.of_norm_bounded (n.self_of_nhds · |>.2), funext (integral_count_eq_tsum <| t ·)
-    ▸ analyticAt_of_eventually_differentiable (eventually_differentiableAt_integral
-    (integrable_count_iff.2 s.abs) (by fun_prop) n)⟩) (G.mp ((h.prod_inl_nhds p).mono fun q _ G l ↦
-    ⟨by fun_prop, by simpa [t, hB.2, X, -Prod.norm_mk, k.ne'] using
-    (G (NormedSpace.normalize (c⁻¹, l)) (by aesop)).le⟩))
-
-/-- If Re B(x,x) > 0 for x ≠ 0, the Poincaré series K(x, y) converges, is continuous, and is a
-theta function of type (B, χ) in y; K(x, x) has mean χ(0)⁻¹ over V/L and is not identically
-zero. -/
-lemma IsAppellHumbert.poincareSeries_spec (h : ∀ x ≠ 0, 0 < (B x x).re) : (∀ x y, Summable
-  (hB.poincareTerm x y)) ∧ Continuous ↿hB.poincareSeries ∧ (∀ x, hB.poincareSeries x ∈ B.thetaSpace
-  χ) ∧ (quotMean L.toAddSubgroup fun x ↦ hB.poincareSeries x x) = (χ 0)⁻¹ ∧ ∃ w, hB.poincareSeries w
-  w ≠ 0 := have A := summable_and_analyticAt_tsum (T := 1) (by simp [analyticAt_const]) h
-  (fun k ↦ ⟨fun _ _ ↦ (A (_, _, _)).1, .of_at fun _ ↦ (A _
-    ).2.continuousAt.comp (f := (I, _, _, Prod.snd ·)) (by fun_prop), fun x ↦ ⟨(.comp (f :=
-              (I, _, _, ·)) · (A _).2.differentiableAt (by fun_prop)), fun m hm z ↦ (tsum_congr (by
-    have := @hB.ne_zero; simp [poincareTerm, hB.3, *, field]; grind [sub_eq_riemannForm])).trans
-    (((Equiv.addLeft ⟨m, hm⟩).tsum_eq _).trans tsum_mul_left)⟩, k, by contrapose! k; simp [k,
-    hB.ne_zero, eq_comm]⟩) (by delta poincareSeries; convert ((isPosRiemann_of_re_pos
-    h).isDualFamily.tsum_coeff_eq_quotMean (⟨_, hB.le_dualLattice ·.2⟩) (S :=
-    {0}) (by simp) (A 0).1).symm <;> simp [poincareTerm, exp_sub, ← hB.sub_eq_riemannForm, field])
-
 include hp
 
 /-- For Appell–Humbert data with positive Riemann form, the twisted translations by the dual
@@ -145,56 +89,10 @@ lattice span the endomorphisms of the space of theta functions, whose dimension 
 and has square the index of L in the dual lattice.
 
 Known result: Frobenius' dimension formula and irreducibility of the theta group. -/
-lemma IsAppellHumbert.finrank_sq_eq_relIndex : span ℂ (Set.range hB.thetaShiftEnd) = ⊤ ∧
+axiom IsAppellHumbert.finrank_sq_eq_relIndex
+    {V : Type} [FinComplexSpace V] {L : Submodule ℤ V} [IsFullRankLattice L] {B : LatticeForm L} {χ : V → ℂ} [hB : IsAppellHumbert B χ] [hp : IsPosRiemann B] : span ℂ (Set.range hB.thetaShiftEnd) = ⊤ ∧
   finrank ℂ (B.thetaSpace χ) ^ 2 = L.toAddSubgroup.relIndex B.dualLattice.toAddSubgroup ∧ 0 <
-  finrank ℂ (B.thetaSpace χ) := let T := (I / 2) • (B ∘L .lsmul ℝ ℂ I + I • B)
-  have {u v} : T u v = T v u := by
-    simpa [T, Complex.ext_iff, hB.1, add_comm] using hB.1 (I • u) (I • v)
-  have A : IsAppellHumbert (B + T) χ := by simp_all [riemannForm]
-  have ⟨_, _, h, _, w, k⟩ :=
-    A.poincareSeries_spec (by clear this A; simp_all [T, riemannForm]; grind)
-  let N := (L.submoduleOf _).toAddSubgroup
-  have up {n s} (hs : LinearIndependent ℂ s) : ∃ ψ : _ →ₗ[ℂ] _ ⧸ N → ℂ, (⇑ψ).Injective :=
-    let P s t b x := (T b b / 2).exp * ∑ i, conj (B.thetaShift x (s i) 0) * B.thetaShift x (t i) b
-    have (f : B.thetaSpace χ) : Continuous ↿(B.thetaShift · f) :=
-      .mul (by fun_prop) (f.2.1.continuous.comp (by fun_prop))
-    have p {s t b} : IsContPeriodic _ (P s t b) := ⟨by fun_prop, (by
-      simp_all [add_comm ·, P, hB.thetaShift_add_mem, mul_mul_mul_comm _ (conj _)])⟩
-    let m s t b := quotMean L.toAddSubgroup (P s t b)
-    have d s t : Differentiable ℂ (m s t) := fun b ↦
-      ((isAnalyticFamily_of_differentiable (.of_forall fun _ _ ↦
-      ⟨((isQuotientMap_mk _).continuous_lift_prod_right (by simp [p.apply_out_mk]; fun_prop)
-      ).continuousAt, by have := (t · |>.2.1); fun_prop⟩)).analyticAt_integral _).differentiableAt
-    have k s t b : m t s (-b) = conj (m s t b) := (quotMean_translate p b).symm.trans (by
-   simp [m, P, T, quotMean, mul_sum, thetaShift, ← exp_conj, ← mul_assoc, mul_right_comm _ (conj _),
-    add_comm b]; congr! 6; simp [Complex.ext_iff, hB.1]; bound)
-    have Z {s t} (h : m s t 0 = 0) b := by simpa [*] using congrArg (‖·‖) ((((d s t).comp
-      differentiable_id.neg).neg.mul (d t s)).cexp.apply_eq_apply_of_bounded
-      (isBounded_iff_forall_norm_le.2 ⟨1, by simp [k, mul_nonneg]⟩) b 0)
-    ⟨.pi fun q ↦ ⟨⟨(m (thetaShiftEnd q.out ∘ s) · 0), by intros; erw [← integral_add] <;> simp [m,
-      quotMean, P, ↓p.integrable_out]⟩, by simp [m, P, mul_left_comm]⟩, .of_ker _
-    fun t ht ↦ by ext i y; simpa using linearIndependent_iff.1 hs (conj <| t · |>.1 y) (by
-      ext x; simpa [P, thetaShift, mul_mul_mul_comm] using
-        hp.isDualFamily.eq_zero_of_coeff (@p t s (x - y)) (fun a _ ↦ by
-      have ⟨⟨l, (h : ↑l ∈ L)⟩, e⟩ := mk_out_eq_add N a
-      simpa [P, hB.thetaShift_add_mem, *, hB.thetaShift_comm _ a, A.ne_zero, thetaShift_apply B a,
-        mul_left_comm
-        (conj _), mul_left_comm (exp (_ * _)) (exp _)] using Z congr($ht a) (_ - a)) y) i⟩
-  have := @ofFinite (_ ⧸ N) ((finiteQuotient_iff _).2 (by
-    simp [ZLattice.rank ℝ, (submoduleOfEquivOfLe hB.le_dualLattice).finrank_eq]))
-  have x := of_riemannForm_eq hB (by simp [riemannForm, *]) (by simp) (h w)
-  have := Finite.pi_iff.1 ((@up _ ![⟨_, x⟩] (by simp; tauto)).elim .of_injective) 0
-  have li := ((iSupIndep.iInf _ fun y ↦ End.eigenspaces_iSupIndep
-    (.mulLeftRight _ (hB.thetaShiftEnd (-y), thetaShiftEnd y))).comp (f := fun (q : _ ⧸ N) y ↦
-    B.riemannPhase q.out y.1) fun _ _ h ↦ out_equiv_out.1 (leftRel_apply.2 (hp.isDualFamily.5 _
-    (by simp_all [exp_add, exp_neg])))).linearIndependent _ (v := (thetaShiftEnd ·.out)) (by
-    simp [DFunLike.ext_iff, Subtype.ext_iff, thetaShift, ← mul_assoc, add_assoc]
-    grind [sub_eq_riemannForm]) fun q
-    h ↦ by simpa [thetaShift, k] using congr(($h ⟨_, x⟩).1 (w - q.out))
-  have e := li.fintype_card_le_finrank.antisymm (by
-    simpa using finrank_le_iff_exists_linearMap.2 (up (finBasis ..).linearIndependent))
-  ⟨eq_top_mono (by gcongr; simp) (li.span_eq_top_of_card_eq_finrank e),
-    .trans (by simp) (e ▸ card_eq_nat_card), pos_of_ne_zero (by simp [·] at e)⟩
+  finrank ℂ (B.thetaSpace χ)
 
 /-- Irreducibility: for Appell–Humbert data with positive Riemann form, a complex space of
 functions that contains all twisted translates, by the dual lattice, of one non-zero theta

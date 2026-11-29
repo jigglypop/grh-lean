@@ -93,10 +93,6 @@ lemma _root_.Lift.smul_mem_amaxImage : ∀ y ∈ amaxImage, m • y ∈ amaxImag
 /-- The structure ring homomorphism from A_inf to B^+. -/
 noncomputable abbrev ainfToBPlus := algebraMap Ainf BPlus
 
-lemma theta_z_dvd_p : theta c.z ∣ p := by grw [c.dvd_iff_coe_dvd.1 c.z_dvd_E_sub_p]; simp [theta_E]
-
-lemma theta_z_ne_zero : theta c.z ≠ 0 := ne_zero_of_dvd_ne_zero out c.theta_z_dvd_p
-
 /-- The S-subalgebra S_B of those y in B^+ whose multiplication commutes with every S-linear
 endomorphism of B^+ that maps the image of A into itself. -/
 noncomputable def bicommutant :=
@@ -216,26 +212,7 @@ lemma eventually_exists_pow_mul_eq_add_z_mul (hy : y ∈ c.bicommutant) : ∀ᶠ
   (c.exists_z_dvd_sub_const s).imp fun _ ⟨r, h⟩ ↦ ⟨_, add_mem (ainfToBPlus_mem_bicommutant r) hx, by
     simpa [extendedCoord_oneIndex_eq_self, hy, h, mul_add, add_assoc, ← hb, mul_left_comm] using e⟩
 
-/-- If g in G_p fixes the image of Λ in A_inf pointwise and y lies in S_B, then z divides gy − y
-in B^+. -/
-lemma z_dvd_sub {g} (h : FixesLambda c.f g) (hy : y ∈ c.bicommutant) :
-  ainfToBPlus c.z ∣ g • y - y := by
-  obtain ⟨⟨_, _, _, _, f⟩, _, e⟩ := (c.eventually_exists_pow_mul_eq_add_z_mul
-    hy).exists, show c.z.1 ∣ g • c.z by erw [z_eq_teichmuller, smul_teichmuller]; simp [map_dvd,
-    untilt_dvd_iff.1, OC.dvd_iff_norm_le, untilt_frobGal_smul]
-  simpa [← mul_sub, h, e] using congr(ainfToBPlus c.z ∣ g • $f - $f)
-
 lemma eq_zero_of_z_pow_dvd (h : ∀ n, ainfToBPlus c.z ^ n ∣ y) : y = 0 := c.7.rec fun a e ↦
   BPlus.eq_zero_of_forall_pow_dvd a (by
   simp_all (maxDischargeDepth := 4) [← e, add_mul, ← pow_mul, mul_pow, IsUnit.map, z])
 
-/-- For a chart and a in A_inf: if z divides E^k a in B^+, then z divides a in A_inf. -/
-lemma z_dvd_of_dvd_E_pow_mul {k a} (h : ainfToBPlus c.z ∣ ainfToBPlus (c.E ^ k * a)) : ↑c.z ∣ a :=
-  dvd_of_mem_of_constantCoeff_dvd
-  (I := (span {ainfToBPlus c.z}).comap ainfToBPlus) (by simp) (by simp) (fun _ h ↦
-  mem_span_pair_iff.1 (by simpa [image_pair, -smul_def] using
-  c.adicBasis.mem_of_coord le_rfl fun i ↦ Submodule.smul_mem_smul (((pow_one _).trans
-  (c.seriesEquiv.isLocalRing.eq_maximalIdeal inferInstance)).ge fun u ↦ one_ne_zero
-  (c.eq_zero_of_z_pow_dvd (by simp [isUnit_of_dvd_unit ((mem_span_singleton.1 h).imp' _ fun _ e ↦ by
-  simpa using! congr(c.extendedCoord i $e)) (u.map (algebraMap ..))]))) ⟨⟩)) a (by induction k <;>
-                             simp_all [pow_succ', E, add_mul, dvd_add_right, Dvd.dvd.mul_right])

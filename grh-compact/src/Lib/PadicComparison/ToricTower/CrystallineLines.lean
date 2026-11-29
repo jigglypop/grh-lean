@@ -34,5 +34,4 @@ variable {p : ℕ} [ThePrime p] {R} [CommRing R] {D} [CommRing D] [IsDomain D]
 
 instance {n} : NeZero n ! := ⟨by grind⟩
 
-attribute [local simp] Algebra.smul_def floor_add_natCast floor_le lt_floor_add_one mu
 

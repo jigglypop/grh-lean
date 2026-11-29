@@ -232,9 +232,6 @@ lemma exists_levi_mul_radicalElt_eq : ∃ a b', D.levi (a, 1) * D.radicalElt c b
   use ⟨1 + 1, toAdele (2⁻¹ : E) • 1, ?_, ?_⟩, toAdele (3⁻¹ : E) • b, ext_mat ?_ <;>
   simp [-coe_units_inv] <;> match_scalars <;> norm_num [mul_two, ← map_add, ← map_mul] <;> ring_nf
 
-lemma radicalElt_zero_mul b' : D.radicalElt 0 b * D.radicalElt c b' =
-  D.radicalElt c (b + b') := by simp
-
 /-- If g in G satisfies gk = ka for some adelic p×p matrix a, then g is a unipotent element
 `Space.Splitting.radicalElt` times an element of the Levi subgroup `Space.Splitting.levi`. -/
 lemma exists_eq_radicalElt_mul_levi (hk : D.ActsOnFrame g a) : ∃ c b t g₀,

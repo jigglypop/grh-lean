@@ -57,12 +57,6 @@ lemma genIndex_det_conj_of_isIntMatrix [IsTopologicalRing A] [LocallyCompactSpac
   genIndex_det_eq_one, ad.exists_topology, isPrimitiveMatrix_iff.1 ⟨hx.mul hx.isInt_conjTranspose,
   _, hy.isInt_conjTranspose.mul hy, by grind [l.one_mul, conjTranspose_one]⟩]
 
-lemma exists_isPrimitiveMatrix_mul_fromBlocks (m : Matrix π (σ ⊕ τ) A) : HasLeftInv m → ∃ᵉ
-  (a : GL σ A) (e : GL τ A) (z), IsPrimitiveMatrix R (m * fromBlocks a.1 z 0 e.1) :=
-  (have ⟨b, _, h⟩ := ad.isValuationPair.exists_isPrimitiveMatrix_mul · (0 ⊕ᵥ 1)
-  have e := (by aesop : toBlocks₂₁ _ = 0) ▸ b.1.fromBlocks_toBlocks
-  (isUnit_fromBlocks_zero₂₁'.1 ⟨b, e.symm⟩).elim (⟨·.unit, ·.unit, _, e ▸ h⟩))
-
 /-- For an adelic pair R ⊂ A and a left invertible matrix m over A, there is an invertible a
 whose columns span {y | my integral} over R, with ma primitive over R. -/
 lemma exists_preimageLattice_eq_colLattice (h : HasLeftInv m) : ∃ a : GL σ A, preimageLattice R m =

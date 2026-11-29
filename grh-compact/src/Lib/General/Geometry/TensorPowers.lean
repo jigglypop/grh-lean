@@ -30,35 +30,6 @@ lemma LineBundle.IsProjEmbedding.mul {N b} : L.IsProjEmbedding s → @IsProjEmbe
   (L.mul (N.pull s)).IsProjEmbedding (s ≫ b)
   | ⟨l, _, H⟩, ⟨k, _, G⟩ => ⟨l.mul (k.pull _), {}, by simp_all; grind [→ transition_self]⟩
 
-/-- If L, with finitely many coordinates ι, is a projective embedding for s: X → S, then L is
-the pull-back of O(1), cover and transition functions included, along a closed immersion of
-X into ℙ^ι × S over S. -/
-lemma LineBundle.IsProjEmbedding.exists_isClosedImmersion [Finite ι] (h : L.IsProjEmbedding s) :
-    ∃ j, IsClosedImmersion j ∧ j ≫ Limits.prod.snd = s ∧
-  ((hyperplaneBundle ι).pull Limits.prod.fst).pull j = L := (h.1.exists_hom_projSpace s).imp fun j
-  a ↦ ⟨(IsClosedImmersion.iff_isProper_and_mono _).2 ⟨@.of_comp _ _ _ _ _ (a.1 ▸ h.2.1)
-  isProjEmbedding_projSpace.2.1.1, ⟨by intros; apply h.ext <;> grind [=_ pull_comp]⟩⟩, a⟩
-
-/-- If L embeds X in projective space over Spec R, then each U_i is affine and the chart map
-R[X_j] → Γ(X, U_i), X_j ↦ g_ij (the transition function), is surjective. -/
-lemma LineBundle.IsProjEmbedding.exists_affine_chart [Finite ι] {R s} (h :
-  @IsProjEmbedding X (Spec R) ι L s) i : ∃ u : IsAffineOpen _, ∃ φ : MvPolynomial ι R →+* Γ(X,
-  L.opens i), Surjective φ ∧ specMap (φ.comp C) = u.fromSpec ≫ s ∧ ∀ {A t}, LandsIn t (L.opens i) →
-  ∀ P, ofSection (φ P) A t = eval₂Hom (Spec.preimage (t ≫ s)).hom (L.transition i · A t) P := by
-  obtain ⟨⟨f, _, _, e⟩, W⟩ := h.exists_isClosedImmersion, @(isAffineOpen_chart i).preimage _ _ _ _
-    (MorphismProperty.of_isPullback (.flip (.of_hasBinaryProduct' _ (Spec R))) inferInstance)
-  refine have u := e ▸ W.preimage f; have I := by simpa using landsIn_fromSpec u (𝟙 _)
-      ⟨u, eval₂Hom (Spec.preimage (u.fromSpec ≫ s)).hom (L.transition i · _ u.fromSpec), ?_, by
-        simp [specMap], (map_evalSection_fromSpec u · ▸ by simp [(h.1.1 ..).1 _, I, hom_eval₂])⟩
-  obtain ⟨⟨⟩, t, _, k⟩ := e,
-    @exists_isHomogCoords (Spec R) _ ⟨_⟩ i (update .X i 1) (specMap C) (by simp)
-  use have T := (k i).1.2 (by simp); (f.app_surjective _ W).forall.2 fun s ↦ ⟨_,
-      (isRegularOn_ofSection s (ofHom (eval₂Hom ..)) t T).symm.trans
-      ((congrArg _ (?_ : _ = _ ≫ f)).trans (ofSection_map_fromSpec u _ (𝟙 _)))⟩
-  refine isProjEmbedding_projSpace.2.2 ⟨T.comp _,
-    I, ?_⟩ ?_ <;> simp_all [↓((isLinearSystem_hyperplaneBundle.pull _).1 ..).1 _, ↓k i,
-    ← Spec.map_comp, ← ofHom_comp, update, apply_ite, transition_self]
-
 attribute [local simp] IsRegularOn LineBundle.transition_self landsIn_iInf
 
 /-- The tensor product of the N_a over a in s (by default all a), on the common refinement of

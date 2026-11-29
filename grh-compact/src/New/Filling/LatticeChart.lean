@@ -71,8 +71,3 @@ lemma reduction_inclHFin_eq_one_iff h i w : S.reduction ⟨_, h⟩ i w = 1 ↔
   erw [S.forall_inclHFin_sub_one_iff fun x ↦ Valued.v (x w) < 1] <;> simp [S.chosenPlaces_q i,
     (N_split ..).resolve_right, v_inv, apply_ite, ite_apply, -Matrix.one_apply]; tauto
 
-lemma classSum_eq_sum f : classSum stdRatPoints S.columnLevel f = (∑ c : S.Classes,
-  f c.out : ℝ) := by simp [classSum, aut_columnLevel, ← finsum_eq_sum_of_fintype]; rfl
-
-lemma card_resField_eq_levelPrime i (w : S.chosenPlaces i) : .card (ResField w.1) =
-  S.levelPrime i := by grind [card_ResField, chosenPlaces_q]

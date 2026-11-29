@@ -70,9 +70,6 @@ lemma classAut_columnLevel_eq_bot : ∀ g, classAut stdRatPoints (D.columnLevel 
 `Data.columnLevel` of stage 0. -/
 abbrev Column := levelSpace (algFormRep D.κ (D.lastEntry 0)) (D.columnLevel 0)
 
-/-- The space of smooth algebraic forms on X_j of weight (κ, e_j), with e_j = `Data.lastEntry` j. -/
-abbrev Stage := AlgForm (D.X j) D.κ (D.lastEntry j)
-
 /-- The branching exponent n_τ: the sum over heights 1 ≤ h < 𝗇_m of κ_τ(h) − `Data.keptColumns` h,
 plus the determinant exponent `Data.lastEntry` at stage m. -/
 def branchExp τ :=

@@ -90,13 +90,6 @@ structure Data.IsFullMark extends D.IsMarked Λ where
 abbrev Data.integralColumns :=
   (integralFormsAt D.Column 1).comap (D.Column.subtype.restrictScalars _)
 
-/-- The even places for Λ: the infinite places σ of E whose induced prime `Data.inducedPlace` σ lies
-in Λ. -/
-abbrev Data.evenPlaces : Finset D.Φ := {σ | inducedPlace σ ∈ Λ}
-
-/-- The number A_l = a · #{tops inducing the prime l at ι}. -/
-def Data.markExponent l := D.a * #{τ ∈ D.tops | inducedPlace τ = l}
-
 /-- The number of columns at τ of height below n_{j+1} and different from 1: the sum of κ_τ(h)
 over h < n_{j+1}, h ≠ 1. -/
 def Data.lowColumns j τ := ∑ h ∈ range (D.n (j + 1)), ite (h = 1) 0 (D.κ τ h)

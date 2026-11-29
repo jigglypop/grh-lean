@@ -170,9 +170,6 @@ lemma lintegral_floorMeasure_mul_right (hS : GT l ≤ S) (hi : (unitriGroup (l +
     (measurePreserving_mulVec_orbitPoint ⟨l, h⟩ (inv_mem a)).lintegral_comp m
   repeat simp_all [← lintegral_mconv_dirac, measureH_spec, floorGroup_eq_bot]
 
-lemma ae_stackMeasure_mem : ∀ᵐ x ∂F.stackMeasure l i, x ∈ GT l :=
-  ae_descConv_mem (ae_mem_mconv (eventually_and.1 ae_mem_floorUnipotent).1 ae_floorMeasure_mem)
-
 /-- If l + i = ϱ + 2, the convolution (η_{ϱ+1}∗θ_{ϱ+1}) ∗ ⋯ ∗ (η_l∗θ_l) of i factors is
 invariant under right translation by every s in H_l. -/
 lemma stackMeasure_mconv_dirac (h : l + i = 𝔰.ϱ + 2) (hs : s ∈ GT l) :
@@ -204,32 +201,6 @@ lemma stackMeasure_ne_zero : F.stackMeasure l i ≠ 0 := measure_univ_pos.1 (by
     using congr($((F.measurePreserving_orbitPoint ⟨l, e⟩).2) = 0)])
 
 variable [F.groupMeasure.IsHaarMeasure]
-
-/-- Let 𝖬 = ρ ∗ ν be a Haar measure, with ρ carried by the subgroup S, right S-invariant and
-commuting with the unit mass at s. Then ∫ Φ(sg) dν(g) = ∫ Φ dν for measurable left
-S-invariant Φ ≥ 0. -/
-lemma lintegral_mul_left_eq_of_factor (e : F.groupMeasure = ρ ∗ₘ ν) (a : ∀ᵐ y ∂ρ, y ∈ S) (r :
-  ∀ s ∈ S, ρ ∗ₘ dirac s = ρ) (c : dirac s ∗ₘ ρ = ρ ∗ₘ dirac s) (m : Measurable Φ) (i :
-  S.FixesLeft Φ) : ∫⁻ g, Φ (s * g) ∂ν = lintegral ν Φ := by
-  have ⟨f, f0, _, f1⟩ := exists_pos_lintegral_lt_of_sigmaFinite F.groupMeasure top_ne_zero
-  have E ν [SFinite ν] (e : F.groupMeasure = ρ ∗ₘ ν) : ∫⁻ x,
-    Φ x / (∫⁻ y, f (y * x) ∂ρ) * f x ∂F.groupMeasure = lintegral ν Φ := by
-    rw [e, lintegral_mconv_symm] at f1 ⊢
-    rw [lintegral_congr_of_ae_imp (ae_lt_top _ f1.ne)]; intro g k
-    rw [lintegral_congr_of_ae_imp a, lintegral_const_mul,
-      ENNReal.div_mul_cancel (stackMeasure_ne_zero ∘ e.trans ∘ by
-      simp +contextual (disch := fun_prop) [EventuallyEq, (f0 _).ne']) k.ne]
-    repeat first | fun_prop | simp_all [← mul_assoc, i _, ← lintegral_mconv_dirac (f <| · * g)]
-  rw [← lintegral_dirac_mconv]
-  grind [_=_ mconv_assoc, dirac_mconv, map_mul_left_eq_self F.groupMeasure]
-
-/-- Let 𝖬 be a Haar measure, j ≤ ϱ+2, and w_p the Weyl element of length j. For measurable left
-H_j-invariant Φ ≥ 0, ∫ Φ(w_p⁻¹g) d𝗆_j(g) = ∫ Φ(g) d𝗆_j(g). -/
-lemma lintegral_stackMeasure_mul_left p (hΦ : Measurable Φ) (hi : (GT j).FixesLeft Φ) (hj : j ≤
-  𝔰.ϱ + 2 := by lia) : ∫⁻ g, Φ ((weylElem j p)⁻¹ * g) ∂F.stackMeasure 0 j = ∫⁻ g,
-  Φ g ∂F.stackMeasure 0 j := by apply (lintegral_mul_left_eq_of_factor (Nat.add_sub_of_le hj ▸
-  descConv_add ..) ae_stackMeasure_mem _ (mconv_comm_of_ae (ae_stackMeasure_mem.mono
-  _)).symm) <;> simp_all [stackMeasure_mconv_dirac, commute_weylElem, Commute.eq]
 
 variable (F) (j : ℕ) (k : T.G → T.G → ℂ) (w x g y : T.G) (K : ℝ≥0∞)
 

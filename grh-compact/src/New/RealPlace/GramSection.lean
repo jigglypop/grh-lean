@@ -57,24 +57,3 @@ lemma coe_gramSection : (gramSection Z).1.1 = sectionMatrix Z := ite_eq_left h
 lemma gramSection_eventuallyEq : (gramSection ·|>.1.1) =ᶠ[nhds Z] sectionMatrix :=
   .mono (isOpen_openCell.mem_nhds h) (@coe_gramSection _)
 
-/-- For Z in Ω, the element γ_Z of G₁ has frame matrix Z(γ_Z) = Z. -/
-lemma realFrameGram_gramSection : realFrameGram (gramSection Z) =
-  Z := by simpa [coe_gramSection h] using frameCols_gram_sectionMatrix (Z := Z)
-
-/-- If γ ∈ G₁ has Z(γ) in Ω, then γ = u h γ_{Z(γ)} h' u' with u, u' in the frame-fixing
-unipotent group U⁰ and h, h' in the image of U(κ). -/
-lemma exists_eq_mul_gramSection_mul {γ} (y : realFrameGram γ = Z) :
-    ∃ q k r l, γ = unipotentOf q * embedH k * gramSection Z * (unipotentOf r * embedH l)⁻¹ := by
-  have A {s} (z : realFrameGram s = Z) : (framePair s)ᴴ * 𝔰.J₁ * framePair s =
-    fromBlocks (diagLast 0 - 1) Z Zᴴ
-    (diagLast 0 - 1) := by simpa [← z] using congr(submatrix $(s.2) 𝔰.besselFrame 𝔰.besselFrame)
-  have B {s} z := HasLeftInv.of_isUnit_gram (isUnit_of_mul_isUnit_right (x := fromBlocks 0 Zᴴ⁻¹
-    Z⁻¹ 0) (by rw [@A s z]; simp [h.1]; rw [det_of_isUpperTriangular] <;> simp [BlockTriangular,
-    conj_mul', ← conjTranspose_nonsing_inv] <;> norm_cast <;> grind [cornerDefect_pos h,
-    cornerDefect, invCorner]))
-  obtain ⟨g, e⟩ := witt ⟨I, by simp⟩ isHermitian isUnit (B y) (B (realFrameGram_gramSection h)) (A
-    (realFrameGram_gramSection h) ▸ A y)
-  simp [fromCols_ext_iff, ← mul_inclMatrix, -inclMatrix, -ext_iff] at e
-  obtain ⟨⟨q, k, a⟩, p, l, b⟩ := exists_embedH_eq_of_fix_frameCols e.1,
-    @exists_embedH_eq_of_fix_frameCols _ ((gramSection Z)⁻¹ * g * γ) (by simp [e, -inclMatrix])
-  use q, k⁻¹, p, l⁻¹, by simp_rw [map_inv, ← a, ← b]; group

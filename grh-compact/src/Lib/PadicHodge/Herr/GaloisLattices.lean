@@ -67,29 +67,7 @@ def Pairing.CupBounds [TopologicalSpace Γ] (a c : Γ → _) :=
 attribute [-simp] nsmul_eq_mul
 attribute [local simp] Pairing.CupBounds extensionRep Units.smul_def
 
-/-- The O-module L^{⊥𝒬} of functions c: Γ → L whose cup product with every a in Z_f(Y) bounds
-(`Lift.Pairing.CupBounds`), for all Y in 𝒬, m and pairings `Lift.Pairing` of Y and L. -/
-def cupOrthogonal [TopologicalSpace Γ] (𝒬 : GalLattice O Γ → Prop) L :=
-  Submodule.mk ⟨⟨{c | ∀ Y (P : Pairing Y L), 𝒬 Y → ∀ a ∈ crysCocycles Y.ρ,
-  P.CupBounds a c}, by simp_all [← Pi.add_def, add_mem]⟩, by simp [← Pi.zero_def]⟩ fun (o : O) ↦
-  (fun _ ↦ by simpa [Pairing.modPairing] using · · · · _ ∘ smul_mem _ o)
-
 instance : Free ℤ_[p] L := .trans (S := O)
-
-/-- The O-valued pairing ((λ, o), t) ↦ (p^m λ + oψ)(t) of Y ⊗ L with the extension of O by (Y ⊗
-L)^∨(1) along the cocycle c of P. -/
-def Pairing.thirdPairing := LinearMap.coprod (p ^ P.m • .id) (.toSpanSingleton O _ P.integralForm)
-
-/-- The O-valued pairing β of Y ⊗ L with the extension of O by (Y ⊗ L)^∨(1) attached to P is
-equivariant into the Tate twist: β(gx, gt) = χ(j(g))·β(x, t) for g in Γ, with χ the
-cyclotomic character. -/
-lemma Pairing.thirdPairing_equivariant g x t : P.thirdPairing (extensionRep (.toSpanSingleton _ _
-  P.thirdClass) g x) (ρ _ g t) = χ g • P.thirdPairing x t := by simp [thirdPairing,
-  smul_comm (p ^ _), P.pow_smul_thirdClass, -Representation.tprod_apply, smul_sub]; abel
-
-lemma Pairing.modPairing_rho g y l : P.modPairing (Y.ρ g y) (L.ρ g l) =
-  χ g • P.modPairing y l := by simpa [thirdPairing, nsmul_quot_eq_zero] using!
-  congr((P.toZp $(P.thirdPairing_equivariant g (0, 1) (y ⊗ₜ l)) : QuotSpan (p ^ P.m : ℤ_[p])))
 
 variable [Module.Finite ℤ_[p] O] [IsDomain O] {F K U K' U'} (h : InClass F K U Y) (h' :
   InClass F K' U' L)

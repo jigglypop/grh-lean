@@ -53,11 +53,6 @@ lemma of_eq_isOfFinOrder_smul : (∀ x ∈ A, ∃ ζ : ℂ, IsOfFinOrder ζ ∧ 
     IsAdmissibleComb v' A' n d p B z :=
   (h.bind 1 1 ·) ∘ by grind [smul_of_eq_zero_or_isOfFinOrder, single]
 
-lemma map_bilinear {W} [AddCommGroup W] [Module ℂ W] (b : Z →ₗ[ℂ] Z' →ₗ[ℂ] W) (g :
-  IsAdmissibleComb v' A' n d' p B'
-  z') : IsAdmissibleComb (fun x ↦ b (v x.1) (v' x.2)) (A ×ˢ A') n (d * d') p (B * |B'|) (b z z') :=
-  (h.map (b.flip _)).bind d' B' fun _ a ↦ (g.map _).bind 1 1 fun _ ↦ (single (_, _) ⟨a, ·⟩)
-
 /-- Let z be a combination (`IsAdmissibleComb`) of the v x, x ∈ A, with coefficients integral
 away from n up to the denominator d; l a prime not dividing n, ι : ℂ → ℂ_l. Then dz lies in
 every module over ι⁻¹(𝒪_{ℂ_l}) containing all v x. -/
@@ -68,16 +63,3 @@ lemma smul_mem {l} [Fact l.Prime] [PadicPlace l] (hq : l.Coprime n) {M : Submodu
 
 omit h
 
-lemma pure {α F : ℕ → _} [∀ j, AddGroup (α j)] [∀ j, AddCommGroup (F j)] [∀ j, Module ℂ (F j)] {v :
-  ∀ i, α (2 * i) × α (2 * i + 1) → F i} {A : ∀ _, AddSubgroup _} {f} d B m :
-  (∀ i < m, IsAdmissibleComb (v i) (A _ ×ˢ A _) n d p B (f i)) → IsAdmissibleComb (fun y : ∀ _, _ ↦
-  TensorChain.pure (v · (y _, y _)) m) {y | ∀ j, y j ∈ A j} n (d ^ m) p (|B| ^ m) (TensorChain.pure
-  f m) := m.rec (single 0 ∘ by simp) fun m i h ↦ ((i (by grind)).map_bilinear (TensorProduct.mk
-  ..).flip (h m .refl)).of_eq_isOfFinOrder_smul fun (s, t, u) _ ↦ ⟨1, .one, update (update s _ t) _
-  u, by grind [SetLike.mem_coe], congr($(by simp) ⊗ₜ $(TensorChain.pure_congr (by grind)))⟩
-
-lemma normUnit_smul {C : ℂ} a (hd : d ≠ 0) : IsAdmissibleComb (C • v ·) A n d p B z →
-  IsAdmissibleComb v A n 1 p (d * B) ((normUnit (a * C / d)).1 • a • z) := by
-  rintro ⟨r, ⟨⟩, ⟨⟩⟩; convert smul_of_eq_zero_or_isOfFinOrder (ζ := normalize (a * C / d)) ⟨d • r,
-    _, rfl⟩ _ using 1 <;> simp_all
-    [sum_smul_index', ← mul_sum, hd.pos, or_iff_not_imp_left, normalize]; field_simp

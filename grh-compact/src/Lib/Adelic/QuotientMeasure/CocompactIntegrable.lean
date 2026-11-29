@@ -164,24 +164,5 @@ lemma integral_quotMeasure_eq_zero_of_mean (hi : Γ.FixesLeft F) (hF :
       k.norm.integral_eq, NNReal.smul_def, (Integrable.of_integral_ne_zero n).smul_measure_nnreal] |
       rw [integral_integral_swap] | simp_all [← h, ← integral_smul a, ← coe_nnreal_smul, mul_assoc]
 
-/-- Let Γ be a discrete subgroup of G, μ left invariant, F continuous and left Γ-invariant. If
-F(uy) = cF(y) for all y, for some u in G and c with |c| = 1, c ≠ 1, then ∫_{Γ\G} F dμ = 0. -/
-lemma integral_quotMeasure_eq_zero_of_twist (hi : Γ.FixesLeft F) (hF :
-  Continuous F) {u} {c : ℂ} (hc : ‖c‖ = 1) (hc' : c ≠ 1) (hu : ∀ y, F (u * y) = c • F y)
-  : (Γ.qms μ)[F] = 0 := let ψ s y := dist (F (s * u * y)) (c • F (s * y))
-  let S := (stabilizer Gᵈᵐᵃ ψ).unop.copy ((ψ <| · * ·) ⁻¹' _) rfl
-  have : @IsClosed G _ S := isClosed_singleton.preimage (by fun_prop)
-  let v : S := ⟨u, funext₂ (by grind [dist_smul₀])⟩
-  integral_quotMeasure_eq_zero_of_mean μ hi hF (fun _ _ ↦ funext₂ (by grind [mul_assoc])) (dirac u)
-    (a := c) (fun _ _ ↦ v) _ (fun _ _ ↦ isMulLeftInvariant_eq_smul ..) (fun _ ↦ by
-    simp_all [← hc]) (by simpa [ψ, v, *] using congrFun₂ ·.2 1)
-
 variable {H : Type*} [Group H] [TopologicalSpace H] [TopologicalSpace Λ] {Γ : Subgroup Λ}
 
-lemma integrable_of_cocompact (h : Γ.Cocpt) [MeasurableSpace Λ] [OpensMeasurableSpace Λ] {μ}
-  [@IsFiniteMeasure Λ ‹_› μ] {F : Λ → ℂ} (c : Continuous F) (i : Γ.FixesLeft F) : Integrable F μ :=
-  .of_bound (by fun_prop) _
-  (.of_forall ((h.choose_spec.1.image c.norm).bddAbove.some_mem <| by grind [h.choose_spec.2 ·]))
-
-lemma cocompact_prod {Δ : Subgroup H} : Γ.Cocpt → Δ.Cocpt → (Γ.prod Δ).Cocpt
-  | ⟨_, c⟩, ⟨_, d⟩ => ⟨_, c.1.prod d.1, by simp_all [Γ.mem_prod, and_and_and_comm]⟩

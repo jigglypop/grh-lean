@@ -12,10 +12,6 @@ Parabolic elements act on the zero term along an isotropic subspace; determinant
 of two Weil representations as one pair via adjoint; theta kernels multiply. -/
 seal Finset.univ Finset.sum Finset.prod
 
-lemma x_inv_mulVec_matToVec {E ι ι'} [Field E] [CMType E] [Fintype ι] [Fintype ι'] {ε ε'} {V :
-  Space E ι ε} {V' : Space E ι' ε'} w : (V.hom V').x⁻¹.1.mulVec (matToVec w) = V.homAtPoint V' w :=
-  kronecker_mulVec_eq_matToVec ..
-
 section
 
 open Matrix Kronecker Space Splitting Subtype WeilData MatMul
@@ -35,10 +31,6 @@ lemma pairWeil_homHeisOp [WeilData E] a b w f : pairWeil U _ a b (g, g₀) (homH
 
 lemma det_ratCoordMatrix g : (U.ratCoordMatrix g).det = g.det := det_units_conj ..
 
-lemma det_eq_one_of_hasDegreeGe_one (h : HasDegreeGe wt wt 1 (U.ratCoordMatrix g - 1)) :
-  g.det = 1 :=
-  Subtype.ext (det_ratCoordMatrix g ▸ det_eq_one_of_unitriangular (lev := -wt) (by simpa using h))
-
 lemma det_inclX (Y : Grading U N n₀ s) : (Y.inclX g).det =
   g.det := by ext1; rw [← det_ratCoordMatrix, Y.ratCoordMatrix_inclX]; simp
 
@@ -47,9 +39,6 @@ include hD
 lemma kAdelic_mul_submatrix (B : Matrix n m (𝔸 E)) (h : HasDegreeGe wt 0 1 B) : D.kAdelic *
   B.submatrix val id = U.x⁻¹.1 * B := by erw [Matrix.mul_assoc, hD, map_inclMatrix,
   ← (eq_inclMatrix_mul_iff (.subtype _)).2]; simp_all; bound
-
-lemma kAdelic_mulVec {y} (h : ∀ i, ¬0 < wt i → y i = 0) : D.kAdelic *ᵥ y ∘ val = ↑U.x⁻¹ *ᵥ y :=
-  congr(($(kAdelic_mul_submatrix D hD (replicateCol _ y) (by simp; bound)) · ()))
 
 lemma actsOnFrame_submatrix_ratCoordMatrix (h : ∀ i l, wt i < 1 → 0 < wt l → U.ratCoordMatrix g i
   l = 0) : D.ActsOnFrame g (submatrix (U.ratCoordMatrix g) val val) := by erw [ActsOnFrame,
@@ -152,7 +141,3 @@ lemma arrowTensor_map_liftWeilFin p q r : arrowTensor
   (.map (liftWeilFin a (p, q)) (liftWeilFin b (q, r)) t) = tripleWeil a b ((1, p), (1, q), 1, r)
   (arrowTensor t) := by induction t with simp_all [arrowProduct_twistedPairWeil, -arrowProduct]
 
-lemma theta_tripleWeil_rat_mul f : let F x := (V'.hom (flipSum V V'')).θ (tripleWeil a b x f); ∀ γ ∈
-    V.Γ, ∀ δ ∈ V'.Γ, ∀ g g' k, F (γ * g, δ * g', k) = F (g, g', k) := fun γ h@⟨_, e⟩ δ k@⟨_, d⟩ g g'
-  l ↦ by simpa [pairWeil, ← e, ← d, ← G.sum.map_mul] using (pairThetaKer _ _ 1 1).4 (γ' := .sum
-  (γ.neg, 1)) k (by simpa [↓sum_mem_Γ, mem_Gamma_iff_ratCoordMatrix] using h) g' (.sum (g.neg, l)) f

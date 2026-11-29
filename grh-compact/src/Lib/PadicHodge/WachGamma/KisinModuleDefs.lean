@@ -86,46 +86,6 @@ def smallPart m := Submodule.map (.toSpanSingleton _
 
 @[simp] lemma FrobGroup.snd_φ : snd φ = 1 := rfl
 
-lemma FrobGroup.phi_mul_comm n : Commute φ n := .prod (.all ..) (.one_left _)
-
-lemma smul_mem_smallPart {m} (g : Γ) {x} : x ∈ smallPart m → inr g • x ∈ smallPart m | ⟨a, h, e⟩ => e ▸ ⟨_,
-                           wittMaxIdeal.smul_of_tower_mem (χ g) (mem_wittMaxIdeal.2 (mem_wittMaxIdeal.1 h · ∘ .of_map
-                           (MulDistribMulAction.toMulEquiv ..) _)), by simpa [smul_distrib_smul] using! smul_tmul ..⟩
-
-/-- Let S be the image of W(𝔪^♭) in M=W(C^♭)⊗ℤ/p^m(1). Then p^m kills M, φ−1 is onto, φd−d∈S
-implies d∈ℤ/p^m(1)+S, S∩ℤ/p^m(1)=0; and for ρ trivial modulo p^m near 1, L: W(C^♭)⊗ρ→M
-linear and any v, L(hv−v)∈S for h near 1.
-
-Known result: Artin–Schreier–Witt resolution over the tilt. -/
-lemma TateTwist.smallPart_spec {m} {ρ : Rep ℤ_[p] Γ} (h : ∀ y, ∀ᶠ h in nearOne Γ, ∃ w, ρ.ρ h y - y =
-  p ^ m • w) (L : DiagTensor ρ →ₗ[WittCFlat] _) : let S := smallPart m
-  (∀ d, p ^ m • d = 0 ∧ (∃ e, d = φ • e - e) ∧ (φ • d - d ∈ S → ∃ k, d - .mk 1 k ∈ S))
-                  ∧ (∀ k, .mk 1 k ∈ S → k = 0) ∧ ∀ v, ∀ᶠ h in nearOne Γ, L (inr h • v - v) ∈ S := by
-  let : ∀ d, p ^ m • d = L 0 := diagTensor_induction (by simp [← map_nsmul, ↓nsmul_quot_eq_zero])
-  have s : (.mk · 1 : _ → type_of% (L 0)).Surjective := flip_mk_surjective _ mk_surjective
-  have M x : .mk x 1 ∈ smallPart m ↔ _ := exists_congr fun _ ↦ and_congr_right'
-    ((tensorQuotEquivQuotSMul ..).apply_eq_iff_eq.symm.trans (comm.trans SModEq.sub_mem))
-  simp_all [s.forall, s.exists, mk_surjective.forall, mk_surjective.exists, -map_sub, show ∀ c,
-    (.mk 1 (mk _ c) : type_of% (L 0)) = .mk _ 1 from includeRight.commutes, eq_zero_iff_dvd,
-    phi_smul_wittCFlat,
-    ← DiagTensor.mk.map_sub₂, mem_span_singleton, ← algebraMap_eq_smul_one, sub_eq_iff_eq_add]
-  use fun x ↦ ⟨(artin_schreier_witt 1 x).imp (by aesop), fun a _ ⟨w, _⟩ ↦ ?_⟩, fun _ _ ha h ↦ by
-    erw [mem_wittMaxIdeal, ← wittVector_map_algebraMap (R := OFlat), ← map_dvd_iff (equiv p).symm,
-      map_pow, map_natCast, ← sub_zero ((equiv p).symm _), pow_dvd_sub_iff_coeff_eq] at *
-    peel h
-    simpa using ha _ ∘ ((coe_inj ..).1 this).subst ∘ .map _, diagTensor_induction (fun x y ↦
-    (s (L (.mk 1 y))).rec fun d _ ↦
-    ((WittCFlat.eventually_smul_sub_mem x d m).comap _).mp ((h y).mono fun _ ⟨_, _⟩ ↦ by
-    erw [← M, DiagTensor.mk.map_smul₂]
-    simpa [*, ← map_smul, ← DiagTensor.mk.map_smul₂] using! (·)))
-    fun _ _ ↦ (·.mp <| ·.mono (by simp_all [add_sub_add_comm, add_mem]))
-  obtain ⟨⟨e, rfl⟩, w, rfl⟩ := a.exists_frobEnd_sub_xi_pow_mul_eq 0, artin_schreier_witt 1 w
-  obtain ⟨c⟩ := exists_algebraMap_eq_of_frobenius_eq (toWittResidue e) (by simp_all [wittMaxIdeal,
-    toWittResidue, frobEnd_eq_frobenius, WittVector.ext_iff])
-  peel exists_algebraMap_eq_of_frobenius_eq (x - (p ^ m * w + ↑(e - c)) : WittCFlat) (by
-    simp_all [← phi_smul_wittCFlat, frobGroup_phi_smul, smul_sub, sub_eq_iff_eq_add]; ring)
-  exact ⟨e - c, by simp_all [WittCFlat, wittMaxIdeal]⟩
-
 end
 
 open WittVector Submodule Set FrobGroup Module Fintype Algebra
@@ -138,11 +98,6 @@ instance : SMulCommClass ℤ_[p] Ainf WittCFlat := inferInstance
 M. -/
 def saturateBy (M : Submonoid R) (P : Submodule R X) := ((torsion' _ _ M).comap P.mkQ).copy
   {x | ∃ r ∈ M, r • x ∈ P} (by simp [← Quotient.mk_smul])
-
-lemma le_saturateBy {M x} (h : x ∈ Q) : x ∈ saturateBy M Q := ⟨1, by simpa⟩
-
-lemma mem_saturateBy_of_smul {M r s x} (d : r ∣ s) (h : s ∈ M) : r • x ∈ saturateBy M Q → x ∈
-  saturateBy M Q := fun ⟨a, _⟩ ↦ ⟨a * s, by grind [dvd_def, mul_smul, smul_comm, smul_mem, mul_mem]⟩
 
 @[elab_as_elim] lemma saturateBy_induction {ι x} {f : ι → R} {C : X → Prop} (hx : x ∈ saturateBy
   (.closure (range f)) Q) (h₀ : ∀ x ∈ Q, C x) (h₁ : ∀ a x, C (f a • x) → C x) : C x := by
@@ -230,23 +185,11 @@ in `Lift.KummerChart.JumpLattice.forms`. -/
 def kisinAinf := saturateBy (.powers tau) L.ainfLattice ⊓ ⟨⟨⟨{x | ∀ n, ∀ μ ∈ L.forms, μ (φ ^ (n + 1)
   • x) ∈ hodgeFil 0}, by aesop⟩, by simp⟩, by simp_all [frobGroup_smul_smul, smul_of_tower_mem]⟩
 
-/-- The invariant functionals μ (`Lift.KummerChart.JumpLattice.forms`) whose restriction to 1 ⊗ L
-comes from a Z_p-linear map of L into the crystalline period ring B. -/
-def crysForms := {μ ∈ L.forms | ∃ l : _ →ₗ[ℤ_[p]] Bcris, ∀ t, μ (.mk 1 t) = algebraMap _ _ (l t)}
-
 /-- For an A_inf-submodule Q of W(C^♭) ⊗ L, the S-submodule of x in Q with μ(x) in the field 𝒦₀
 (`Lift.KummerChart.valueField` 0) for every Γ'-equivariant form μ. -/
 def valueFieldPoints (Q : Submodule Ainf L.Ambient) : Submodule k.S L.Ambient := ⟨⟨⟨{x ∈ Q | ∀ μ ∈
   forms, μ x ∈ valueField 0}, by aesop⟩, by simp⟩, fun s _ ↦ .imp (smul_mem _ _) (by
   simpa [phiInvToBdR, smul_def'] using! mul_mem (phiInvToBdR_mem_valueField s) <| · · ·)⟩
-
-/-- The Kisin module of L: the S-module of the x in `Lift.KummerChart.JumpLattice.kisinAinf` on
-which all Γ'-equivariant forms take values in the field 𝒦₀ (`Lift.KummerChart.valueField`). -/
-abbrev kisinModule := valueFieldPoints L.kisinAinf
-
-/-- The A_inf-submodule φ^l(M) of W(C^♭) ⊗ L: the x with φ^{−l}x in M =
-`Lift.KummerChart.JumpLattice.kisinAinf`. -/
-def frobKisinAinf := L.kisinAinf.comap (semilinearAct (φ ^ l)⁻¹)
 
 /-- The module M = `Lift.KummerChart.JumpLattice.kisinAinf` with all φ^a E inverted: the x in W(C^♭)
 ⊗ L that some finite product of the φ^a E multiplies into M. -/
@@ -290,11 +233,6 @@ abbrev jumpMultiplicity := ∑ γ with γ O.ζ = ↑(theta (k.letterTeich i)), j
 /-- The x in W(C^♭) ⊗ L that some non-zero element of A_inf multiplies into the A_inf-span of 1
 ⊗ L. -/
 abbrev fracSpan := saturateBy (nonZeroDivisors _) L.ainfLattice
-
-/-- The least natural number a such that all Hodge–Tate jumps of L, as a Z_p-representation of
-Γ', lie in [−a, a]; it is 0 if there is none. -/
-def jumpBound :=
-  sInf {a : ℕ | ∀ u, jump ((overZp L.ρ).comp k.Γ'.subtype) (ofId ..) u ≠ 0 → -a ≤ u ∧ u ≤ a}
 
 /-- For an A_inf-linear μ: W(C^♭) ⊗ L → B_dR, the map μ ∘ φ^{−a}, semilinear along
 `Lift.phiInvToBdR` a: A_inf → B_dR, which is φ^{−a} followed by the structure map. -/

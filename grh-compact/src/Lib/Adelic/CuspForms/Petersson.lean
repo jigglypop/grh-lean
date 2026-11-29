@@ -102,16 +102,6 @@ lemma integral_comp_mul_right x (a : V.Γ.FixesLeft F) (c : Continuous F := by f
   (Integrable (F <| · * x) V.quotMeasure ↔ Integrable F V.quotMeasure) :=
   identDistrib_orbitMeasure_mul_right x (a _ ·.2) |> fun i ↦ ⟨i.integral_eq, i.integrable_iff⟩
 
-lemma inner_eq_petersson (y y' : V.Form e) : ⟪y, y'⟫_ℂ = V.petersson y y' := rfl
-
-lemma IsAutomorphic.petersson_comp_mul_right : V.IsAutomorphic F → V.IsAutomorphic F' → ∀ x,
-  V.petersson (F <| · * x) F' = V.petersson F (F' <| · * x⁻¹)
-  | {..}, {..}, x =>
-    .trans (by simp [petersson]) (integral_comp_mul_right x (by grind [mul_assoc])).1
-
-lemma inner_formRep k y y' : ⟪V.formRep e k y, V.formRep e k y'⟫_ℂ = ⟪y, y'⟫_ℂ :=
-  by simpa [-Prod.inv_mk] using! y.2.petersson_comp_mul_right (y'.2.comp_mul_right k).1 k
-
 @[simp] lemma conj_petersson : conj (V.petersson F F') = V.petersson F' F := by simp [petersson,
   mul_comm]
 
@@ -130,21 +120,3 @@ lemma IsForm.realConv_translate x g : ∫ z, e z * F (g * (z, 1) * (x, 1)) = con
 
 include h'
 
-/-- For a cusp kernel e on G_∞, forms F, F' of type e and x ∈ G_∞, the Petersson product of F
-with the right translate F'(· x) is conj(e(x))/e(1) times ⟨F, F'⟩. -/
-lemma IsForm.petersson_real_translate x :
-  V.petersson F (F' <| · * (x, 1)) = conj (e x) / e 1 * V.petersson F F' := by
-  have t := h'.isBoundedMeasurable.comp (· * (x, 1))
-  nth_rw 1 [← conj_petersson, ← h.3, petersson_realConv_right, ← integral_inv_eq_self] <;>
-    simp [he.apply_inv, h.petersson_comp_mul_right, h'.1.comp_mul_right,
-    ← petersson_realConv_right t, he.1.2, h.isBoundedMeasurable, t]
-  simp [petersson, realConv, h'.realConv_translate he]; ac_rfl
-
-/-- For a cusp kernel e on G_∞, forms F, F' of type e and α, β integrable on G_∞, ⟨R(α)F,
-R(β)F'⟩ equals ⟨F, F'⟩ times ∫∫ conj(α(x)) β(y) conj(e(x⁻¹y))/e(1) dy dx. -/
-lemma IsForm.petersson_realConv_realConv (hα : Integrable α) (hβ : Integrable β) : V.petersson
-  (realConv α F) (realConv β F') = (∫ x, ∫ y, conj (α x) * β y * (conj (e (x⁻¹ * y)) / e 1)) *
-  V.petersson F F' := V.conj_petersson ▸ by simp [↓petersson_realConv_right,
-  h.petersson_comp_mul_right, mul_assoc, h.petersson_real_translate he, *, h'.1.comp_mul_right,
-  h'.isBoundedMeasurable, h.isBoundedMeasurable, fun x ↦ h.isBoundedMeasurable.comp (· * x),
-  isAutomorphic_realConv _ _ h'.rat_mul h'.exists_level.choose_spec]

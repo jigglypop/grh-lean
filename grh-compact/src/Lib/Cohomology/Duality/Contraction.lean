@@ -82,100 +82,12 @@ def lerayHirsch S : (I →₀ TotalH S G) →ₗ[ℤ] TotalH (Φ S) F := lsum �
 supported families in total Ext(S, G) to total Ext(ΦS, F) is bijective. -/
 abbrev IsLerayHirschBasis S := Bijective (lerayHirsch θ S)
 
-lemma lerayHirsch_naturality {A' C'} [Category A'] [Category C'] {Φ'} [@IsExactFunctor A' C' _ _ Φ']
-  {G' T F' θ'} (r : TotalH S G →+ TotalH T G') {r' : _ →+ TotalH _ F'} (h : ∀ i x,
-  mapThenComp Φ' (DirectSum.of _ (d i) (θ' i)) (r x) = r' (mapThenComp Φ (θ i).toTotalH x)) w :
-  lerayHirsch θ' T (w.mapRange r r.map_zero) = r' (lerayHirsch θ S w) := by
-  simp_all [lerayHirsch, sum_mapRange_index, map_finsuppSum]
-
-lemma lerayHirsch_mapRange_comp {ξ ζ} (k : TotalH.map Φ ξ = ζ) w :
-  lerayHirsch θ S' (w.mapRange _ (TotalH.comp ξ).map_zero) =
-  .comp ζ (lerayHirsch θ S w) := lerayHirsch_naturality _ _ (by simp [map_comp_assoc, k]) w
-
 /-- The truncation of finitely supported families (w_i) in total Ext(S, G) to total degree below
 n: in w_i, keep the components of degree e with e + d_i < n. -/
 @[aesop simp] def degreeTrunc (d : I → ℕ) n := (finsuppLequivDFinsupp (M := TotalH S G) ℤ).symm.conj
   (DFinsupp.mapRange.linearMap fun i ↦ lmap (if · + d i < n then .id else 0))
 
-lemma degreeTrunc_comp_precomp (ξ : @H C _ M N e) : have φ := mapRange.linearMap (TotalH.comp (F :=
-    F) ξ.toTotalH).toIntLinearMap; φ ∘ₗ degreeTrunc d n =
-    degreeTrunc d (n + e) ∘ₗ φ := by aesop (add safe (by omega))
-
-lemma degreeTrunc_comp_lerayHirsch S n : have φ := lsingle () ∘ₗ lerayHirsch θ S; φ ∘ₗ degreeTrunc d
-    n = degreeTrunc 0 n ∘ₗ φ := by aesop (add simp lerayHirsch)
-
-/-- For a linear map φ of families commuting with the truncations `degreeTrunc`, its
-restriction from families of total degree below n to families of total degree below m. -/
-def truncMap {J b m φ} (h : φ ∘ₗ @degreeTrunc A _ G S I d n = @degreeTrunc C _ F N J b m ∘ₗ φ) :=
-  show (.of (degreeTrunc d n).range : Ab) →+ (.of (degreeTrunc b m).range : Ab) from
-  (φ.restrict (by simp_all [LinearMap.ext_iff])).toAddMonoidHom
-
 variable {θ}
-
-lemma bijective_lerayHirsch_iff : IsLerayHirschBasis θ S ↔ AllBijective (truncMap <|
-  degreeTrunc_comp_lerayHirsch θ S ·) := by simpa [AllBijective, Bijective, truncMap,
-  injective_iff_map_eq_zero, Surjective] using ⟨fun h n ↦ ⟨by tauto, fun z ↦ (h.2 (z ⟨⟩)).imp
-  fun _ _ ↦ congr($(degreeTrunc_comp_lerayHirsch ..) _).trans (by aesop)⟩, fun h ↦ ⟨fun a e ↦
-  by ext i m; simpa [degreeTrunc] using congr($((h (m + d i).succ).1 a (by
-  simpa [e] using congr($(degreeTrunc_comp_lerayHirsch θ ..) a))) i m),
-  (·.induction_on ⟨0, by simp⟩ (fun n z ↦ ((h n.succ).2 (single ⟨⟩ z.toTotalH)).imp' _ fun _
-  e ↦ by simpa [degreeTrunc] using congr($e ⟨⟩)) @(LinearMap.range _).add_mem)⟩⟩
-
-lemma truncMap.exact_of_exact {ξ ζ} (h : Exact (TotalH.comp (DirectSum.of _ _ ξ)) (@TotalH.comp C _
-  S M F (DirectSum.of _ n ζ))) m : Exact (truncMap (@degreeTrunc_comp_precomp C _ m e F N M I d ξ))
-  (truncMap (degreeTrunc_comp_precomp ζ)) := by simpa [Exact, truncMap] using fun a ↦ ⟨fun k ↦
-  ((range_mapRange ..).ge ((h _).1 congr($k ·))).imp fun _ _ ↦ congr($(degreeTrunc_comp_precomp ..)
-  _).trans (by aesop), fun ⟨_, k⟩ ↦ k ▸ Finsupp.ext (by simp [h _])⟩
-
-/-- For a short exact sequence X, the long exact sequence whose n-th terms are the finitely
-supported families in total Ext(X₃, G), Ext(X₂, G), Ext(X₁, G) of total degree below n. -/
-def truncMap.longExact := LongExactSeq.mk _ _ _ (by rintro ⟨_, _, _⟩ ⟨_, _, _⟩ _; ext; aesop)
-  (exact_of_exact (d := d) (exact_triangle h G).1) (exact_of_exact (exact_triangle h _).2.1)
-  (exact_of_exact (exact_triangle ..).2.2)
-
-/-- For a short exact sequence X, the Leray–Hirsch maps of θ, truncated to total degree below n,
-form a morphism from the long exact sequence `truncMap.longExact` of families in Ext(X, G) to
-that of total Ext(ΦX, F), truncated likewise. -/
-lemma lerayHirsch.longExact_hom : have t {S} n := truncMap (degreeTrunc_comp_lerayHirsch θ S
-    n); (truncMap.longExact h).Hom (truncMap.longExact (h.map_of_exact Φ)) t t t :=
-  by constructor <;> intros <;> apply_rules [Subtype.ext, Eq.trans _ mapRange_single.symm,
-  congrArg (single _), lerayHirsch_mapRange_comp] <;> aesop
-
-/-- The Leray–Hirsch maps of θ, truncated to total degree below n, satisfy `Devissage`: the
-five lemma and the four lemmas hold for them along short exact sequences of functors S. -/
-lemma lerayHirsch.devissage : Devissage (truncMap <| degreeTrunc_comp_lerayHirsch θ · ·) :=
-  ⟨⟨(longExact_hom · |>.four_lemma)⟩, fun _ h ↦ bijective_lerayHirsch_iff.1 (by
-  obtain _ := subsingleton_of_id_eq_zero h, subsingleton_of_id_eq_zero
-    (by simpa using Φ.congr_map h); aesop), fun _ e ↦ (longExact_hom e).five_lemma⟩
-
-/-- Dévissage: if maps f(S, n) satisfy `Devissage` and are bijective in all degrees for S =
-ℤ[Y], Y any disjoint union of representable functors, then they are bijective in all degrees
-for every S. -/
-lemma Devissage.bijective_of_sigma_repr {A B f} (h : @Devissage C _ A B f) (k : ∀ ι (c : ι → C),
-  AllBijective (f (freeAb.obj (sigma (reprBy <| c ·))))) S : AllBijective (f S) :=
-  forall_bijective_iff_bijectiveUpTo.2 (·.rec (by tauto) (fun _ _ S ↦
-  by choose _ _ _ e _ using
-  exists_acyclic_cover S; apply_rules [h.step e, forall_bijective_iff_bijectiveUpTo.1]) S)
-
-/-- Let θ be a finite family of classes in Ext(G∘φ, F), for a functor φ. If the Leray–Hirsch map
-`lerayHirsch` is bijective at ℤ[h_c] for every object c of the target of φ, it is
-bijective at every S.
-
-Known result: Leray–Hirsch theorem: a local basis of cohomology classes is a global basis (Ext
-form). -/
-lemma lerayHirsch_bijective_of_repr [Finite I] {φ} {θ : ∀ i, H (restrictAlong φ G) F (d i)} (h :
-  ∀ c, IsLerayHirschBasis θ (freeAb
-  (reprBy c))) S : IsLerayHirschBasis θ S := bijective_lerayHirsch_iff.2
-  (lerayHirsch.devissage.bijective_of_sigma_repr (fun _ X ↦ bijective_lerayHirsch_iff.1
-  (have j {D} [Category D] N {F} : Injective fun x c ↦
-    pullbackAlong (G := F) (freeAb.map (@sigma.ι D _ _ N c)) x :=
-    fun _ _ e ↦ DirectSum.ext fun m ↦ (sigma_bijective ..).1 (by simpa using congr(($e · m)))
-  .of_comp_left (by exact (funext₂ fun x c ↦
-    lerayHirsch_mapRange_comp θ map_homClass x).subst ((Bijective.piMap (h ∘'
-    X)).comp ⟨fun x y e ↦ Finsupp.ext fun i ↦ j _ congr(($e · i)), fun w ↦ by
-    choose y _ using fun i ↦ (sigma_bijective ..).2 (w · i 0)
-    use equivFunOnFinite.symm (y · |>.toTotalH)
-    ext _ _ ⟨⟩ <;> aesop_cat⟩)) (j (φ.comp ∘ reprBy ∘ X)))) S)
 
 end
 

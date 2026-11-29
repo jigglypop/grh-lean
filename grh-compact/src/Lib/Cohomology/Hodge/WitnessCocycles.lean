@@ -149,5 +149,4 @@ def cocycleClass : (abCoker (boundary R n) ⟶ F) →+ H (relFreeAb U) F n := .m
   (n.rec (mk₀ (fromRel hU)) fun _ ↦ (·.comp shortExact_cokerBoundary.2.extClass rfl)))
   (by simp [H.push, mk₀_add])
 
-attribute [local simp] cocycleClass H.map H.push
 

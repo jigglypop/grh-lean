@@ -34,19 +34,8 @@ abbrev IsSmallNonsplit := p < D.x₁ ∧ chiK P.d p ≠ 1
 /-- p is short if p ≡ ±1 modulo m. -/
 def IsShortPrime := D.m ∣ p - 1 ∨ D.m ∣ p + 1
 
-/-- The unit of allowed loss at p: fa(log b)²/p, multiplied by m if p is short, that is, p ≡ ±1
-modulo m. -/
-def loss := D.f * D.logB ^ 2 * (D.a / p * ite (D.IsShortPrime p) D.m 1)
-
 /-- The least natural number 𝔯 with m ≤ p^𝔯 (for p > 1). -/
 def ceilLogM := p.clog D.m
-
-/-- The natural number δ_p = 𝔯f(n_m + 𝔯), with 𝔯 = `Data.ceilLogM` p, f the number of infinite
-places of E and n_m the last rank. -/
-def deltaP := D.ceilLogM p * D.f * (D.n D.m + D.ceilLogM p)
-
-/-- The natural number j_p = ⌈2mfa/p⌉, with f the number of infinite places of E. -/
-def jetCeil := ⌈(D.m * (2 * D.f * D.a / p) : ℝ)⌉₊
 
 /-- The order o₀ of the class modulo N₀ of the infinite place named by −p; for p prime to N₁,
 the order of −p in (ℤ/N₀)^×. -/

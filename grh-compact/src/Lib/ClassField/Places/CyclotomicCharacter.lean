@@ -96,15 +96,6 @@ lemma cycCharMod_prime_pow_eq r : cycCharMod (Γ := Γ) Ω _ = (Units.map (toZMo
 lemma pow_dvd_cycChar_sub_iff r : l.cast ^ r ∣ (cycChar Ω l σ).1 - q ↔ (cycCharMod Ω (l ^ r) σ).1 =
   q := by simp [← Ideal.mem_span_singleton, ← ker_toZModPow, cycCharMod_prime_pow_eq]
 
-/-- Let Ω be algebraically closed of characteristic 0, A a ℤ_l-module and f : A → B additive
-with image killed by l^r. Then f(χ_l(σ)x) = χ_{l^r}(σ)·f(x), with χ_l the l-adic and χ_{l^r}
-the mod l^r cyclotomic character. -/
-lemma map_cycChar_smul {A B} [AddCommGroup A] [Module ℤ_[l] A] [AddCommGroup B] (f : A →+ B) r (h :
-  ∀ x, l ^ r • f x = 0) x : f ((cycChar Ω l σ).1 • x) = (cycCharMod Ω (l ^ r) σ).1.val • f x := by
-  rw [eq_add_of_sub_eq ((pow_dvd_cycChar_sub_iff r).2 zmod_eq_natCast_val).choose_spec, add_smul,
-    mul_smul]
-  norm_cast; grind
-
 variable (l)
 
 lemma IsFrob.cycChar_eq (h : IsFrob A q σ) : A l = 1 → (_root_.cycChar Ω l σ).1 = q := by

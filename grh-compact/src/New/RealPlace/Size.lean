@@ -163,12 +163,3 @@ lemma head_entries_mem_ofSize [IsHermUnit T.splitGram]
     (S.mul_mem_ofSize (hp _ ha) <| minor_mul_dual_mem_ofSize o hj h' h ha ·)
   simp [prod_range_succ, mul_assoc, -Units.coe_prod] at *; grind [mem_ofSize_mono]
 
-/-- Let K consist of elements of size 1, j ≤ ϱ, s ∈ 𝒩_{<j}, sg ∈ K, and let Q_j w_p⁻¹g meet K.
-If p is a head, then g has size 60(ϱ+1)² and w_p⁻¹g has size 99(ϱ+1)². -/
-lemma hasMatSize_of_isHead [IsHermUnit T.splitGram]
-    (hp : S.IsHead j p) (hν : s ∈ unipotentBelow j) :
-  S.HasMatSize (60 * 𝔰.n ^ 2) g.1.1 ∧ S.HasMatSize (99 * 𝔰.n ^ 2) ((weylElem j p)⁻¹ * g).1.1 :=
-  (fun a ↦ ⟨a, .mono (.mul (i := 10 * 𝔰.n) (by simp_all [head_entries_mem_ofSize o _ h' h])
-  a)⟩) (.mono (by simpa using (HasMatSize.one.sub (hasMatSize_one_sub_inv (r := 1) hν (by simp)
-  fun a e ↦ ⟨Pi.single (eStar a) 1, by simpa [-Sum.forall, vecsOfSize] using (sub_mem_ofSize
-  (by simp) <| (head_entries_mem_ofSize o hj h' h hp e).2.2 ·)⟩)).mul (o h.2)) (by nlinarith))

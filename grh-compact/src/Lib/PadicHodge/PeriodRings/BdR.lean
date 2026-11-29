@@ -29,9 +29,6 @@ def wittMaxIdeal := ker toWittResidue
 lemma mem_wittMaxIdeal {a} : a ∈ wittMaxIdeal ↔ ∀ n,
   ¬IsUnit (a.coeff n) := by simp [wittMaxIdeal, toWittResidue, WittVector.ext_iff]
 
-lemma teichmuller_mem_wittMaxIdeal {x} (h : ¬IsUnit x) : teichmuller p x ∈ wittMaxIdeal :=
-  mem_wittMaxIdeal.2 (·.rec h (by simp))
-
 /-- For a, d in W(C^♭) and m ≥ 0: for all g near 1 in G_p, (ga − a)d lies in W(𝔪^♭) + p^m
 W(C^♭). -/
 lemma WittCFlat.eventually_smul_sub_mem (a d : WittCFlat) m : ∀ᶠ g : Gp p in nhds 1,
@@ -110,29 +107,6 @@ lemma exists_tPeriod {p} [ThePrime p] : ∃ t, Associated (mu * p : Amax) t ∧ 
 φ(t) = pt and g(t) = χ(g)t on G_p. -/
 def tPeriod {p} [ThePrime p] : BdRPlus := exists_tPeriod.choose
 
-/-- Contraction: let V ⊂ B^+ lie in the image of A, let u be in A_inf, and suppose every v in V
-satisfies ξ^n v = u φ(w) for some w in V. Then p^(n+1) V lies in the image of A_inf. -/
-lemma exists_Ainf_eq_of_contraction {p} [ThePrime p] (V : Set _) n (u : Ainf) (hV : ∀ v ∈ V,
-  v ∈ amaxImage) (h : ∀ v ∈ V, ∃ w ∈ V, xi ^ n • v = u • frobEnd w) v (hv : v ∈ V) : ∃ a : Ainf, a =
-  p ^ n.succ * v := by
-  choose! y hy using hV
-  have := algebraMap_apply Ainf Amax BPlus
-  choose a z H using fun k ↦ show ∃ a : Ainf, ∃ z, a =
-      p ^ n.succ * y v - tau ^ n.succ * z * p ^ k by
-    induction' k with k ih generalizing v
-    simpa [eq_sub_iff_add_eq, eq_comm] using
-      (y v).exists_p_pow_mul_eq_add ⟨1, by simp [tau_dvd_xi_sub_p]⟩ _
-    obtain ⟨N, w, W, e⟩ := Ainf.prime_xi.1, h v hv
-    let ⟨c, z, C⟩ := ih w W
-    refine (pow_dvd_of_map (x := u * frobEnd c) (n := n) (map_mul (algebraMap _ BPlus) _)
-      (by simpa) (by simp [↓← thetaBPlus_eq_zero_iff, theta_eq_zero_iff_xi_dvd]) ⟨_, ?E⟩).imp fun d
-      e ↦ ⟨u * X * frobEnd z, injective_Amax_BPlus (by simpa [e, N] using! ?E)⟩
-    simp_all [smul_def, mul_pow, ← frobEnd_algebraMap, frobEnd_algebraMap tau, ← xi_mul_tau]; grind
-  peel by simpa [SModEq.sub_mem] using IsPrecomplete.prec' a fun h ↦ .sub_mem.2 ((mul_top
-    _).ge (mem_span_pow_of_p_pow_dvd (by simp [H, dvd_sub, (pow_dvd_pow _ h).trans])))
-  simp_all [← eq_of_forall_pow_dvd_sub _ (by
-    simpa [H, sub_right_comm, dvd_sub_left] using p_pow_dvd_of_mem_pow <| this ·)]
-
 variable {p : _} [ThePrime p] (g : Gp p) {R} [CommRing R] [SMul (Gp p) R] [Algebra R BPlus]
   [SMulDistribClass (Gp p) R BPlus] (x : PadicAlgCl p) {S} [CommRing S] [SMul R S]
 
@@ -202,21 +176,3 @@ of g(x). -/
   simpa using congrArg thetaBdR (coe_inj.1 (.trans (((toAlgHom _ _ g).extendScalarsOfIsLocalization
   ℚ_[p] ℤ_[p]⁰).restrictNormal_commutes _ x) (smul_algebraMap_eq_algebraMap_smul (R := BdR) ..)))]
 
-/-- Surjectivity in the fundamental exact sequence: for a in B and β in B_dR there is y in B
-with φ(y) − y = a and y − β in B_dR^+.
-
-Known result: Fontaine's period rings and the fundamental exact sequence. -/
-lemma Bcris.fundamental_sequence_surjective a β : ∃ y : Bcris, ∃ x : BdRPlus, frobEnd y - y = a ∧
-  (x : BdR) = y - β := by
-  obtain ⟨⟨U, V⟩, x, z, Z, E⟩ := (by simpa [-isUnit_map_iff] using isUnit_smul_of_dvd_mu 1 dvd_rfl),
-    div_surjective BdRPlus β; obtain ⟨k, u, rfl⟩ := exists_associated_xi_pow (ne_zero Z)
-  obtain ⟨⟨r, R⟩, y, x₀, X⟩ := U.pow k, (x * u.2).exists_xi_pow_dvd_sub k
-  let ⟨m, b, hb⟩ := surj (mu : BPlus) (a - frobEnd (y • ↑r⁻¹) + y • ↑r⁻¹)
-  let ⟨n, e, _, ⟨w, rfl⟩, h⟩ := b.exists_Ainf_approx 0 m.succ
-  obtain ⟨⟨c, rfl⟩, ⟨s, S⟩, ⟨d, rfl⟩, t, T⟩ := e.exists_frobEnd_sub_xi_pow_mul_eq m,
-    (V.pow m).smul (isUnit_p.pow n).unit, exists_sub_mul_frobEnd_eq associated_p_frobEnd_xi.dvd w,
-    (by simp [ne] : IsUnit (tau ^ m * p ^ n : BdRPlus))
-  use y • r⁻¹ + c • s⁻¹ - mu * d, c • t⁻¹ - mu * d - x₀, (s * U.unit ^ m).mul_right_inj.1 ?_
-  linear_combination (norm := (simp [smul_def, Ainf.prime_xi.1, *]; ring)) -congr($E - r.2 * $X)
-  linear_combination (norm := (simp [smul_def, S]; ring))
-    congr(frobEnd (c • $(s.3)) - xi ^ m • c • $(s.3) - p ^ n * $hb - $h)

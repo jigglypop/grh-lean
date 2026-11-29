@@ -69,12 +69,6 @@ lemma eventually_mostFrobenii {p q : _ → _} (h : cofinite.Eventually p) (H : �
 
 attribute [local simp] Set.Nonempty
 
-lemma mostFrobenii_push {F} [Field F] [EmbeddedNumberField F] {φ} (hφ : IsOpenEmbedding φ) (π :
-  FinPlace E → _) {X} (h : X ∈ mostFrobenii E) : ∀ᶠ y in mostFrobenii F, ∀ x, π x.w = y.w →
-  φ x.frob = y.frob → x ∈ X := fun V o n ↦
-  by_cases (let ⟨_, _, b, _, d⟩ := h _ (hφ.continuous.1 _ o) ·; ⟨_, by simpa, hφ.isOpenMap _
-    b, by simpa, (d.image π).subset (by grind [hφ.1.2, FrobeniusDatum])⟩) (by simp_all; grind)
-
 lemma dense_of_mostFrobenii {p} (h : ∀ᶠ x in mostFrobenii E, p x.frob) : Dense (Set.ofPred p) :=
   dense_iff_inter_open.2
   (let ⟨_, _, o, n, d⟩ := h · · ·; (chebotarev o.inv n.inv d).elim (by simp; tauto))

@@ -32,15 +32,6 @@ lemma eventually_tensorAction_eq {x : ι → _} (hx : ∀ i, x i ∈ fixedPeriod
 
 @[simp] lemma coefEnd_tmul a b x : coefEnd R T a (b ⊗ₜ x) = b ⊗ₜ (a • x) := rfl
 
-/-- Let K be algebraically closed of characteristic 0 and φ: K[X] → A a ring homomorphism with
-φ(X)^n = 1 for some n > 0. If φ(Q) = 0, then φ(P) = 0 for every P vanishing at all roots of
-Q. -/
-lemma map_eq_zero_of_roots {K A} [Field K] [IsAlgClosed K] [CharZero K] [Ring A] (φ : K[X] →+* A) {P
-  Q} : (∃ n > 0, φ X ^ n = 1) → φ Q = 0 → (∀ x, Q.IsRoot x → P.IsRoot x) → φ P = 0 := fun ⟨n, k⟩ ↦
-  by grind [(X_pow_sub_one_separable_iff.2 (mod_cast k.1.ne')).of_dvd ((mem_iff_generator_dvd
-  (RingHom.ker φ)).1 (by aesop)), mem_iff_generator_dvd, =_ RingHom.mem_ker, mem_roots', IsRoot.dvd,
-  Separable.ne_zero, nodup_roots, le_iff_subset, subset_iff, = IsAlgClosed.dvd_iff_roots_le_roots]
-
 lemma IsWeilPair.inv : IsWeilPair (toGp s) 0 → IsWeilPair (toGp s⁻¹) 0 := by simp
 
 include hi in
@@ -189,17 +180,6 @@ lemma IsCrystalline.linearFrob_eq_one (h : IsCrystalline ρ) (hs : IsWeilPair (t
 variable [AddCommGroup T''] [Module R T''] [Module ℤ_[p] T''] [IsScalarTower ℤ_[p] R T''] (c : ℤ)
   {σ : Representation R Γ T''} (v : IsPotCrys σ)
   (B : (_ →ₗ[ℤ_[p]] T →ₗ[ℤ_[p]] T' : Type)) (e : ∀ g x y, B (σ g x) (ρ g y) = ρ' g (B x y))
-
-/-- For T finite free over R and potentially crystalline, β_{g,0} is the identity for all g such
-that j(g) is close enough to 1 and lies in inertia. -/
-lemma IsPotCrys.eventually_linearFrob_eq_one [Module.Finite R T] [Free.{0} R T]
-    (h : IsPotCrys ρ) : ∀ᶠ g in nearOne Γ,
-  IsWeilPair (toGp g) 0 → linearFrob ρ g 0 = 1 := by
-  choose n a d hd using (mem_span_set'.1 <| h.ge (x := 1 ⊗ₜ chooseBasis R T ·) ⟨⟩)
-  filter_upwards [Eventually.all fun l ↦ .all (d l · |>.2)] with g k s
-  ext t; rw [← (chooseBasis R T).sum_repr t]
-  simp [↓map_sum, ← coefEnd_tmul, ← End.mul_apply, ← (commute_coefEnd_linearFrob h s _).eq]
-  simp [← hd, linearFrob_apply h s _ ▸ k _ _]
 
 include e
 

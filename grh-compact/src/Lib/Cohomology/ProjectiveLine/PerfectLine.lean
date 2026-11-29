@@ -67,6 +67,9 @@ variable (X : PadicTest ⥤ _ := pointFunctor _) {B : ULift.{1} Bool → CommAlg
 @[simp] lemma charTwist_comp_evalZero : charTwist χ g ≫ evalZero b =
   evalZero b := by ext; simp_all [charTwist]
 
+@[reassoc] lemma charTwist_comp_discToTorus : charTwist χ g ≫ discToTorus g =
+  discToTorus g ≫ charTwist χ (.id _) := by ext; simp [charTwist]
+
 instance : Mono gluing := have I : Epi (discToTorus coeHom) := ⟨fun x y h ↦ hom_ext (algHom_ext'
          (MonoidHom.ext fun s ↦ mabs_mem_iff (H := MonoidHom.eqLocus ..).1
          (by simpa [mabs] using! congr($h (single s.nnabs 1)))) (by ext))⟩

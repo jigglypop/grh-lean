@@ -89,10 +89,6 @@ lemma phi_smul_oFlat (x : OFlat) : FrobGroup.φ • x = frobEnd x :=
 
 lemma frobGroup_phi_smul (x : Ainf) : FrobGroup.φ • x = frobEnd x := ext fun _ ↦ phi_smul_oFlat _
 
-lemma phi_smul_wittCFlat (x : WittCFlat) : FrobGroup.φ • x = frobenius x :=
-  frobenius_eq_map_frobenius p (R := CFlat) ▸ congr(x.map $(IsFractionRing.ringHom_ext (A :=
-  OFlat) (by simp [frobenius_def, phi_smul_oFlat, frobEnd_apply])))
-
 lemma FrobGroup.phi_pow_smul n (x : Ainf) : φ ^ n • x =
   frobEnd^[n] x := by simp [← funext frobGroup_phi_smul]
 

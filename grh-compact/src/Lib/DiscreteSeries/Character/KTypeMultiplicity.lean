@@ -93,14 +93,6 @@ lemma Orbital.weyl_denominator (h : l.Injective) : l.rootProd Eq = alternant ε 
 
 open ComplexConjugate GlModule InnerProductSpace MeasureTheory Norms.L2Operator
 
-attribute [local simp] IsKHighest inner_sub_left mul_assoc ne_of_gt rep_apply_apply
 
 variable {n : Type} [Fintype n] {ε : _} {ν : @HCParam n ε} {A} {l : HCParam ε}
-
-lemma Orbital.integral_mul_conj_kTypeChar {f : maxCompactU ε → _} (hf :
-  Continuous f := by fun_prop) : ∫ k, f k * conj (ν.kTypeChar k) ∂haarK ε = ∫ y, (∫ k, conj
-  (weightMinors ν k.1) * f (y * k * y⁻¹) ∂haarK ε) / ν.kTypeNormSq ∂haarK ε := by simpa [kTypeChar,
-  ← integral_conj, integral_div, mul_div, mul_comm] using (integral_skew_product (fun y ↦
-  ((measurePreserving_mul_left _ y⁻¹).mul_right _ y).2) (integrable_of_compactSpace (f :=
-  (fun y k ↦ f (y * k * y⁻¹) * conj (weightMinors ν k)).uncurry))).2
 

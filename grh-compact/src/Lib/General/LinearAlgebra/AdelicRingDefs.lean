@@ -31,17 +31,6 @@ lemma exists_mul_add_mul_eq {y : Matrix n l k} (h : x.mulVecLin.ker ≤ y.mulVec
   fun b _ ↦ (Filling.exists_mul_eq_of_col_mem_range (by simp_all [LE.le, ← toLin'_apply,
   ← mulVec_single_one])).imp fun _ ↦ (⟨b.toMatrix', add_eq_of_eq_sub ·⟩)
 
-/-- Let s, s' be sets of column indices. If every linear form l killing the columns of P in s
-and those of P' in s' has l(PX) = l(P'Y), then Px = P'y for some x equal to X off s and y
-equal to Y off s'. -/
-lemma exists_mulVec_eq_of_annihilator {F ι α} [Field F] [Fintype ι] [Fintype α] (P P' : Matrix ι α
-  F) (s s' : Set α) X Y (H : ∀ l, (∀ b ∈ s, (l ᵥ* P) b = 0) → (∀ b ∈ s', (l ᵥ* P') b = 0) → l ᵥ*
-  P ⬝ᵥ X = l ᵥ* P' ⬝ᵥ Y) : ∃ x y, P *ᵥ x = P' *ᵥ y ∧ (∀ b ∉ s, x b = X b) ∧ ∀ b ∉ s', y b = Y b :=
-  have ⟨(u, v), _⟩ : P *ᵥ X - P' *ᵥ Y ∈ map (P'.toLin'.coprod (-P).toLin') ((spanSubset F s').prod
-    (spanSubset F s)) := Not.imp_symm exists_le_ker_of_notMem (by simp [(dotProductEquiv
-    ..).surjective.forall, map_span_le, spanSubset, dotProduct_mulVec]; grind [vecMul_apply])
-  ⟨v + X, u + Y, by simp_all [mem_spanSubset_iff]; grind⟩
-
 variable {A} [CommRing A] {R : Subring A} {l : _} {m n : Type*} {M N : Matrix m n A}
   (R' : Subring A) {g : Aˣ}
 

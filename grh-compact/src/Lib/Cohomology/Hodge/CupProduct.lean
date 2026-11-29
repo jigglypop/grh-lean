@@ -103,8 +103,6 @@ abbrev pullbackAlong (f : N ⟶ F) : TotalH F G →+ TotalH N G := comp (homClas
 
 @[simp] lemma map_of x : map Φ (of (H N F) a x) = .of _ a (x.mapExactFunctor Φ) := by simp
 
-lemma map_homClass : map Φ (homClass f) = homClass (Φ.map f) := by simp
-
 lemma map_comp : map Φ (comp x y) = comp (map Φ x) (map Φ y) := by
   apply x.induction_on .. <;> apply y.induction_on .. <;> simp_all
 
@@ -128,12 +126,6 @@ lemma comp_assoc_of_eq {z} (e : comp x y = z) u : comp x (comp y u) =
 composite of f followed by g. -/
 lemma homClass_comp_homClass_comp g (u : TotalH G G') : pullbackAlong f (pullbackAlong g u) =
   pullbackAlong (f ≫ g) u := by simp [comp_assoc_of_eq]
-
-variable (Φ) in
-/-- `map_comp`, reassociated -/
-lemma map_comp_assoc {K} (u : TotalH _ K) : TotalH.comp (TotalH.map Φ (TotalH.comp x y)) u =
-    TotalH.comp (TotalH.map Φ x) (TotalH.comp (TotalH.map Φ y) u) := by simp [↓TotalH.map_comp,
-  comp_assoc_of_eq]
 
 attribute [-instance] addCommGroupH in
 lemma exact_precomp {ξ : H M N e} {ζ : H G M b} (h : ∀ {n} {y : H M F n}, (∀ m e, ζ.comp (c :=

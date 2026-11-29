@@ -33,10 +33,6 @@ def radicalCentre := AddChar.mk (H.radicalElt 0 <| -toAdele (j * 2 : E) • ·)
 @[simp] lemma mat_radicalCentre M : (H.radicalCentre M).mat = 1 + H.kAdelic * (M - Mᴴ) *
   H.lCoord := by simp [radicalCentre, radicalElt, smul_smul, ← map_mul]; abel
 
-lemma mul_radicalCentre {g c} (h : H.ActsOnFrame g c) M : g * H.radicalCentre M = H.radicalCentre
-  (c * M * cᴴ) * g := ext_mat (have := congr(($g.mat_preserves_stdForm * H.kAdelic)ᴴ); by simp_all
-    [← g.mat.mul_assoc, lCoord, -coord_mul_frame_mul])
-
 @[simp] lemma radicalCentre_mem : ∀ M ∈ ratMatrices .., H.radicalCentre M ∈ W.Γ
   | _, ⟨a, rfl⟩ => by simpa using! H.radicalElt_mem_Gamma 0 ⟨-(j * 2 : E) • a, by aesop⟩
 
@@ -99,17 +95,6 @@ seal stdAddChar
   (continuous_parametric_integral_of_continuous ((isQuotientMap_mk _).continuous_lift_prod_right
   (hD.rec (by simp [(isContPeriodic_mul (H.isContPeriodic_radicalCentre hD _)
   T).apply_out_mk]; fun_prop))) isCompact_univ) fun _ ↦ setIntegral_univ
-
-lemma centreCoeff_radicalCentre_mul M g : stdAddChar E (T.map toAdele * M).trace * H.centreCoeff T D
-  (H.radicalCentre M * g) = H.centreCoeff T D g := by
-  simp [← mul_quotMean_translate (H.isContPeriodic_radicalCentre hD g) T M]
-
-lemma centreCoeff_rat_mul T {γ} (hγ : γ ∈ W.Γ) c (h : H.ActsOnFrame γ (c.map toAdele)) g :
-  H.centreCoeff T D (γ * g) =
-  H.centreCoeff (cᴴ * T * c) D g := h.isUnit.rec fun a e ↦ .trans (quotMean_comp _
-  (.comp (.mulLeft ↑a) (.mulRight aᴴ)) (isContPeriodic_mul (H.isContPeriodic_radicalCentre hD _) T)
-  (by simp_all [ratMatrices, ← Matrix.map_mul]) (⟨a.2 * · * aᴴ⁻¹, by simp⟩)).symm (congrArg _ (by
-  simp [← hD.2 _ hγ (_ * g), ← mul_assoc γ, H.mul_radicalCentre h, (_ᴴ.map _).trace_mul_comm, e]))
 
 /-- For automorphic D, D' on the group of W, F(g) = D(gY) − c·D'(g) is automorphic, and along
 every splitting H its Fourier coefficient at T and g is that of D at gY minus c times that

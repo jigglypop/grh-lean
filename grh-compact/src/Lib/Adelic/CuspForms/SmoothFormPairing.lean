@@ -16,15 +16,6 @@ noncomputable section
 open NumberField Matrix Valued
 variable {E n n' : Type} [Field E] [NumberField E] [IsCMField E] [Fintype n] [Fintype n'] {a : 𝓞 E}
 
-lemma sub_one_mem_span_iff_atPlace {g i j} (hg : g ∈ Kf E n) :
-  (g.1.1 - 1) i j ∈ Ô E ∙ algebraMap _ _ a ↔ ∀ u, a ∈ u.1 → v (((g.atPlace u).1 - 1) i j) ≤
-  u.intValuation a := mem_span_iff_valuation_le.trans (by aesop (add simp mem_Kf))
-
-lemma inf_supportedOn_le_principalLevel {S} (h : ∀ w ∈ S, a ∉ w.1 ∧ a ∉ (star w).1) :
-  Kf .. ⊓ Gf.supportedOn n S ≤ principalLevel n a :=
-  fun _ ⟨b, c⟩ ↦ ⟨b, by simp +contextual (disch := grind [star_star])
-  [↓← mem_span_singleton_iff_exists_mul, ↓sub_one_mem_span_iff_atPlace b, Gf.mem_supportedOn.1 c]⟩
-
 lemma block_embFin {E : Type} [Field E] [CMType E]
     (ε : _ ⊕ Unit ≃ n') γ : U.block ε ((stdSpace E n).embFin γ, 1) =
   stdEmbFin (U.block ε (γ, 1)) := by ext : 2; erw [stdSpace_embFin]; simp [← submatrix_map]

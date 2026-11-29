@@ -19,12 +19,6 @@ lemma Hall.rankInner_eq_classInner_simClassOf : rankInner (finrank k V) F H =
   @classInner (End k V)ˣ (F <| simClassOf ·.1) (H <| simClassOf ·.1) :=
   finMean_equiv (congrLinearEquiv _).1 (by congr! <;> exact (Quot.sound ⟨_, rfl⟩).symm)
 
-/-- For class functions F, H on matrices over the finite field k, the average over GL_ι(k) of
-conj F(g) · H(g) is the inner product `Hall.rankInner` of F and H in rank |ι|. -/
-lemma Hall.classInner_evalGL {ι} [Fintype ι] : @classInner (GL ι k) F.evalGL H.evalGL =
-  rankInner (Fintype.card ι) F H := by simp_rw [← finrank_pi k, rankInner_eq_classInner_simClassOf,
-  classInner, finMean_equiv Matrix.GeneralLinearGroup.toLin.1]; rfl
-
 /-- Frobenius reciprocity for the induction product over a finite field k: the rank n pairing
 ⟨A∗B, X⟩ equals the sum over i + j = n of the rank i pairings of A with `Hall.skew` j B
 X. -/

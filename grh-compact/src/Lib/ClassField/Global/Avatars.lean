@@ -206,34 +206,6 @@ lemma exists_comp_artinMap [IsTotallyComplex K] [T1Space C] (θ : _ →* C) (h :
 variable [IsTotallyComplex K] {K'} [Field K'] [EmbeddedNumberField K'] {p : ℕ} [Fact p.Prime]
   [PadicIso p] [IsTotallyComplex K'] (θ : AlgHeckeChar K')
 
-/-- Let K be totally complex and let the ideles that are m-th powers at all places of S have
-finite index I. Then some finitely many p_i in Γ and n_i ≥ 2 with ∏n_i ∣ h_K·I detect each
-locally constant homomorphism x killed by m and unramified outside S: n_i x(p_i) = 0, and x
-= 0 if all x(p_i) = 0. -/
-lemma exists_detecting_points_hom m (h : (idelesPowAt S m).index ≠ 0) : ∃ (ι : Type) (_ :
-  Fintype ι) (p n : ι → _), (∀ i, 2 ≤ n i) ∧ ∏ i, n i ∣ classNumber K * (idelesPowAt S m).index ∧
-  ∀ {B} [AddCommGroup B] {x : Γ → B}, IsLocallyConstant x → (∀ g h, x (g * h) = x g + x h) →
-  m • x = 0 → (∀ v ∉ S, ∀ g ∈ inertiaGroup Γ (placeOver v), x g = 0) → (∀ i, n i • x (p i) = 0) ∧
-  ((∀ i, x (p i) = 0) → x = 0) := by
-  have d : ((principalIdele.range ⊔ idelesPowAt S m ⊓ idelesUnitOff S).map (artinMap Γ)).index ∣
-    classNumber K * (idelesPowAt S m).index := by grw [index_map_dvd, ← relIndex_mul_index,
-    relIndex_sup_left, mul_comm, index_dvd_of_le (exists_idele_classGroup_hom.choose_spec.trans_le
-    (sup_le_sup _ (idelesUnitOff_mono _))), relIndex_dvd_of_le_left _ le_sup_right, index_ker,
-    inf_relIndex_right, relIndex_dvd_index_of_normal,
-    card_subgroup_dvd_card] <;> simp [artinMap_surjective, classNumber]
-  let ⟨ι, F, n, hn, ⟨ε⟩⟩ := @CommGroup.equiv_prod_multiplicative_zmod_of_finite _ _
-    (finite_of_card_ne_zero (ne_zero_of_dvd_ne_zero (by simpa [classNumber]) d))
-  let p i := (ε.symm (mulSingle i (.ofAdd 1))).out.out
-  use ι, F, p, n, hn, by simp_all [index, card_congr ε.1, card_pi, Multiplicative], fun q _ _ _ ↦
-    have H (f : _ →+ _) := (ker_mk' _).trans_le (map_le_iff_le_comap.2
-      (sup_le_ker_abelianLift_artinMap S m ⟨_, (q.comp f).continuous, by simp [*]⟩
-      (·.false_of_isTotallyComplex.rec) (by simp_all [← map_nsmul, funext_iff]) (by grind)))
-    ⟨fun g ↦ eq_zero_of_forall_hom_eq_zero ?_, fun h ↦ funext fun g ↦
-      eq_zero_of_forall_hom_eq_zero ?_⟩
-  simpa using! (@H · (p g ^ n g) (ε.injective (by simp [p, ← mulSingle_pow]; aesop)))
-  simpa [h] using fun f ↦ (@H f (QuotientGroup.mk g / ∏ i, QuotientGroup.mk (p i) ^
-    (ε g i).toAdd.valMinAbs) :) (ε.injective (by ext; simp [p, mulSingle, update]))
-
 /-- For K' totally complex and ι : ℂ ≅ Q̄_p, some homomorphism sends each algebraic Hecke character
 (θ, n) to a continuous μ : Gal(Ω/K') → Q̄_p^× with μ(g) = ι(θ(x)) ∏_σ (ισ)(x_p)^{n_σ} whenever g has
 image Art x in Gal(Ω/K')^ab.

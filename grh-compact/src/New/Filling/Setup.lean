@@ -399,8 +399,4 @@ def Agrees := ∀ u u', u.1 ∈ besselU → u'.1 ∈ besselU → S.reduction u *
 u, u' of 𝖴. -/
 def IsStable := ∀ᵉ (u ∈ besselU) (u' ∈ besselU) (γ), u⁻¹ * γ * u' ∈ T ↔ γ ∈ T
 
-/-- The set of rational elements γ of the unitary group with 𝗀(γ) ≠ 0 (`frameDisc`) and link
-equal to Λ. -/
-def termsOfLink Λ := {γ | S.termDisc γ ≠ 0 ∧ link γ = Λ}
-
 export Filling.IsAdmissible (one_le_abs_kappa abs_kappa_le N_le codimFactor_le_one)

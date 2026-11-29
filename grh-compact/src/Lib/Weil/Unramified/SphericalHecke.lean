@@ -142,12 +142,6 @@ every split w with w, w̄ ∉ S. -/
 def IsSphericalOff (S : Finset _) f (P : FinPlace E → _) := f ≠ 0 ∧ (∀ k ∈ Kf .. ⊓ Gf.trivialOn n S,
   rightRegular ℂ _ (M → ℂ) k f = f) ∧ ∀ w hw, w ∉ S → star w ∉ S → HasHeckePolyAt f w hw (P w)
 
-/-- At the split place w, GL_n(O_w) translates f through GL_n(k_w), and the element Σ Ξ̄(x) x of
-the group algebra does not kill f. -/
-def HasLabel {w} (hw : _ ≠ w) (Ξ : _ → ℂ) :=
-  (∀ k, reduceGL k = 1 → rightRegular ℂ _ _ (atSplit hw k.1) f = f) ∧ ∑ᶠ x,
-  star (Ξ x) • rightRegular ℂ _ _ (atSplit hw (Function.surjInv reduceGL_surjective x).1) f ≠ 0
-
 /-- The multiset, over 1 ≤ j ≤ N, of j − 1 − λ_j if σ = Φ_v, else λ_j + N − j; v the place of σ,
 λ_j = κ.2 v + ∑_{j≤h<N} κ.1 v h. -/
 noncomputable def jumps {E : Type} [Field E] [CMType E] (κ : Weight E) N σ :=
@@ -217,42 +211,6 @@ variable {E n W W' : Type} [Field E] [NumberField E] [IsCMField E] [Fintype n] [
 
 attribute [local simp] heckeGL heckePolyOp heckePolyEval IsSphericalWith mul_smul
 
-lemma isSphericalWith_of_heckeSplit (hy : y ∈ sphericalAt π w) {t} (h : ∀ i, heckeSplit π hw i y =
-  t i • y) : IsSphericalWith π hw (heckePolyEval n w t) y := by simp_all [sum_smul]
-
-lemma IsSphericalWith.smul {a : ℂ} (h : IsSphericalWith π hw p y) :
-  IsSphericalWith π hw p (a • y) := by simp_all [smul_comm a]
-
 lemma map_heckePolyOp T (hL : ∀ g ∈ Gf.supportedOn n {w}, L (π g y) = π' g (L y) := by tauto) :
     L (heckePolyOp π hw T y) = heckePolyOp π' hw (σ T) (L y) := by simp [map_heckeSplit _ _ L hL]
 
-/-- Let w be split and B a G_f-invariant pairing of π and π', σ-semilinear in the first
-variable. On vectors spherical at w, the adjoint of the Hecke polynomial H_w(X) is
-H_{w̄}(σX): B(H_w(X)y, z) = B(y, H_{w̄}(σX)z). -/
-lemma heckePolyOp_adjoint (hw : w.IsSplit) {Z} [AddCommGroup Z] [Module ℂ Z] {z} (B :
-  W →ₛₗ[σ] W' →ₗ[ℂ] Z) (hy : y ∈ sphericalAt π w) (hz : z ∈ sphericalAt π' w) (hB : ∀ g x y,
-  B (π g x) (π' g y) = B x y) X : B (heckePolyOp π hw X y) z =
-  B y (heckePolyOp π' hw.star (σ X) z) := by simp [← heckeSplit_adjoint (π := π), *]
-
-/-- Let Q be a polynomial over R with Q(0) = 1, r ∈ s. If ∑_{i∈t} U^i b_i = Q(U)∑_{i∈s} U^i a_i
-for all complex U, then a_r is the coefficient of X^r in the power series Q(X)⁻¹∑_{i∈t} X^i
-b_i. -/
-lemma sum_coeff_invOfUnit_smul_eq {R V} [CommRing R] [Algebra R ℂ] [AddCommGroup V] [Module ℂ V] {a
-  b : ℕ → V} {s t r} {Q : R[X]} (hQ : Q.coeff 0 = 1) (h : r ∈ s) (H : ∀ U : ℂ, ∑ i ∈ t, U ^ i • b i
-  = Q.aeval U • ∑ i ∈ s, U ^ i • a i) : ∑ i ∈ t, algebraMap R ℂ (coeff r (invOfUnit Q 1 * .X ^ i)) •
-  b i = a r := Module.eval_apply_injective ℂ (by ext f; simpa [← mul_assoc, mul_sum, mul_comm (f _),
-  *, ← PowerSeries.coeff_map, ← RingHom.map_mul] using congr(((invOfUnit Q 1).map (algebraMap R ℂ) *
-  coeToPowerSeries.ringHom $((funext (by simpa [eval_finsetSum, mul_comm] using congr(f $(H ·))) :
-  ∑ i ∈ t, f _ • .X ^ i = Q.map (algebraMap R ℂ) * ∑ i ∈ s, f _ • .X ^ i))).coeff r))
-
-lemma heckeSplit_mem_of_heckePolyOp (N : Submodule ℂ _) (h : ∀ T, heckePolyOp π hw T ∈ N) i :
-  heckeSplit π hw i ∈ N := byCases (by simpa using (@sum_coeff_invOfUnit_smul_eq ℂ _ _ _ _ _ _ 0 _ ∅
-  i 1 (by simp) · (fun U ↦ by simpa using (N.ker_mkQ.ge (h (-U))).symm) |>.symm :))
-  (by simp_all [heckeSplit, heckeFun, le_card_of_mem_basicDoubleCoset.mt])
-
-/-- At a split place w, for every p there are scalars t_i such that each vector y with Hecke
-eigensystem p at w satisfies T_{w,i} y = t_i y for all i. -/
-lemma exists_heckeSplit_eq_smul p : ∃ t : ℕ → ℂ, ∀ y, IsSphericalWith π hw p y → ∀ i,
-  heckeSplit π hw i y = t i • y := (skolem.1 (heckeSplit_mem_of_heckePolyOp ((LinearMap.id.smulRight
-  (@Subtype.val _ (IsSphericalWith π hw p))).range.comap (.pi (.applyₗ ·.1))) fun T ↦
-  ⟨_, funext (·.2.2 T |>.symm)⟩)).imp (by simp_all [funext_iff, -IsSphericalWith])

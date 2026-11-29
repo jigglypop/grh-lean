@@ -1,4 +1,4 @@
-import Lib.General.Groups.ResidualIrreducibility
+import Lib.General.NumberTheory.Valuation
 import Lib.PadicHodge.Crystalline.Jumps
 import Lib.PadicHodge.WachKisin.KummerChartExists
 
@@ -113,14 +113,9 @@ lemma p_not_dvd_frobE : ¬↑p ∣ (k.frobE a).1 := fun ⟨_, h⟩ ↦ not_p_dvd
 is invertible because p does not divide φ^a(E). -/
 def frobEUnit := (isUnit_WittCFlat_of_not_p_dvd (p_not_dvd_frobE a)).unit
 
-/-- The image in W(C^♭) of δ = zτ, as a unit; it is invertible because p divides neither z nor τ
-in A_inf. -/
-def zTauUnit :=
-  (isUnit_WittCFlat_of_not_p_dvd (Ainf.prime_p.not_dvd_mul not_p_dvd_tau k.not_p_dvd_z)).unit
-
 variable {a} {b : ℕ} (g : k.galMonoid)
 
-attribute [local simp] Chart.theta_z_ne_zero ne frobE_dvd_iff zTau coeff_derivative
+attribute [local simp] ne frobE_dvd_iff zTau coeff_derivative
 
 @[simp high] lemma frobE_ne_zero : (k.frobE a).1 ≠ 0 := p_not_dvd_frobE a ∘ by aesop
 
@@ -163,21 +158,3 @@ lemma not_frobE_dvd_frobE_of_ne (h : a ≠ b) : ¬(k.frobE a).1 ∣ k.frobE b :=
 lemma smul_phi_pow_comm {X} [MulAction (FrobGroup Γ) X] (x : X) : g • φ ^ a • x = φ ^ a • g • x :=
   by erw [smul_smul, smul_smul, Commute.pow_right (.prod (.all ..) (.one_right _))]
 
-lemma phi_pow_smul_z : φ ^ a • k.z.1 = k.z ^ p ^ a := by simp [phi_pow_smul, k.z_eq_teichmuller]
-
-lemma zTau_dvd_phi_pow_smul a : k.zTau ∣ φ ^ a • k.zTau := by simp [k.z_eq_teichmuller,
-  phi_pow_smul, mul_dvd_mul, tau, sub_one_dvd_pow_sub_one]
-
-/-- For a Kummer chart and a ≥ 0, the element δ = zτ of A_inf is prime to φ^a(E), that is, not
-divisible by it. -/
-lemma not_frobE_dvd_zTau a : ¬↑(k.frobE a) ∣ k.zTau :=
-  (·.trans (zTau_dvd_phi_pow_smul a)).mt (by simp)
-
-/-- For a Kummer chart, g in its group Γ' and s ∈ S, the element zτE divides gs − s in A_inf. -/
-lemma zTau_mul_E_dvd_smul_sub (s : k.S) : zTau * k.E ∣ g • s - s := let ⟨_, g, rfl⟩ := g
-  by obtain ⟨⟨h, hg⟩, _⟩ := fixes g, k.theta_z_ne_zero
-     grw [zTau, mul_rotate, mul_assoc,
-       k.associated_E_mul_tau_mu.dvd]; apply k.dvd_smul_sub_of_fixesLambda _ h
-     erw [← theta_smul, k.z_eq_teichmuller, smul_teichmuller] at *
-     cases untilt_dvd_iff.1 (by simpa using hg.symm.dvd)
-     simp_all [mu_dvd_of_theta_frobEnd, mul_dvd_mul, ← mul_sub_one]

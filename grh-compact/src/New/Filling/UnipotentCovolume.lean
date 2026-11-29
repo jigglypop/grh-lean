@@ -1,5 +1,6 @@
 import Lib.General.NumberTheory.FundamentalDomains
-import New.RealPlace.BesselOrthonormal
+import Lib.DiscreteSeries.Bessel.RealMeasures
+import New.RealPlace.CellNeighbourhood
 import New.Filling.BoxPartition
 
 /-! Set-up for this proof: size bookkeeping for the data of this proof.

@@ -1,4 +1,4 @@
-import Lib.DiscreteSeries.Bessel.BesselNormInvariance
+import Lib.DiscreteSeries.CuspKernel.BesselSchurBound
 import New.RealPlace.GramSection
 
 /-! Part of: Real-place Bessel integrals: band limits, energy and open-cell bound (see
@@ -113,54 +113,5 @@ lemma openCellChart_jacobian {𝔰 : Shape} : ∃ e : _ ≃ₗ[ℝ] _, MeasurePr
     inclMatrix, mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
     aesop (add simp skewCoords)
 
-/-- The chart `openCellChart` is injective where Z lies in the open cell. -/
-lemma openCellChart_injOn {𝔰 : Shape} : (𝔰.openCell ×ˢ Set.univ).InjOn openCellChart := by
-  have u : (fun q ↦ (@unipotentOf 𝔰 q).1.1 * 𝔰.dualCols).Injective := fun _ _ e ↦ by
-    simpa [by simpa using congr(𝔰.definiteColsᴴ * $e),
-      Prod.ext_iff] using congr(skewCoords (𝔰.isotropicColsᴴ * $e))
-  rintro ⟨Z, _, q, _, r⟩ ⟨hZ⟩ ⟨_, _, p, _, s⟩ ⟨⟩ e
-  cases by simpa [openCellChart, realFrameGram_mul_invariant, realFrameGram_gramSection,
-    Subgroup.mul_mem_sup, unipotentOf_mem_besselU0, *] using congr(realFrameGram $e)
-  have c {x g} (e : openCellChart (Z, x) = g) := by
-    simpa [coe_gramSection, hZ.1, hZ, diagLast_sqrt_mul_inv] using congr($(eq_mul_of_mul_inv_eq
-      e).1.1 * (𝔰.frameCols * Z⁻¹ * @diagLast 𝔰 (√(cornerDefect Z))⁻¹))
-  obtain ⟨this, e1⟩ := @u q p, (c e).trans (c rfl).symm
-  simp [entrywise, inclMatrix, forall_and] at e1 this
-  simp [openCellChart, cayleyChart_col_injective _ (funext e1.2.2), e1.1.elim this] at e ⊢
-  simp_all [@u r s, by simpa [Units.val_inj, cayleyChart_injOn.eq_iff] using
-    congr(𝔰.definiteColsᴴ * $e.1.1 * 𝔰.definiteCols)]
-
 open Real Fintype Metric
 
-/-- Let M ≥ 8(ϱ+1), 𝗀(Z) ≥ M⁻¹, all |Z_ab| ≤ M², P ≥ M^{9(ϱ+1)} and ‖Z' − Z‖ < P⁻⁶. Then 𝗀(Z') ≥
-𝗀(Z)/2, Z' lies in Ω (`Shape.openCell`), and ‖Z'⁻¹‖, ‖Z'‖, δ(Z')^{−1/2} ≤ P, with δ =
-`cornerDefect`. -/
-lemma mem_openCell_and_bounds_of_near {𝔰 M P Z Z'} (hg : M⁻¹ ≤
-  @gramDiscReal 𝔰 Z) (hM : 8 * (𝔰.ϱ + 1) ≤ M) (hZ : ∀ a b, ‖Z a b‖ ≤ M ^ 2) (hP : M ^ (9 * 𝔰.n) ≤
-  P) (h : Z' ∈ ball Z (P ^ 6)⁻¹) : gramDiscReal Z / 2 ≤ gramDiscReal Z' ∧ IsBoundedInCell Z' P := by
-  have ⟨r, m, _, _⟩ : 𝔰.n ≤ M ∧ 2 ≤ M ∧ M ≤ P ∧ 1 ≤ P := by grind [le_self_pow₀]
-  have p n := hP.trans' ∘ pow_le_pow_right₀ (m := n) (by grind)
-  have k := h.out.trans_le (c := 1) (by bound)
-  have z {Y} (h : dist Y Z < 1) a b : ‖Y a b‖ ≤ M ^ 3 := by
-    grw [norm_le_insert', hZ, ← Y.sub_apply, norm_apply_le_l2_opNorm, ← dist_eq_norm]; nlinarith
-  have s l := (abs_norm_sub_norm_le ..).trans ((norm_sub_le_of_holomorphic_bdd (f :=
-    (leadingMinor · l ^ 2)) (fun _ _ ↦ ⟨by simp [leadingMinor, det_apply]; fun_prop, by grw
-    [norm_pow, leadingMinor, norm_det_le_norm_pow, l2_opNorm_le_of_apply
-    (by tauto), ← sq, Fintype.card_fin, mul_pow, ← pow_mul, ← pow_mul, p, l.is_le, r, p] <;> lia⟩)
-    _ k).trans (c := M⁻¹ / 4) (by grw [mem_ball_iff_norm.1 h]; field; nlinarith))
-  have ⟨g, a⟩ : gramDiscReal Z ≤ 2 * gramDiscReal Z' ∧ 0 < gramDiscReal Z' := by
-    simp_all [Fin.forall_fin_succ', gramDiscReal, leadingMinor, frameDisc, mul_conj',
-      ← ofReal_pow]; grind [inv_pos]
-  have ⟨n, _⟩ := mem_openCell_iff.2 a
-  grw [g, m, ← inv_mul_le_iff₀, ← sq, ← le_sqrt', gramDiscReal_eq n, sqrt_mul, sqrt_sq,
-    inv_le_comm₀] at hg
-  have d := hg; grw [mul_le_of_le_one_right] at d; rw [mul_inv, inv_mul_le_iff₀] at hg
-  simp [IsBoundedInCell, Z'.inv_def, norm_smul, mem_openCell_iff]; grw [d, l2_opNorm_le_of_apply (by
-    simp_intro .. [adjugate_fin_succ_eq_det_submatrix']
-    grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply (by tauto), ← sq, Fintype.card_fin,
-      𝔰.ϱ.le_succ, r]),
-    hg, norm_det_le_norm_pow, l2_opNorm_le_of_apply (z k), ← sq, Fintype.card_fin, r]
-  ring; repeat first | bound | simp [*, cornerDefect, ← pow_add]
-
-lemma euclidean_enorm_sq_eq_sum {I} [Fintype I] (u : EuclideanSpace ℂ I) : ‖u‖ₑ ^ 2 =
-  ∑ i, ‖u i‖ₑ ^ 2 := by simp [enorm, u.nnnorm_eq, ← ENNReal.coe_pow]

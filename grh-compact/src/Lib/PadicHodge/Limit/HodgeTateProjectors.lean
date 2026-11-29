@@ -37,24 +37,9 @@ additively. -/
 def zmodPowToUnits m : QuotSpan (p ^ m : ℤ_[p]) →+ DiscreteUnits (PadicAlgCl p) := (rootPowHom
   ..).1.comp (Ideal.Quotient.lift _ (toZModPow m) (by simp [← ker_toZModPow])).toAddMonoidHom
 
-lemma map_cyclotomicGp_smul [Module ℤ_[p] μ] (f : μ →+ DiscreteUnits (PadicAlgCl p)) {n} (h : ∀ x,
-  p ^ n • f x = 0) x g : f ((cyclotomicGp g).1 • x) = unitsRep g (f x) :=
-  (map_cycChar_smul f n h x).trans (cycCharMod_eq_iff_unitsRep.1 zmod_eq_natCast_val (h x)).symm
-
 variable (h : IsPotCrys ρ) {S} [CommRing S] {V : DiscreteModule S Γ} {q : T →+ V} {m}
 
-lemma nsmul_zmodPowToUnits x :
-  p ^ m • zmodPowToUnits m x = 0 := by simp [← map_nsmul, ↓nsmul_quot_eq_zero]
-
 include hj h
-
-/-- Let j: Γ → G_p be an open embedding and T potentially crystalline, finite free over Z_p. For an
-additive map q from T to a group μ with any topology, values killed by p^m, and x in Z_f(T), the map
-q∘x is continuous. -/
-lemma crysCocycles.continuous_comp [TopologicalSpace μ] (q : T →+ μ) (k : ∀ y, p ^ m • q y = 0)
-    {x} (hx : x ∈ crysCocycles ρ) : Continuous (q ∘ x) := (isLocallyConstant_of_eventually_mul
-  (nearOne_eq_nhds_one hj ▸ (eventually_eq_pow_smul h hx m).mono
-  (by grind [apply_mul hx]))).continuous
 
 variable (e : ∀ g x, q (ρ g x) = V.ρ g (q x)) (k : q.ker = pPowMultiples T m)
 

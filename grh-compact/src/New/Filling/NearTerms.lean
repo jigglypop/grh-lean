@@ -88,27 +88,6 @@ variable {E : Type} [Field E] [NumberField E] [NumberField.IsCMField E] {𝔰 : 
 
 noncomputable instance : TraceOne (𝔸f E) := ⟨(2⁻¹ : E), by norm_num [← map_add]⟩
 
-/-- Strong approximation for the unipotent group 𝖴 of the form H^ϱ ⊥ T, with T invertible
-hermitian over E: every open set of matrices containing a finite adelic point of 𝖴 contains
-a rational point of 𝖴. -/
-lemma besselU_dense {T : 𝔰.Form E} [IsHermUnit T] {T' : 𝔰.Form (𝔸f E)} (e : T.splitGram.map (↑) =
-  T'.splitGram) : besselU ≤ (T.besselU.map (U.map _ (h :=
-  e))).topologicalClosure := have : IsHermUnit T'.splitGram := e ▸ ⟨Matrix.IsHermitian.map
-    IsHermUnit.conjTranspose_eq _ fun _ ↦ by simp, IsHermUnit.isUnit.map (RingHom.mapMatrix _)⟩
-  (unipotentBelow_eq_besselU .refl).ge.trans (unipotentBelow_induction (C := fun _ x ↦
-    x ∈ _) (by simp) (fun l x c _ i ↦ by
-    obtain h | h := le_or_gt 𝔰.ϱ l; simpa [eq_one_of_mem_floorGroup_inf c (.inr h)]
-    obtain ⟨p, rfl⟩ := exists_eq_heisenbergElem_of_mem (a := ⟨l, h⟩) c
-    exact mul_mem (map_mem_closure ((U.isClosedEmbedding_mat IsHermUnit.isUnit).continuous_iff.2 (by
-      simp [Function.comp_def, TraceOne.heisenbergElem, eichlerMap]; fun_prop))
-      ((DenseRange.piMap fun _ ↦ denseRange_algebraMap_finAdele).prodMap ((show Function.Surjective
-      skewPart from (⟨TraceOne.τ * ·.1, by simp [skewPart, ← add_mul]⟩)).denseRange.comp
-      denseRange_algebraMap_finAdele (by fun_prop)) _) fun _ ⟨q, k⟩ ↦
-      k ▸ ⟨_, unipotentBelow_le_besselU (heisenbergElem_mem_floorUnipotent _ (q.1, skewPart q.2)).2,
-      by ext; simp [inclMatrix, U.map, TraceOne.heisenbergElem, eichlerMap, ← e, Matrix.vecMulVec,
-      Matrix.vecMul, entrywise, apply_ite (algebraMap ..), apply_ite star,
-      TraceOne.τ, -Fintype.sum_sum_type, -splitGram_eq_ite_oppositeIndex]⟩) i) _)
-
 attribute [local simp] Filling.ratToFin_toBesselH Filling.termPosition mul_assoc
 
 end
@@ -119,16 +98,6 @@ variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰}
 
 @[simp] lemma Filling.unipotentChar_one : S.unipotentChar 1 = 1 := by simp [unipotentChar,
   simpleRootSum_eq_zero_of_mem_besselH]
-
-/-- Strong approximation for 𝖴: for x ∈ 𝖴(𝔸_f) and any y in the finite adelic unitary group,
-some rational u ∈ 𝖴 has y⁻¹ x⁻¹ u y ∈ K(g). -/
-lemma Filling.exists_besselU_approx {x} (hx : x ∈ besselU) y : ∃ u ∈ besselU,
-  y⁻¹ * (x⁻¹ * S.ratToFin u) * y ∈
-  S.principalLevel := by simpa using! Set.exists_mem_image.1 ((closure_inter_open_nonempty_iff
-  ((S.principalLevel_eq_unitaryLevel ▸ (isOpen_intGL isOpen_Ô).preimage_val.and
-  isOpen_Ô.matrix.preimage_of_continuous : S.principalLevel.IsOpen).preimage_of_continuous (f :=
-  (y⁻¹ * x⁻¹ * S.toLatBasis · * y)) (.subtype_mk (by fun_prop) _))).1 ⟨_, besselU_dense
-  (map_splitGram_ratMiddle ..) (toLatBasis_mem_besselU.1 (S.toLatBasis.1.4 x ▸ hx)), by simp⟩)
 
 /-- If u, v ∈ 𝖴 and h ∈ H are finite adelic points with u⁻¹ h⁻¹ v h ∈ K(g), then the character
 `Filling.unipotentChar` takes the same value at u and v. -/
@@ -149,32 +118,6 @@ lemma Filling.eq_and_mem_classUnip_of_besselS [ok : S.IsAdmissible] {c d γ} (h 
     (aut_columnLevel ..).le ⟨⟨·, rfl⟩, ·⟩) η (by simp_all [ok.1, principalLevel_eq_unitaryLevel,
     ↓mem_unitaryLevel_of_besselU_mul (u.termPosition_mem_besselU c) (inclHFin_mem_besselH _)]))
 
-lemma Filling.exists_rat_approx_unipotentChar_eq c {u} (hu : u ∈ besselU) :
-    ∃ u₀ ∈ besselU, u⁻¹ * S.termPosition c c u₀ ∈ S.principalLevel ∧
-  S.unipotentChar (S.ratToFin u₀) = S.unipotentChar u := (exists_besselU_approx
-  ((besselS_le_normalizer_besselU (mem_unitriGroup_of_mem_floorGroup (inclHFin_mem_besselH c.out))
-  _).1 hu) (S.h c)).imp (by simp_all [unipotentChar_eq_of_mem_principalLevel hu _ c.out])
-
-lemma Filling.exists_besselS_mem_termsOver [ok : S.IsAdmissible] c {σ} :
-    σ ∈ S.reducedImage besselS → ∃ d, ∃ γ ∈ besselS, γ ∈ S.termsOver c σ d := fun ⟨k, hk, _⟩ ↦ by
-  obtain ⟨u, hu, _, ⟨g, ⟨⟩⟩, e⟩ := S.range_inclHFin ▸ mem_besselS.1
-    (mul_mem (mem_unitriGroup_of_mem_floorGroup (inclHFin_mem_besselH c.out)) hk)
-  obtain ⟨⟨x, hx, l⟩, d, η, a, rfl⟩ := exists_besselU_approx hu (S.inclHFin g),
-    exists_eq_map_mul_rep_mul stdEmbFin S.columnLevel (·.out_eq) g
-  exact ⟨d, x * toBesselH _ _ η, mem_besselS.2 ⟨_, hx, _, toBesselH_mem η, rfl⟩, (div_mem l (ok.1.le
-    a.2)).imp' (k * ·) (by simp_all [division_def, ← mul_inv_eq_of_eq_mul e, ratToFin_toBesselH η])⟩
-
-/-- Freeness: for rank n ≤ |κ|, a rational element γ of the
-standard unitary group U(n) is 1 if, for some finite adelic g, g⁻¹γg is integral and
-congruent to 1 modulo every chosen place above the prime q_i. -/
-lemma Filling.eq_one_of_reduceAt_eq_one [StablyUnram E] {n} [Fintype.{0} n] (hn : Fintype.card n ≤
-  𝔰.k) i {γ g} hk (h : ∀ w : S.chosenPlaces i,
-  Kf.reduceAt w ⟨g⁻¹ * (stdSpace E n).embFin γ * g, hk⟩ = 1) : γ = 1 := by
-  apply (map_eq_one_iff _ Fact.out).1 ((classAut_eq_bot _ _ le_rfl g).le ⟨⟨_, rfl⟩, _, funext h,
-    rfl⟩) <;> simp [S.chosenPlaces_q i, S.card_chosenPlaces, finrank_eq_two_mul_card_infinitePlace,
-    pow_mul]; rify; gcongr
-  grw [hn, ← le_levelPrime, ← k_le_b, ← S.ϱ_le_k.dest.choose_spec]; norm_cast; lia
-
 end
 
 namespace Filling
@@ -183,11 +126,6 @@ open Subgroup Real NumberField Matrix Finset ComplexOrder Complex Fin Classical 
 variable {R : Type} [CommRing R] [StarRing R] {𝔰 : Shape} {T : 𝔰.Form R} {s s' : T.G} {E : Type}
   [Field E] [CMType E] {S : Filling E 𝔰} {γ u : S.G E} {c : S.Classes} {c' : S.Classes} {r : S.GRes}
   {x : Fin (𝔰.ϱ + 1) → E} {y} (v)
-
-lemma frameImage_mul : frameImage (s * s') = s.1.1 * frameImage s'.1.1 := rfl
-
-lemma frameImage_mul_of_mem_besselU0 : u ∈ besselU0 → frameImage (γ * u).1.1 =
-  frameImage γ := by simp_all [mem_besselU0_iff, submatrix_mul_besselFrame]
 
 lemma frameImage_inv_mul_eq_iff : frameImage (s⁻¹ * s').1.1 = frameImage 1 ↔ frameImage s.1.1 =
   frameImage s' := s.1.4 ▸ comm.trans s⁻¹.1.1.mul_right_inj_of_invertible
@@ -209,45 +147,9 @@ lemma frameProducts_mulVec_of_frameImage_eq (e : frameImage 1 *ᵥ x = frameImag
 lemma eq_zero_of_ratMiddle_form_eq_zero (hv : v (.inr ()) = 0) (h : star v ⬝ᵥ S.ratMiddle E *ᵥ
   v = 0) : v = 0 := by simpa [middleGram, *, conj_mul'] using congr(Φ ofNonempty $h)
 
-/-- Let t = γf·y be orthogonal to e₁, …, e_ϱ, with h(z, t) = D. Then t has no e*-part,
-z-coordinate −D/N, and X₀-part t₀ with N|t₀|_v² = |D|_v² − N²|y_z|_v² at each infinite v; if
-this is ≤ 0 somewhere, t lies in the span of f. -/
-lemma norm_sq_middle_part_eq {D t} (h : S.frameProducts γ *ᵥ y = Pi.single 𝔰.top D) (e :
-  frameImage γ.1.1 *ᵥ y = t) : ((∀ a, t (eStar a) = 0) ∧ -(S.N * t 𝔰.z) = D) ∧
-  ∀ v, let s := S.N * ∑ i, ‖Φ v (t (𝔰.indexX₀ i))‖ ^ 2
-  s = ‖Φ v D‖ ^ 2 - (S.N * ‖Φ v (y 𝔰.top)‖) ^ 2 ∧ (s ≤ 0 → ∃ x, frameImage 1 *ᵥ x = t) := by
-  have := (congr(Φ · $(frameImage_mulVec γ y ▸ U.form_mulVec_mulVec ..)))
-  simp_all [↓e, ↓frameImage_one_mulVec, frameGram_eq_frameImage, middleGram, @eq_comm _ _ D,
-    ← ofReal_inj]
-  use fun _ ↦ ⟨by grind [conj_mul'], (⟨t ∘ 𝔰.besselFrame, by
-    simpa [init, @eq_comm E] using ·.antisymm (by positivity)⟩)⟩
-
-lemma map_termDisc_eq_norm : Φ v (S.termDisc γ) = ‖Φ v (S.termDisc γ)‖ := eq_coe_norm_of_nonneg (by
-  choose y e l using exists_mulVec_eq_single_det (S.frameProducts γ)
-  simpa [l, mul_pow] using
-    zero_le_real.2 (((norm_sq_middle_part_eq e rfl).2 v).1.subst (by positivity)))
-
-lemma hasLevel_last (h : S.termDisc γ ≠ 0) : S.HasLevel (last _) γ := ⟨⟨1, by simp; lia⟩, fun e ↦ by
-  have := map_termDisc_eq_norm (γ := γ) ofNonempty; simp_all [leadingMinor, neg_eq_self], by grind⟩
-
-lemma gramDiscReal_realFrameGram_ratToInf : gramDiscReal (realFrameGram (S.ratToInf γ v)) = (∏ a :
-  Fin 𝔰.n, S.frameScaleSq v a) ^ 2 * ‖Φ v (S.termDisc γ)‖ := congrArg _ (by simp [↓ofReal_mul,
-  ↓← map_termDisc_eq_norm, leadingMinor, ↓det_submatrix_realFrameGram_ratToInf, frameScaleSq,
-  prod_univ_add, pow_add, field] : frameDisc 1 ((realFrameGram _).submatrix id id) = ofReal _)
-
-lemma ratToInf_mem_besselU0 (h : u ∈ besselU0) v : S.ratToInf u v ∈ besselU0 :=
-  ⟨h.1.ratToInf_mem_unitriangularOn v, h.2.ratToInf_mem_unitriangularOn v⟩
-
 lemma mul_mem_boxedPoints_iff {u} (hu : ∀ v, u v ∈ besselU0) : u * y ∈ S.boxedPoints ↔
   y ∈ S.boxedPoints := by simp_all [boxedPoints,
   besselSize_besselS_mul (mem_unitriGroup_of_mem_besselU (hu _).1), frameVector_mul, mem_sup_left]
-
-lemma _root_.IsNormalForm.ratToInf {j} : IsNormalForm j γ → IsNormalForm j (S.ratToInf γ v)
-  | ⟨_, hc, h⟩ => ⟨_, by simpa using congr(Φ v $hc), fun a ↦ (by
-  choose x y e h using h a ·; let d := (S.basisScale v (𝔰.besselFrame a) / S.basisScale v ·)
-  refine ⟨d ∘ 𝔰.besselFrame * Φ v ∘ x,
-    d ∘ 𝔰.besselFrame * Φ v ∘ y, ?_, ?_⟩; convert congr(d * Φ v ∘ $e)
-  all_goals simp [mulVec_eq_sum, mul_sum]; grind [basisScale_ne_zero])⟩
 
 lemma termsOver.isIntMatrix_termPosition : γ ∈ S.termsOver c r c' →
   IsIntMatrix (Ô E) (S.termPosition c c' γ).1.1 | ⟨k, _, e⟩ => e ▸ k.2.isIntMatrix
@@ -265,10 +167,6 @@ lemma frameGram_termPosition : (S.latMiddle _).frameGram (S.termPosition c c' γ
     ← Matrix.mul_assoc, map_splitGram_ratMiddle, -splitGram]
   congr; simp [classCoord, ← ext_iff]
 
-lemma IsNear.mul_of_mem_besselU0 {u'} (h : S.IsNear γ) (hu : u ∈ besselU0) (hu' : u' ∈ besselU0) :
-  S.IsNear (u * γ * u') := h.imp' (S.ratToInf u * ·) (by simp_all [mul_assoc,
-  mul_mem_boxedPoints_iff, ratToInf_mem_besselU0])
-
 variable (k : γ ∈ S.termsOver c r c') (l : Fin (𝔰.ϱ + 1 + 1))
   (w : NumberField.InfinitePlace E) (a : Fin (𝔰.ϱ + 1)) (b : Fin (𝔰.ϱ + 1))
 
@@ -281,9 +179,6 @@ lemma mem_besselS_iff_frameImage : s ∈ besselS ↔ ∀ i a, a.1 ≤ FI.level i
 lemma pow_le_tailScale {e} (h : e ≤ 10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E) : S.b ^ e ≤ S.tailScale := by
   rify at h; grw [tailScale, ← rpow_natCast, ← S.pow_le_k,
     rpow_le_rpow_left_iff] <;> grind [thousand_le_b]
-
-lemma tailScale_pow_four : S.tailScale ^ 4 = S.b ^ (𝔰.k * numInfPlaces E) := by
-  erw [← rpow_mul_natCast, ← rpow_natCast] <;> grind [thousand_le_b]
 
 lemma of_size_bounds {p : Prop} (h : 2 ≤ S.g → 2 ≤ S.tailScale → 1000 ≤ S.b → 2 ≤ S.b → 0 ≤
   S.besselEnergy → 0 ≤ S.mainEnergy → 0 < S.N →
@@ -298,11 +193,6 @@ lemma IsNear.norm_frameProducts_le [S.IsAdmissible] : S.IsNear γ → ‖Φ w (S
   simp [boxedPoints, boxSize, forall_and, -forall_fin_succ'] at *
   nth_grw 1 [← one_le_abs_kappa, h.1, k.1, N_le] at t <;> simp [field] at *
   grw [t]; gcongr <;> nlinarith [S.ϱ_le])
-
-lemma IsNear.norm_map_leadingMinor_le [S.IsAdmissible] (h : S.IsNear γ) : ‖Φ w
-  (leadingMinor (S.frameProducts γ) l)‖ ^ 2 ≤ S.b ^ (11 * 𝔰.n ^ 3) := have := S.one_le_b; by
-  grw [← place_apply, leadingMinor, det_le (by bound [h.norm_frameProducts_le]), factorial_le_pow]
-  simp; grw [l.is_le, S.succ_le_b, sq]; simp; gcongr; nlinarith [S.ϱ_le, l.2]
 
 include k
 

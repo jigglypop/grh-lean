@@ -110,33 +110,6 @@ open Matrix MeasureTheory Measure Complex MeasurableEquiv Fin
 
 attribute [local instance] sigmaFinite_map
 
-/-- Integration in Bruhat coordinates Z = x⁻ diag(c) x⁺, x^± unitriangular: for measurable f ≥ 0
-on n×n complex matrices, ∫ f dZ = ∫ ∏_a |c_a|^{4(n−1−a)} ∫ f(x⁻ diag(c) x⁺) dx⁻dx⁺ dc, with
-a numbered from 0. -/
-lemma lintegral_bruhat_coords {n f} (hf : Measurable f) : ∫⁻ c : Fin n → ℂ,
-  (∏ a : Fin n, ‖c a‖ₑ ^ (4 * a.rev.1))
-  * ∫⁻ q : _ × _, f ((unitriMatrix q.1)ᴴ * diagonal c * unitriMatrix q.2).row = ∫⁻ Z, f Z := by
-  have A := volume_measurePreserving_arrowProdEquivProdArrow ℂ ℂ
-  induction' n with n ih <;> simp (disch := with_unfolding_all fun_prop [row]) only [volume,
-    lintegral_map, lintegral_prod, ← (measurePreserving_piFinSuccAbove _ 0).symm.2,
-    ← pi_map_pi, ← (measurePreserving_arrowProdEquivProdArrow ..).symm.2]
-  simp [empty_eq]
-  apply lintegral_congr_ae ((ae_ne _ 0).mono fun c _ ↦ .symm ?_)
-  erw [lintegral_eq_det_mul (c • 1), lintegral_lintegral_swap, lintegral_eq_det_mul
-    (c • 1), lintegral_lintegral, ← funext fun u ↦ lintegral_add_left_eq_self _
-    (u.1 · • c • u.2), lintegral_lintegral_swap, ← ih]
-  simp [consEquiv, prod_univ_succ, ← lintegral_const_mul']
-  ring_nf; congr!
-  erw [lintegral_lintegral, lintegral_lintegral, ← (((A _).prod ((A _).comp (volume_preserving_pi
-    fun _ ↦ conjLIE.measurePreserving.prod (.id _)))).comp ((measurePreserving_sumPiEquivProdPi
-    _).comp ((measurePreserving_piCongrLeft _ (.ofBijective ((⟨·.1.map succ succ, by grind⟩) ⊕ᵥ
-    (⟨⟨0, succ ·⟩, by simp⟩)) (.of_existsUnique _ ?_))).trans (A _)).symm)).lintegral_comp
-    (α := UpperEntries _ × _)]
-  congr!
-  all_goals first | fun_prop [row] | simp [funext_iff, diagonal, sumPiEquivProdPi, mul_apply,
-    unitriMatrix,
-    piCongrLeft, arrowProdEquivProdArrow, forall_fin_succ, sum_univ_succ, ExistsUnique]; grind
-
 open MatMul Norms.L2Operator
 
 attribute [local simp] forall_fin_succ' Matrix.mul_apply frameMatrix inclMatrix

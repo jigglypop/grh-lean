@@ -66,35 +66,11 @@ lemma prod_mem_holomorphicData (ho : IsPosFirstOrder s o) {P l' ν : _ → _} {l
   (fun _ ↦ oscillatorPair_detTwist.column_rep.derives.isCoeffMap 1) (ℓ.compContinuousMultilinearMap
   _) fun _ _ ↦ oscillatorPair_detTwist (γ := 0).column_rep.unitary_rep.1 _)⟩
 
-/-- Let the linear map f to the Fock space intertwine the conjugate of the representation of
-weight (κ, e′) of the definite second group with its Weil action. If f of the highest vector
-is holomorphic of weight u, so is every f(ξ̄). -/
-lemma mem_holomorphicData_of_highestVector {κ e' l ξ} (f : _ →ₗ[ℂ] _) (hl : ∀ w, (l w).Injective)
-  (law : ∀ y ξ, realPairWeil γ e (1, y) (f (star ξ)) = f (star (conjWeylRep (n := n') κ e' y ξ)))
-  (h : f (highestVector κ l) ∈ holomorphicData s 1 o u γ e) : f ξ ∈ holomorphicData s 1 o u γ e :=
-  (Finsupp.mem_span_range_iff_exists_finsupp.1 (Not.imp_symm Submodule.exists_le_ker_of_notMem
-  fun ⟨φ, a, k⟩ ↦ a (highestVector_cyclic hl e' φ (star ξ) (.inr (Submodule.span_le.1 k ⟨·,
-  rfl⟩))))).elim fun c q ℓ ↦ by simpa [eq_star_of_eq_star q, Finsupp.sum, ← law, rep_apply_apply,
-  star_highestVector] using (IsHolOfWeight.sum _ (h <| ℓ ∘L realPairWeil γ e ⟨1, ·⟩))
-
-lemma isAdelicHol_pairTheta {s' : n' → _} [WeilData E] {S T a b φ ψ v f k} [AutChar.HasWeight a γ φ]
-    (h : v ∈ holomorphicData s s' o u γ e) [AutChar.HasWeight b e ψ] :
-  IsAdelicHol o u (pairTheta S T a b (integrated _ v f) ⟨·, k⟩) := (by
-  simpa [← pairWeil_integrated S T a b, rep_apply_apply] using! h <|
-    θ _ ∘L pairWeil _ _ a b ⟨·, k⟩ ∘L (integrated _).flip f)
-
 open Matrix.Norms.L2Operator in
 /-- For an element u of the archimedean group, the maximum over infinite places of the operator
 norm of the matrix of u at that place. -/
 noncomputable abbrev maxOpNorm {E n : Type} [Field E] [NumberField E] [Fintype n] {s : n → ℤˣ}
     (u : GInf E s) := ‖(u · |>.1.1)‖
-
-lemma star_mem_rapidOfLevel (h : F ∈ rapidOfLevel V a) :
-    star F ∈ rapidOfLevel V a := h.imp (.imp .conj (by simp [IsRapid])) (congr(star $(· ·)))
-
-lemma mul_sum_mem_rapidOfLevel (h : ∀ i, F * f i ∈ rapidOfLevel V a) :
-  F * (∑ i, c i * f i ·) ∈ rapidOfLevel V a := by
-  simpa [Pi.mul_def, mul_sum, mul_left_comm, sum_fn] using Submodule.sum_smul_mem _ c fun i _ ↦ h i
 
 lemma integral_mul_sum_const_mul (h : ∀ i, F * f i ∈ rapidOfLevel V a) : ∫ x, F x * ∑ i,
   c i * f i x ∂V.quotMeasure = ∑ i, c i * ∫ x, F x * f i x ∂V.quotMeasure := by
@@ -106,15 +82,6 @@ section
 variable {n n' E : Type} [Field E] [NumberField E] [IsCMField E] {ι : Type*} [Fintype ι]
   {w : ι → FinPlace E} (f : (∀ _, Matrix n' n _) → ℂ) [Fintype n] [Fintype n'] {x : n' × n → 𝔸f E}
   {y : n' × n → 𝔸f E} {𝔪 : Modulus E}
-
-omit [IsCMField E] in
-/-- If the entries of y and x differ by elements of absolute value less than 1 at each place w
-i, then `residueDatum` w f takes the same value at y and at x. -/
-lemma residueDatum_congr (h : ∀ i p, Valued.v ((y - x) p (w i)) < 1) : residueDatum w f y =
-  residueDatum w f x := by
-  dsimp [residueDatum, Matrix.map, vecToMat, residueOrZero]
-  simp [← mem_LocInt, ← fun i p ↦ (add_mem_cancel_left (h i p).le : _ ↔ x p _ ∈ LocInt _)]
-  congr! 7; exact residue_eq_iff_valuation_sub_lt_one.2 (h ..)
 
 @[simp] lemma reductionK₀_map_modulusResidue 𝔪 {w} h (k : Kf E n) : (reductionK₀ 𝔪 k).1.map
   (modulusResidue _ h) = (Kf.reduceAt w k).1 := by ext; apply_rules [modulusResidue_reduction]
@@ -146,24 +113,6 @@ lemma isSchwartzBruhat_residueDatum (hw : ∀ i j, star (w i) ≠ w j) :
 applied to the vacuum. -/
 @[simp↓] lemma modDatum_vacVector Ψ : modDatum V V' 𝔪 Ψ vacVector =
   name _ 𝔪.places (𝔪.liftFn (Ψ ∘ vecToMat)) (vacElem _) := by simp [modDatum, integrated_name]
-
-/-- Let 𝔪 = (ḡ) and let x be a finite adelic vector of Hom(V,V') with gx integral. Then ϱ(αx) of
-the vacuum is ∑_y χ(z_y)·`modDatum` of the indicator of y, over matrices y modulo 𝔪, for
-some finite adeles z_y; χ = `stdLattice.psi₀`. -/
-lemma exists_heis_vacElem_eq_sum_modDatum {g} (h : ideal 𝔪 = span {star g}) (hx : ∀ i,
-  algebraMap E _ g * x i ∈ Ô E) : ∃ z : _ → _, (V.hom V').ϱ (finVec x) (vacElem _) = ∑ y,
-  stdLattice.psi₀ E (z y) • modDatum V _ 𝔪 (Pi.single y 1) vacVector := by
-  have k q y : 𝔪.reduction y = 0 → y * star (x q) ∈ Ô _ := by
-    simp +contextual [𝔪.reduction_eq_zero_iff, h, mem_span_singleton, dvd_iff_exists_eq_mul_left,
-      mul_assoc, mul_mem, by simpa using star_mem_Ô (hx q)]
-  erw [← finHeisOp_vacElem (star_mem_Ô <|
-    k · _ ((RingHom.sub_mem_ker_iff _).2 (𝔪.reduction_idem_mul 1))), _root_.smul_apply, map_smul,
-    rho_finVec, (_ : x + _ = _), ← projOn_vacElem, ← name_char_eq_translate_projOn _ _ (⟨_, k · ⟨_,
-    𝔪.generator_spec.1⟩ (by simp [generator_spec])⟩),
-    ← modDatum_vacVector _ _ (𝔪.primAddChar <| matToVec · ⬝ᵥ _), modDatum_eq_sum]
-  simp +singlePass [← (𝔪.reduction_surjective _).choose_spec]
-  simp [smul_sum, smul_smul, stdLattice.semichar, ← AddChar.map_add_eq_mul]; tauto
-  ext; simp [sub_mul]
 
 variable {E n n' : Type}
 

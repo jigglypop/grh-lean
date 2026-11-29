@@ -1,4 +1,5 @@
-import New.Seesaw.DoubleLiftValue
+import New.Seesaw.EdgePair
+import Lib.Weil.Periods.UnfoldingStep
 import Lib.SiegelWeil.RallisInner.SharpData
 import New.Exchange.AlgebraicPartDefs
 
@@ -22,15 +23,9 @@ variable {P} {D : Data P} (ϑ : D.TameChar) (j) (s : D.G) (N T : Type) [Fintype 
 /-- The inclusion of the basis index set of Y_j in that of Y_{j+1} as the first summand. -/
 abbrev Data.inclY (j : ℕ) : D.Y j ↪ D.Y (j + 1) := .inl
 
-lemma Data.liftTamePart_eq_of_mem_Q (w : ϑ.Q) : D.liftTamePart ϑ j w =
-  ϑ.ψ w := by simp [liftTamePart, IsChosen, D.levelNorm_mem_and_notMem_of_mem_Q ϑ]
-
 /-- The subgroup of the lattice stabiliser K₀ for Y_j of elements reducing to 1 at every chosen
 place, those over g and those of the twist ϑ. -/
 abbrev Data.levelY := levelOf (n := D.Y j) (D.levelPlaces ϑ).placeAt ⊥
-
-lemma Data.levelY_le_chosenLevel : levelY ϑ j ≤ chosenLevel :=
-  Subgroup.map_mono fun _ e ↦ congr(($e <| .inl ·))
 
 /-- The finite datum on Hom(Y_j, Y_{j+1}) named, on the vacuum, by the indicator of the block
 inclusion (1;0) modulo the product of the chosen places and those of Q. -/
@@ -65,9 +60,6 @@ lemma Data.thetaKernelY_omega_upsilonY {k k' g g'} (e : reduceFamily _ k = g) (e
 T. -/
 def blockNumber {R T} : ∀ j, BlockIndex R T j →
   Fin (j + 1) | 0 => 0 | j + 1 => castSucc ∘ blockNumber j ⊕ᵥ fun _ ↦ last _
-
-lemma blockNumber_eq_zero {R T} j : ∀ i, @blockNumber R T j i = 0 ↔ i ∈ Set.range
-  (BlockIndex.firstBlock j) := j.rec (by tauto) fun _ _ ↦ show ∀ i, _ ↔ ∃ _, Sum.inl _ = i by simpa!
 
 instance Data.instNonemptyY : Nonempty (D.Y j) := .map (BlockIndex.firstBlock j) inferInstance
 
@@ -144,34 +136,6 @@ def Data.iotaAtLevel : D.principalForms (D.spaceY 0) →ₗ[ℂ] LevelPlaces.Lev
   by simpa [lastLevelChar] using! algFormRep_iota ϑ 1 y _ _ rfl (h · ⟨⟩ |>.1) fun x ↦
     (h (.inl x) ⟨⟩).2 ▸ submatrix_one_embedding _
 
-/-- For s in 𝖦, a chosen element of K₀ on Y_m reducing to diag(s, 1) at the places above g and
-to 1 at Q. -/
-def Data.groupLift :=
-  liftResidue (firstBlockHom (D.levelPlaces ϑ) (@BlockIndex.firstBlock _ (Fin D.t) D.m) s)
-
-/-- The chain of lifts ι_μ commutes with the group 𝖦: ι_μ(s·y) is the right translate of ι_μ(y)
-by the finite element `Data.groupLift` attached to s. -/
-lemma Data.iota_principalRep y : ι ϑ (D.principalRep _ s y) =
-  algFormRep _ _ (groupLift ϑ s) (ι ϑ y) := by
-  let g := firstBlockHom (D.levelPlaces ϑ) (@BlockIndex.firstBlock _ (Fin D.t) D.m) s
-  have e {x a b} (h : blockNumber .. ≠ 0) : g x a b = ite _ 1 0 :=
-    x.rec (fun _ ↦ (extendGL_spec ..).2 a (by rwa [← blockNumber_eq_zero]) b) (by tauto)
-  simpa [show ∀ x l, (g x).1.toSquareBlock (blockNumber _) (.succ l) = 1 by simp_all [← ext_iff,
-            toSquareBlock_def]] using! (algFormRep_iota ϑ s y _ _ (reduceFamily_liftResidue g) (by
-    grind only [BlockTriangular]) fun _ ↦ (extendGL_spec ..).1).symm
-
-lemma card_parabolic_blockNumber j : ∃ k, ∀ R [CommRing R], Nat.card (parabolic (R :=
-  R) (@blockNumber N T j)) = .card (GL N R) * .card (GL T R) ^ j * .card R ^ k := j.rec ⟨0, by simp!
-  [parabolic, BlockTriangular]⟩ fun j ⟨k, H⟩ ↦ ⟨k + Fintype.card (T × BlockIndex N T j), fun R ↦
-  have e (u : parabolic (R := R) (@blockNumber N T j.succ)) := (ext fun _ _ ↦ u.2 (by simp!) :
-    u.1.1.toBlocks₂₁ = 0) ▸ fromBlocks_toBlocks _
-  have d u := isUnit_fromBlocks_zero₂₁'.1 ⟨_, (e u).symm⟩
-  by simp [Nat.card_congr (β := parabolic (blockNumber j) × _ × GL T R) (.mk (fun u ↦
-       (⟨(d u).1.unit, fun _ _ ↦ (u.2 ·)⟩, _, (d u).2.unit)) (fun (x, y, z) ↦
-       ⟨.mk'' (fromBlocks x.1 y 0 z) (by simp!), by simpa! [parabolic, BlockTriangular,
-       lt_asymm] using! x.2⟩) (by ext : 2; use e ·)), H, Matrix, Nat.card_pi]
-     ring⟩
-
 lemma LevelPlaces.ker_reductionK₀_eq {N : Type} [Fintype N] : (X.levelModulus 1).reductionK₀.ker =
   (reduceFamily (n := N) X.placeAt).ker := by ext; simp [Units.ext_iff.trans
   ((X.levelModulus 1).matrix_ext_modulusResidue X.apart.1), funext_iff]; rfl
@@ -195,28 +159,3 @@ def Data.gradingY k (hk : k ≤ 2 * D.ϱ + 1 := by omega) := (⟨D.indexEquivY k
     simp [ne, ne_zero_of_differentIdeal_eq_span P.different_eq_span_varpi,
       ← coe_star_ringOfIntegers, P.star_ϖ]⟩ : Grading (D.spaceY k) D.N _ _)
 
-/-- For M = m, the presentation of Y_M as a space of rank n_M − 1 in grade 0 plus a string of
-length 0. -/
-def Data.lastGrading {M} (e : D.m = M) : Grading (D.spaceY M) D.N (D.InitIndex M) 0 := e ▸ by
-  use .trans (.sumEmpty ..) D.lastIndexEquiv.symm,
-    D.isStd_spaceY.std_induction (funext₂ ?_), ?_, 1 <;> simp [gradedGram, ne]
-
-/-- The finite evaluation `ArrowPair.finEval` of the pair of arrows Y_{2i} → Y_{2i+1} → Y_{2i+2}:
-for the middle pair if i < ϱ, the last pair if i = ϱ, and 0 beyond. -/
-def Data.pairEvalY i := by refine if _ : i < D.ϱ then (middlePair (D.gradingY (2 * i))
-  (D.gradingY (2 * i + 1)) (D.gradingY (2 * i + 2)) ?_ ?_ ?_).finEval else if _ : D.ϱ =
-  i then (lastPair (D.gradingY _) (D.gradingY _) (D.lastGrading ?_) ?_ ?_
-  congr($D.π_mul_star) ?_).finEval else 0 <;> (try simp [gradingY]) <;> grind
-
-/-- The natural number g^{f𝗇²}, with g = g₀g₁, f the number of infinite places, 𝗇 = `Data.n` m. -/
-abbrev Data.cutBound := D.gProd ^ (D.f * D.n D.m ^ 2)
-
-/-- For a tuple y of finite adelic group elements of the Y_k, the family of finite data Υ on
-Hom(Y_k, Y_{k+1}) moved by y under the twisted Weil action. -/
-def Data.translatedUpsilon ϑ (y : ∀ _, _) k :=
-  liftWeilFin (D.chainChar ϑ (k + 1)) (y k, y _) (upsilonY ϑ k)
-
-/-- The finite evaluation `Data.pairEvalY` of pair i on the data of lifts 2i+1 and 2i+2, moved by
-(y_{2i}, y_{2i+1}) and (y_{2i+1}, y_{2i+2}) as in `Data.translatedUpsilon`. -/
-def Data.evaluatedDatum ϑ y i :=
-  D.pairEvalY i (arrowProduct (translatedUpsilon ϑ y _).1 (translatedUpsilon ϑ y _).1)

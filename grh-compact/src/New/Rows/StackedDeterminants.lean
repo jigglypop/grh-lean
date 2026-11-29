@@ -169,23 +169,12 @@ def heckePolyOnForms (X : ℂ) : Module.End ℂ O.FormV :=
     hw · (LevelPlaces.LevelForm.mem_sphericalAt ⟨_, h⟩ hS) levelOf_le_Kf h)
   by simp [heckePolyOp, heckePolyEval, sum_mem, Submodule.smul_mem, *]
 
-omit [WeilData E] in
-lemma heckePolyOnForms_eq_smul {y p} (h : IsSphericalWith (rightRegular ..) hw p y.1.1) X :
-  O.heckePolyOnForms hw hS X y = p X • y := Subtype.ext
-  (Subtype.ext ((map_heckePolyOp (Submodule.subtype _) _).trans (h.2 X)))
-
 /-- The difference of ranks t = n − r = dim V − dim W (truncated at zero) of the auxiliary pair. -/
 abbrev rankDiff (_ : AuxPair E r n) := card n - card r
 
 /-- The complex number q^{1−n+r/2} υ(ϖ_w)^{r−2r₋}, with q the norm of w, ϖ_w the chosen
 uniformiser, r₋ the number of minus signs of W. -/
 def testValue w := (O.a.frobValue r w * w.q ^ (O.rankDiff - 1))⁻¹
-
-/-- At each split w with w, w̄ off the places, y is spherical with Hecke polynomial ∏_{l<n−r}(1
-− q^l νT) · H_{z(w)}(q^{n−r} νT/ν'), ν, ν' the `AutChar.frobValue` of a, b in ranks r, n. -/
-def Lifts (y : O.FormV) (z : _ → _) := ∀ w (hw : _ ≠ w), w ∉ O.places.conjClosure →
-  IsSphericalWith (rightRegular ..) hw (fun T ↦ trivialHecke w.q O.rankDiff (O.a.frobValue r w *
-  T) * heckePolyEval r w (z w) (w.q ^ O.rankDiff * O.a.frobValue r w / O.b.frobValue n w * T)) y.1.1
 
 end AuxPair
 
@@ -197,10 +186,6 @@ variable {E r n N m a : Type} [Field E] [NumberField E] [IsCMField E] [Fintype r
 
 /-- The modulus M², where M is the product of the primes of the family M of S. -/
 abbrev LevelPlaces.chosenModulusSq (S : LevelPlaces E) := S.levelModulus 2 false
-
-lemma map_block_eq_blockGL {R} [CommRing R] f ε (k : Kf E N) (l : Kf E m) : ∃ h, Kf.map (S := R) n f
-  ⟨U.block ε (k, l), h⟩ = reindexGL ε (blockGL (Kf.map N f k, Kf.map m f l)) := by simp [mem_Kf,
-  mem_Kf.1, Units.ext_iff, ← ext_iff, reindex_equiv ε, ← ZeroMemClass.zero_def]
 
 lemma levelModulus_ideal_le : (S.levelModulus 2).ideal ≤ S.chosenModulusSq.ideal :=
   mul_mono_right (by simp)
@@ -220,9 +205,6 @@ end
 
 variable {E r n : Type} (N m a : Type) [Field E] [CMType E] [Fintype r] [Fintype n] [Fintype N]
   [Fintype m] {S : LevelPlaces E} (O : AuxPair E r n)
-
-lemma atPlace_twistPlace_eq_one {k} (h : k ∈ supportedOn n (Set.range S.chosenPlace)) i :
-  k.atPlace (S.twistPlace i) = 1 := S.7.rec (by simp_all [eq_comm])
 
 /-- A splitting N ⊕ m ≃ n carrying z to `O.incl`, embeddings of r and of a in N, and
 `HasColumnsBelow` for k⁺ on N and k⁻ on m. -/

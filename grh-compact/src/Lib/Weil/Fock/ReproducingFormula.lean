@@ -1,5 +1,7 @@
 import Lib.Cohomology.Etale.TestRings
-import Lib.GaloisRep.EvenRank.ThetaLift
+import Lib.GaloisRep.LocalGlobal.LocalTranslates
+import Lib.Weil.CompactLift.RallisFormula
+import Lib.GaloisRep.BaseChange.ParahoricColumns
 
 /-! Known result: the basis problem in the stable range, as a reproducing formula. In this unitary
 version at a fixed level, pairing with a holomorphic discrete series coefficient is a fixed finite
@@ -75,21 +77,6 @@ lemma realPairWeil_mem_span_pairedDetProd i {Y : Matrix n' n' E} (hY : IsUnit Y)
   all_goals simp [← e, sum_smul, mul_smul, C_mul', smul_sum] <;> rw [sum_comm]
 
 include ho
-
-/-- Let the orders o, O be those of an injective parameter l, and κ have no column longer than
-the number of signs c. The highest vector of weight κ, in the letters of sign c, is a
-nonzero polynomial, holomorphic of weight `staircaseWeight`.
-
-Known result: Harmonic highest vectors for (U(p,q), U(n)) give holomorphic vectors. -/
-lemma letterPoly_highestVector_holomorphic {o} {l : n → ℤ} (hl : ∀ a b, s a = s b → O a < O b →
-  l a < l b) (hi : (-l).Injective) (hO : ∀ a, o a = #{b | s b = s a ∧ s a * l a < s a * l b}) c {κ γ
-  w} (hκ : ∀ τ i, card {a // s a = c} < i → κ τ i = 0) : let Q := letterPoly s o c κ (highestVector
-    κ fun _ ↦ (equivFin n' ·)); Q ≠ 0 ∧ polyVector _ Q ∈ holomorphicData (E := E) s 1 O (fun τ ↦
-    staircaseWeight n' s o (Pi.single c (κ τ)) (-w τ)) γ w := by
-  apply prod_mem_holomorphicData ho (fun _ ↦ hl) (fun τ ↦ staircase_harmonic_highest (l' :=
-    (c * equivFin n' ·)) hi ?_ hO _ (by aesop) ?_ (by tauto)) <;> fin_cases c <;> simp [letterPoly,
-    highestVector, weylKernel, highestPoly, tableauPoly, minor, _root_.permArray, fockLetters,
-    ite_and, sum_filter, rowSubst, apply_ite, Fin.val_inj, decrPosition, Injective]
 
 /-- Reproducing formula. Let 2n < n′, 𝔪 = (N) ≠ (1), c, b unramified, Q₀ ≠ 0 holomorphic of
 dominant weight u, m = `holMinorsPi` s u integrable, Q spanning the U(n′)(ℝ)-translates of Q₀

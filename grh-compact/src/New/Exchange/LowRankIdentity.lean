@@ -70,26 +70,6 @@ lemma thetaOnRealData_boxProd_eq_mul {E n b} {s t'} [Field E] [CMType E] [WeilDa
   dsimp [thetaOnRealData]; erw [← boxProd_integrated, mul_comm, pairWeil_boxProd_target,
     rho_boxProd, theta_boxProd_target, Heisenberg.Rep.rho_zero_apply] <;> bound
 
-/-- Equal rank: if X has even rank and an adapted splitting along an isotropic line, and v is rapid,
-the theta integral for (X, X) with a tame character and finite datum χ⁻¹∘det is constant in g. -/
-lemma thetaLarge_eq_apply_one_of_even_rank [IsBaseAdapted D₁] {v} (hn : 2 ∣ card m) (hv :
-  IsRapidDatum v) g :
-  thetaLarge X X 𝔠 v (stdColDatum 𝔠.χ 1) g = thetaLarge X X 𝔠 v (stdColDatum 𝔠.χ 1) 1 := by
-  obtain ⟨⟨_, _, _, _, L⟩, _, _, R, H⟩ := exists_constant_term_thetaLarge D₁ D₁ (.emptySum Empty _)
-    (.emptySum ..) (by grind [D₁.card_eq]) μ,
-    exists_isEquivariantLift X X (stdSpace E Empty) 𝔠 (.emptySum ..) hn hv isRapidDatum_vacVector 0
-  obtain ⟨O,
-    e⟩ := by simpa using H (.of_discrete _) (isPartner_stdRowDatum_stdColDatum (s := 0) _ nofun)
-  erw [← e, (R.isAutFunction O).apply_eq_apply_one D₁ 𝔠.nonempty (by convert (R.law_on
-    O · · |>.2) <;> simp [← ext_iff, MulChar.inv_apply_eq_inv']) (R.law_off _ O) fun N ↦
-    ⟨_, fun t g ↦ by simpa [← e, N,
-    (by ext <;> simp : .scalar _ t.det = t)] using (L 𝔠).choose_spec.2.2 v hv 0 nofun t.det g⟩]
-
-/-- The real number |λ(v)|²/Π(rk V/2), with λ(v) the value at 1 of the theta integral `thetaLarge`
-for (V, V), real datum v, finite datum χ⁻¹∘det, and Π = `lValueProdInt`. -/
-noncomputable def equalRankThetaRatio v := ‖thetaLarge V V 𝔠 v (stdColDatum 𝔠.χ 1) 1‖ ^ 2 /
-  lValueProdInt 𝔠 (card a / 2)
-
 /-- v, y are rapid, and for some real C each tame character 𝔠 of weight μ has c with I(v) =
 cI′(y) on standard pairs and C|c|² = Π(rk V − rk X/2)·ℓ(𝔠); I = `thetaLarge`, I′ = `thetaSmall`,
 Π = `lValueProdInt`. -/

@@ -25,29 +25,10 @@ attribute [-simp] isUnit_map_iff smul_of algebraMap_smul RingHom.coe_pow map_smu
 attribute [local simp] C_eq_algebraMap Subalgebra.algebraMap_def pow_mem extendToBPlus_mul
   extendedCoord_oneIndex_eq_self ite_mem sub_mul Associated.dvd associated_E_xi
 
-lemma tau_mul_z_pow_dvd {n h a} (H : ainfToBPlus (tau * c.z ^ n) ∣ ainfToBPlus (c.E ^ h * a)) :
-  tau * c.z ^ n ∣ a := by
-  obtain ⟨a, rfl⟩ := @tau_dvd_of_theta_frobEnd _ _ a fun j ↦ by
-    grw [c.associated_E_xi.dvd] at H
-    obtain _ := theta_iterate_frobEnd_xi j, map_dvd thetaBPlus (map_dvd (frobEnd ^ (j + 1)) H)
-    simp_all [coe_pow, ne]
-  grw [pow_dvd_of_map _ _ (@z_dvd_of_dvd_E_pow_mul _ _ c h)] <;> simp_all [mul_left_comm,
-    mul_dvd_mul_iff_left, ne_zero_of_map c.theta_z_ne_zero]
-
 @[simp] lemma frobEnd_pow_ainfToBPlus_z l : (frobEnd ^ l) (ainfToBPlus c.z) =
   ainfToBPlus c.z ^ p ^ l := by simp [coe_pow, z_eq_teichmuller]
 
 include hΛ
-
-lemma tau_mul_z_dvd_smul_sub {y} (hy : y ∈ c.bicommutant) : ainfToBPlus (tau * c.z) ∣ t • y - y :=
-  (c.z_dvd_sub hΛ.1 hy).rec fun b
-  h ↦ by grw [h, map_mul, mul_comm, ← dvd_of_thetaBPlus_frobEnd_eq_zero b tau_dvd_of_theta_frobEnd
-  fun i ↦ (frobEnd^[i + 1] y).exists_p_pow_mul_eq_amax.rec fun k ⟨a, e⟩ ↦
-  (c.exists_pow_mul_extendedCoord_eq_add c.E ⟨0, by simp⟩ a 1).rec fun s ⟨v, _, f⟩ ↦ by
-    simpa [← e, Iterate.rec (· ∈ _) hy @c.frobEnd_mem_bicommutant, c.smul_theta_of_fixesThetaZ hΛ,
-      mul_add, z_eq_teichmuller, ne, theta_E,
-    eq_add_of_sub_eq h, c.z_eq_teichmuller ▸ c.theta_z_ne_zero, -theta_teichmuller, -iterate_succ,
-    Commute.iterate_right (smul_frobEnd t) _ _] using congr(thetaBPlus (t • $f - $f))]
 
 end Lift.Chart
 

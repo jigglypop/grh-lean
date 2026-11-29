@@ -19,12 +19,6 @@ lemma tableau_col_injective τ h j : ((i τ).1 h j).Injective := fun _ _ _ ↦
   by_contra ((@linearIndependent_nablaBasis _ ℤ).ne_zero i <| by simpa [nablaBasis,
   prod_eq_zero_iff] using ⟨τ, h, j, det_zero_of_row_eq · (by aesop)⟩)
 
-omit [Fintype Φ] in
-/-- For a family i of chosen standard fillings and a place τ, the total number of entries of
-i_τ, summed over all rows a, equals Σ_{h<|n_τ|} h·κ_τ(h). -/
-lemma sum_tableauWeight τ : ∑ a, tableauWeight i τ a = ∑ h ∈ range (rankAt n τ), h * κ τ h := by
-  simp [sum_comm, sum_range, mul_comm]
-
 /-- For a set A of rows at τ, the number of entries of i_τ lying in A is at most Σ_{j<|A|}
 λ(τ,j), where λ(τ,j) = Σ_{j<h<|n_τ|} κ_τ(h); if equality holds, all entries of columns of
 height at most |A| lie in A. -/

@@ -48,10 +48,6 @@ lemma algebraMap_mem_hodgeFil_iff_xi_pow_dvd {M : ℕ} : ↑y ∈ hodgeFil M ↔
 lemma algebraMap_mem_hodgeFil_one_iff : ↑y ∈ hodgeFil 1 ↔
   thetaBdR y = 0 := by erw [algebraMap_mem_hodgeFil_iff_xi_pow_dvd, pow_one, thetaBdR_eq_zero_iff]
 
-lemma qpBar_mem_hodgeFil_iff : ↑(x : PadicAlgCl p) ∈ hodgeFil n ↔ 0 < n → x = 0 := ⟨flip (by
-  simpa using algebraMap_mem_hodgeFil_one_iff.1 <| hodgeFil_anti · ·),
-  (le_or_gt ..).elim (hodgeFil_anti · algebraMap_mem_hodgeFil_zero) ∘ by aesop⟩
-
 lemma smul_tUnit_zpow g (k : ℤ) : g • ↑(tUnit ^ k) = (cyclotomicGp g ^ k).1 • (tUnit ^ k).1 := by
   cases k <;> cases exists_tPeriod.choose_spec <;> simp_all [tPeriod] <;> ring!
 

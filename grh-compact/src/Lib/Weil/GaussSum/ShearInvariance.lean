@@ -153,22 +153,3 @@ lemma IntegralFrame.blocks_spec : IsIntMatrix O A.L' ∧ IsIntMatrix O A.I' ∧ 
 def IntegralFrame.stdDatum (G : _ → ℂ) (x : Matrix a m F) :=
   ite (IsIntMatrix O x) (G (x * A.K.fromCols A.I)) 0
 
-/-- Let s be integral, u a column, r a row, su = 0, ru = 0. If the linear form Λ is invariant,
-on a space M of Schwartz–Bruhat functions, under all y ↦ y + u·z·s·y, it agrees on Ψ_s =
-`stdColDatum` and on Ψ_s(y + u·r·y) when both lie in M. -/
-lemma shear_invariant {F b n} [V : SemilocalField F] [Fintype b] [Fintype n] {χ M U} {s :
-  Matrix b n F} (hs : IsIntMatrix O s) {u : Matrix n Unit F} {r : Matrix Unit n F} (h₁ : s * u = 0
-  ∧ r * u = 0) {Λ : _ →ₗ[ℂ] ℂ} (hM : M ≤ schwartzBruhat U) (h : ∀ Ψ ∈ M, ∀ z : Matrix Unit b F,
-  (Λ fun y ↦ Ψ (y + u * (z * (s * y)))) = Λ Ψ) : let Ψ y := stdColDatum χ s (y + u * (r * y))
-  stdColDatum χ s ∈ M → Ψ ∈ M → Λ Ψ = Λ (stdColDatum χ s) := fun p q ↦ by
-  let S := @V.O.toAddSubgroup.matrix n b
-  let τ (t : S) (y : Matrix n b F) := y + u * (r * t.1 * (s * y))
-  have : CompactSpace S := isCompact_O.matrix.compactSpace
-  have K {Ψ} a : _ = Λ Ψ := (integral_mem_of_isLocallyConstant _
-    ((schwartzBruhat.isLocallyConstant_curry (hM a) τ (τ <| -·) (by simp [τ, *,
-    ← s.mul_assoc])).comp (Option.elim' _)) (P := (Λ ∘ₗ .funLeft _ _ some).eqLocus
-    (.proj none)) (by bound)).trans (average_const .addHaar _)
-  use K q ▸ K p ▸ congr(Λ fun y ↦ $((em' (∃ ρ : Matrix Unit b F,
-    stdColDatum χ s (y + u * ρ) ≠ 0)).elim (by simp_all [τ, add_assoc, ← Matrix.mul_add]) fun ⟨ρ,
-    k⟩ ↦ (isIntMatrix_of_stdColDatum_ne_zero hs k).elim fun i ⟨_, g, m, _⟩ ↦ .trans (by simp_all [τ,
-    ← Matrix.mul_assoc _ u, add_assoc]) (integral_add_right_eq_self _ ⟨_, i.mul m⟩)))

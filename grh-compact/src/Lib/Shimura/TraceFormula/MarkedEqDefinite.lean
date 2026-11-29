@@ -14,6 +14,4 @@ This file: Non-elliptic terms vanish for a cuspidal type, so marked and definite
 attribute [-instance] instCoeTCOfCoe
 open Function NumberField Matrix Polynomial Set QuotientGroup MulAction Pointwise ConjAct Fintype
   IsCoprime IsIdempotentElem Multiplicative
-attribute [local simp] mul_assoc mul_add add_mul sub_mul orbit mul_sub units_smul_def eq
-  mul_self_mul SemiconjBy orbitRel_apply Quotient.eq aeval_self_charpoly
 

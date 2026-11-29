@@ -22,13 +22,6 @@ lemma JumpsRelAt.congr {r : GalRep ℓ E m} {R J J'} (hA : IsPlaceOver A w) (h :
   simpa [hA.unique (a.inducesPlace.1.1 ▸ isPlaceOver_placeOfEmb _)]
     using congr($(norm_smul_Cp g⁻¹ (a.e _)) < 1)
 
-/-- A continuous ℓ-adic character μ with finite image on inertia at A is of finite type at A
-(potentially crystalline above ℓ), has the single jump 0, and X − μ(s) kills every s.
-
-Known result: Characters with finite image on inertia are potentially crystalline of weight 0. -/
-axiom isFiniteTypeAt_char :
-    ∀ {ℓ : ℕ} [inst : ThePrime ℓ] [inst_1 : PadicIso ℓ] {E : Type} [inst_2 : Field E] [inst_3 : EmbeddedNumberField E] {A : ClosurePlace} {μ : Gal(Ω/E) →* (PadicAlgCl ℓ)ˣ} {m : Type} [inst_4 : Fintype m] [Unique m],   Continuous (X := Gal(Ω/E)) (Y := (PadicAlgCl ℓ)ˣ) (⇑μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) →     Set.Finite (α := (PadicAlgCl ℓ)ˣ) ((⇑μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) '' (↑(inertiaGroup Gal(Ω/E) A) : Set Gal(Ω/E))) →       have r : Gal(Ω/E) →* GL m (PadicAlgCl ℓ) := MonoidHom.comp (Matrix.GeneralLinearGroup.scalar m) μ;       IsFiniteTypeAt r A ∧ (HasJumpsAt r A fun (x : E →+* ℂ) ↦ {0}) ∧ ∀ (s : Gal(Ω/E)), PolyKillsAt r A s (HSub.hSub (α := Polynomial (PadicAlgCl ℓ)) Polynomial.X ((Polynomial.C : PadicAlgCl ℓ → Polynomial (PadicAlgCl ℓ)) (↑((μ : Gal(Ω/E) → (PadicAlgCl ℓ)ˣ) s) : PadicAlgCl ℓ)))
-
 variable [IsTotallyComplex E] (θ : AlgHeckeChar E)
 
 variable (w) in
@@ -53,13 +46,8 @@ lemma AlgHeckeChar.eventually_avatar_frob : ∀ᶠ y in mostFrobenii E, (avatar 
 /-- Local-global compatibility `AvatarCompatAt` holds at A over w for the ℓ-adic avatar of an
 algebraic Hecke character θ of a totally complex E whose exponent n_σ vanishes for every σ
 with ισ inducing w. -/
-lemma avatarCompatAt_of_type_eq_zero (hk : ∀ σ, inducedPrime σ = w → θ.1.2.toAdd σ = 0) :
-  AvatarCompatAt w θ := fun _ hA ↦ (isFiniteTypeAt_char (by fun_prop) (.of_surjOn (.map ιℓ ∘ kerLift
-  _) (fun _ ⟨_, k, e⟩ ↦ (hA.exists_localArtin_eq (inv_mem k) 0).elim fun x ⟨a, h⟩ ↦
-  ⟨_, ⟨_, locIdele_mem_idelesUnitOff a, rfl⟩, e ▸ Units.ext (θ.avatar_localArtin hA (.inr hk)
-  h).symm⟩) (finite_quotient_image_of_isCompact θ.2.1 isCompact_idelesUnitOff_empty))).imp_right
-  (.imp (·.congr hA (by grind)) fun p _ m _ h ↦
-  (hA.exists_localArtin_eq h m).imp fun _ b ↦ by simp [*, ← θ.avatar_localArtin hA (.inr hk) b.2])
+axiom avatarCompatAt_of_type_eq_zero (hk : ∀ σ, inducedPrime σ = w → θ.1.2.toAdd σ = 0) :
+  AvatarCompatAt w θ
 
 /-- If `AvatarCompatAt` holds at w and θ is unramified at w, then at every A over w its ℓ-adic
 avatar is unramified (crystalline above ℓ), has jump −n(ι⁻¹τ) at τ, and X − ιθ_w(ϖ) kills

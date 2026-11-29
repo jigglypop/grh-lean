@@ -32,41 +32,8 @@ lemma IsDenseFamily.of_fibres {A S κ Z η} (d : @IsDenseFamily κ S η) f [s : 
   mem_closure_iff.2 fun U u m ↦ (exists_point_over (Opens.ι ⟨U, u⟩ ≫ f) (by tauto)).elim
   fun y e ↦ (h i (y ≫ Opens.ι _) e).elim fun z e ↦ ⟨_, (y _).2, z, congr($e _)⟩) (by simp)
 
-/-- Let X be a commutative group scheme locally of finite type over an algebraically closed
-field k, and P a morphism property induced by a property Q of ring maps. If a non-empty open
-subscheme has P over k, so does X. -/
-lemma AddObj.of_chart {P Q} [HasRingHomProperty P Q] (_ : AddObj (.mk s)) {Y} (i : Y ⟶ X)
-    [IsOpenImmersion i] (v : Nonempty Y) (h : P (i ≫ s)) : P s := (exists_point_mem s
-  i.isLocallyClosed_range (range_nonempty _)).elim fun y e ↦
-  let t z := i ≫ (translation (A := .mk s) z).1
-  IsZariskiLocalAtSource.of_openCover (.mkOfCovers _ _ t (by simpa using
-    (exists_point_mem s (⨆ z, (t z).opensRange).compl.2.isLocallyClosed).mt (by simpa using (⟨· - y,
-     e.imp (by simp_all [← Hom.comp_apply, ← comp_left, t])⟩)))) fun z ↦ i ≫= (translation z).w ▸ h
-
-/-- Let A be an abelian scheme over S with dense complex points y_i over η_i. If g is the only
-possible relative dimension of each fibre over η_i, then A is smooth of relative dimension g
-over S. -/
-lemma AddObj.smoothOfRelativeDimension_of_fibres {S κ g A} [IsAbelianScheme A] {η : κ →
-  (Spec ⟨ℂ⟩ ⟶ S)} {y : ∀ i, .mk (η i) ⟶ A} (d : IsDenseFamily (y · |>.left)) (H : ∀ i n,
-  SmoothOfRelativeDimension n (snd A.hom (η i)) → n = g) : SmoothOfRelativeDimension g A.hom := ⟨by
-  peel Smooth.exists_isStandardSmooth A.hom with x _ u V v m _ h
-  obtain ⟨⟨ι, σ, a, b, ⟨P⟩⟩, i, _⟩ := h, d.exists_mem_open V.2 ⟨x, m⟩
-  use ι, σ, a, b, P, H i _ ((pullbackAddObj _).of_chart _ (snd v.fromSpec _) ((range_snd ..).ge (by
-    simpa [← Hom.comp_apply, lift_fst] : lift _ (𝟙 _) (y i).w _ ∈ _)).nonempty
-    ((smoothOfRelativeDimension_isStableUnderBaseChange _).1
-    (.paste_vert (.of_hasPullback ..) (.of_hasPullback ..)) (u.SpecMap_appLE_fromSpec .. ▸
-    smoothOfRelativeDimension_comp _ 0 (hf := HasRingHomProperty.Spec_iff.2 (RingHom.locally_of
-    RingHom.isStandardSmoothOfRelativeDimension_respectsIso _ (by use! ι, σ, a, b, P, rfl))) ..)))⟩
-
 open RingHom.FaithfullyFlat Flat
-
-/-- For a scheme S and a property Q of field-valued points: every point of S specialises to the
-image of some point over an algebraically closed field satisfying Q. -/
-def AllSpecializeTo S (Q : ∀ {k} [Field.{0} k], (Spec ⟨k⟩ ⟶ S) → _) := ∀ s, ∃ᵉ (k)
-  (_ : Field k) (_ : IsAlgClosed k) (t), s ⤳ t (IsLocalRing.closedPoint k) ∧ Q t
 
 instance {Z} s : Flat (fromSpecStalk Z s) := (SpecMap_iff.2 ((isAffineOpen_opensRange
   _).isLocalization_stalk (id ⟨s, Cover.covers ..⟩)).flat).comp ..
 
-lemma stalkMap_injective_of_flat {X Y} q [@Flat X Y q] y : (⇑(q.stalkMap y)).Injective := injective
-  (@.of_flat_of_isLocalHom _ _ _ _ (_) _ _ (stalkMap ..) (q.prop _))

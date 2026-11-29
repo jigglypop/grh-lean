@@ -100,8 +100,6 @@ noncomputable def Gf.componentOn : Gf E n →* Gf E n :=
 @[simp] lemma Gf.atPlace_componentOn : (componentOn n S g).atPlace w' =
   ite (w' ∈ S.conjClosure) (g.atPlace w') 1 := map_evalAt_cutGL ..
 
-lemma Gf.componentOn_mem_supportedOn : componentOn n S g ∈ supportedOn n S := by aesop
-
 lemma Gf.componentOn_mem_Kf : g ∈ Kf .. →
   componentOn n S g ∈ Kf .. := by grind [atPlace_componentOn]
 

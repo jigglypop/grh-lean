@@ -46,18 +46,6 @@ place induced by x ↦ ιΦ_v(x̄), read in GL_n(Q̄_l). -/
 variable {ℓ} [ThePrime ℓ] {E n : _} {H} [Field E] [EmbeddedNumberField E] [Fintype n] [Group H]
   [TopologicalSpace H] {P : FinPlace E → _} {j} {ρ : H →* GL n (PadicAlgCl ℓ)}
 
-lemma norm_eq_one_of_continuous [CompactSpace H] {ψ : H →* (PadicAlgCl ℓ)ˣ} (h : Continuous ψ)
-    g : ‖(ψ g).1‖ = 1 := have ⟨a, b⟩ := (continuous_val.comp h).norm.exists_forall_ge (by simp)
-  by simpa [field, antisymm_iff] using max_le (b (a * g)) (b (a / g))
-
-/-- For polynomials D, R over the algebraic closure of ℚ_ℓ with R monic, if all coefficients of
-DR have absolute value at most η, then so do all coefficients of D. -/
-lemma norm_coeff_le_of_mul_monic {D R : (PadicAlgCl ℓ)[X]} {η} (hR : R.Monic) (h :
-  ∀ i, ‖(D * R).coeff i‖ ≤ η)
-  i : ‖D.coeff i‖ ≤ η := by simpa [hR] using (mul_le_mul (le_supNorm ..) (R.le_supNorm
-  R.natDegree) (by simp) D.supNorm_nonneg).trans (D.gaussNorm_mul (v := NormedField.toAbsoluteValue
-  _) isNonarchimedean_norm one_pos R ▸ (supNorm_eq_iSup _).trans_le (ciSup_le h))
-
 /-- If ρ is attached to the family of polynomials P_w, then for every x, ιP_w converges
 coefficientwise to det(X − ρ(x)) along most Frobenii (w, A, s) with s tending to j(x). -/
 lemma Attached.tendsto_charpoly_coeff [PadicIso ℓ] (h : Attached P ρ j) x i :
@@ -68,18 +56,9 @@ lemma Attached.tendsto_charpoly_coeff [PadicIso ℓ] (h : Attached P ρ j) x i :
   x ↦ charpoly.univ_coeff_eval₂Hom n _ (ρ x).1.uncurry i).tendsto x (closedBall_mem_nhds _ p))))
   fun y ⟨b, z, u, v⟩ ↦ closedBall_eq_of_mem u ▸ by simpa [dist_eq_norm'] using! b _ v i
 
-/-- Two representations of the same size attached to the same system P, of groups mapping to the
-Galois group by j and j', have equal traces at x and y whenever j(x) = j'(y). -/
-lemma Attached.trace_eq [PadicIso ℓ] {G} [Group G] [TopologicalSpace G] {j'} {σ : G →* GL n
-    _} (h : Attached P ρ j) (h' : Attached P σ j') x {y} (e : j x = j' y) : (ρ x).1.trace =
-  (σ y).1.trace := by simp [Polynomial.ext (tendsto_nhds_unique (h.tendsto_charpoly_coeff ..) <|
-  e ▸ h'.tendsto_charpoly_coeff y ·), trace_eq_sum_roots_charpoly]
-
 open NumberField IsCMField Kronecker Set RingHom
 variable {E : Type} [Field E] [CMType E] {N} {l : _} [Fact l.Prime] [PadicIso l] (κ : _) (w :
   FinPlace E) (hw : _ ≠ w) (g : GL (Fin N) (LocField w))
 
-attribute [local fun_prop] Continuous.if_const
 
-attribute [local simp] mulIndicator
 

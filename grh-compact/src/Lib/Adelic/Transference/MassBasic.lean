@@ -187,27 +187,3 @@ lemma classSum_stdRatPoints_eq_mass κ [Fintype κ] : classSum stdRatPoints (Kf 
 /-- The mass of the genus of the standard lattice of rank l is positive, for every l. -/
 lemma mass_pos E [Field E] [CMType E] l : 0 < mass E l := classSum_one_pos
 
-/-- For stably unramified E, the class sum for I_{j+1} at level K_0 of the number of vectors y
-in E^{j+1} with y*y = 1 and g⁻¹y integral equals mass_j. -/
-lemma classSum_card_norm_one_eq_mass [StablyUnram E₁] j :
-  classSum stdRatPoints (Kf E₁ (Fin j ⊕ Unit)) (fun g ↦
-  ↑{y : _ → E₁ | star y ⬝ᵥ y = 1 ∧ ∀ i, (g⁻¹.1.1 *ᵥ (y ·)) i ∈ Ô E₁}.ncard) = mass E₁ j := by
-  have C {R} [CommRing R] [StarRing R] (u : U 1) := (congrArg (@toBlocks₂₂ (Fin j) Unit _ _ R)
-    (u.2.trans fromBlocks_one'.symm)).trans (toBlocks_fromBlocks₂₂ ..)
-  refine classSum_card_orbit (Gf ..) (Gf ..) _ (blockSumOne.comp (.inl ..)) _ (by simp [U.sum,
-    Injective, Gf, Units.ext_iff]) (SetLike.ext fun g ↦ .trans (show (g * 1).1.1ᵀ (.inr ()) = _ ↔ _
-    by simp [funext_iff, ← ext_iff]; tauto) ((mem_range_sum (by simp)).1 isUnit_one).symm) ?_
-    ?_ (mod_cast fun g ↦ (algebraMap E₁ _).injective.comp_left.injOn.ncard_image) fun g y ↦ ⟨?_, ?_⟩
-  iterate 2 simp [↓mem_stdRatPoints_iff, mem_Kf, U.sum, SetLike.ext_iff]
-  rintro ⟨y, ⟨_, h'⟩, e⟩
-  have ⟨γ, hγ⟩ := witt exists_isUnit_sub_star (by simp) isUnit_one ⟨_,
-    C 1⟩ (.of_ne_zero (x := y) (by aesop)) ((C 1).trans (by aesop))
-  cases congr($((mul_one _).trans (stdSpace_embFin (γ * 1 :))).1ᵀ _).trans (congr(_ ∘ $hγᵀ ()).trans
-    e)
-  have ⟨k, s, t⟩ := witt_Ohat_of_orthonormal (C 1) (C (_ * (_ * 1))) (by simp [IsIntMatrix])
-    (fun _ ↦ (congr(_ *ᵥ $e) ▸ h') ·)
-  use ⟨⟨_, _, rfl⟩, rfl⟩, ⟨k, s⟩, congr($tᵀ _)
-  rintro ⟨⟨⟨_, γ, ⟨⟩⟩, H⟩, k, hk⟩
-  cases H.symm.trans congr($((mul_one _).trans (stdSpace_embFin γ)).1ᵀ _)
-  exact ⟨_, ⟨by simpa using! congr($(C γ) 0 0), (congr($hk ·).subst ((k * 1).2.isIntMatrix _ _))⟩,
-    rfl⟩

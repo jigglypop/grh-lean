@@ -155,8 +155,3 @@ lemma MixedModel.exists_weightedNorm_slice_le (h : MixedModel ε' ε p) N M : �
       weightedNorm_realHeisOp_le, mul_left_comm, mul_right_comm, one_add_enorm_mulVec_le, mul_pow,
       mul_mul_mul_comm, pow_add], by simp [isRapidDatum_vacVector N, mul_eq_top]⟩⟩
 
-/-- In a mixed model, if all weighted norms mom_N(v) are finite, then so are those of v[a] for
-every point a. -/
-lemma MixedModel.isRapidDatum_slice (h : MixedModel ε' ε p) a {v} (_ : IsRapidDatum v) :
-    IsRapidDatum (h.slice a v) :=
-  (by grind [h.exists_weightedNorm_slice_le · 0, IsRapidDatum, mul_ne_top])

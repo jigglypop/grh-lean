@@ -106,24 +106,6 @@ lemma lintegral_gauss_sum_le_idealZeta {E : _} [Field E] [CMType E]
       (smul_mem_stdLattice (star_mem_Ô v.2) (single_mem_intVectors i)))))
     bound [p.pos]⟩)
 
-/-- If n·[E : ℚ] ≤ 2^v, then the n-th power of the ideal zeta sum `idealZeta` of Ô at the exponent
-u + v + 4 is at most 1 + 2^(−u). -/
-lemma idealZeta_intAdeles_pow_le u {v n} (h : n * Module.finrank ℚ E ≤ 2 ^ v) :
-    idealZeta (Ô E) (u + v + 4) ^ n ≤ .ofReal (1 + 2⁻¹ ^ u) := by
-  have m (I : Ideal (Ô E)) : ↑I.cardQuot ∈ I.under (𝓞 E) := by
-    simpa using! I.toAddSubgroup.nsmul_index_mem 1
-  set σ := _ + 4
-  have s := (hasSum_re (@hasSum_eulerProd E _ _ σ 1 (by simp) (by grind))).congr_fun fun J ↦
-    (ofReal_re ((J.absNorm : ℝ≥0∞)⁻¹ ^ σ).toReal).symm.trans (by simp [cpow_neg])
-  grw [idealZeta, (tsum_congr fun I ↦ ?_).trans_le (tsum_comp_le_tsum_of_injective (f :=
-    (Ideal.under _ ·.1)) (LeftInvOn.injOn fun I h ↦ map_under_Ô (by simpa) (m I)).injective _),
-    ← ofReal_tsum_of_nonneg (by simp) s.summable, s.tsum_eq, re_le_norm, le_exp_of_log_le
-    (le_of_abs_le (abs_log_norm_eulerProd_le (by simp) (by grind) le_rfl).2), ← ENNReal.ofReal_pow,
-    ofReal_le_ofReal_iff, pow_le_iff_le_log, ← le_log_one_add_of_nonneg] <;> try positivity
-  simp [Real.rpow_sub, field]; norm_cast; grw [mul_right_comm n, h, u.one_le_two_pow]; lia
-  simp [-toReal_pow, I.2, @id (Ideal.absNorm _ = I.1.cardQuot)
-    (Nat.card_eq_of_bijective _ (bijective_quot_Ô (by aesop) rfl (m I)))]
-
 variable (E : Type _) {ι : Type _} [Field E] [CMType E]
 
 /-- The principal ideles: the image of E^× in the unit group of the adeles. -/

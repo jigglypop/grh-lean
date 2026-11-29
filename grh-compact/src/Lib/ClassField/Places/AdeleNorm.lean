@@ -163,5 +163,3 @@ variable [IsCMField K] [IsCMField L]
 @[simp] lemma adeleNorm_star w : adeleNorm K L (star w) = star (adeleNorm K L w) := .trans
     (norm_eq_of_equiv_equiv starRingAut starRingAut (RingHom.ext (adeleMap_star _)) _) (by aesop)
 
-lemma units_map_adeleNorm_star w : Units.map (adeleNorm K L) (star w) =
-  star (w.map (adeleNorm ..)) := by aesop

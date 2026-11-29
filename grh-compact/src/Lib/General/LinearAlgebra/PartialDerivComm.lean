@@ -20,51 +20,6 @@ open Polynomial AdjoinRoot ComplexOrder DoubleCoset Fintype Function IsLocallyCo
 
 variable {B A n Λ} [CommRing B] [CommRing A] [Fintype n] [Algebra B A] [Ring Λ] [Algebra B Λ]
 
-lemma exists_adjugate_of_charpoly_mem (ρ : Λ →ₐ[B] Matrix n n A)
-    (c : ∀ w k, (ρ w).charpoly.coeff k ∈ (algebraMap B A).range) w :
-    ∃ v F, (ρ w).det = algebraMap B A F ∧ ρ (v * w) = ρ (F • 1) ∧ ρ w * ρ v = F • 1 := by
-  have ⟨Q, hQ⟩ := (lifts_iff_coeff_lifts _).2 (c (-w))
-  have := Q.divX_mul_X_add ▸ hQ ▸ And.intro (aeval_self_charpoly _) (eval_charpoly _ 0)
-  have := congr(aeval (-ρ w) $Q.divX.X_mul)
-  use Q.divX.aeval (-w), Q.coeff 0
-  simp_all [← aeval_algHom_apply, neg_add_eq_zero, Algebra.algebraMap_eq_smul_one]
-
-/-- From Amitsur's formula: let ρ be a B-algebra map from Λ to square matrices over a commutative
-B-algebra A. If Λ is spanned over B by elements s with char ρ(s) defined over the image of
-B, then every ρ(w) has this property.
-
-Known result: Amitsur's formula for the characteristic polynomial of a sum (integrality
-consequence). -/
-lemma amitsur_charpoly_mem_of_span (ρ : Λ →ₐ[B] Matrix n n A) (hρ :
-  span B {s | ∀ k, (ρ s).charpoly.coeff k
-  ∈ (algebraMap B A).range} = ⊤) w k : (ρ w).charpoly.coeff k ∈ (algebraMap B A).range := by
-  let e := revAt (ρ w).charpoly.natDegree k + 1
-  let R := (aeval (R := B) (root (@X A _ ^ e))).range
-  let t : R := ⟨_, X, rfl⟩
-  let f := ((ofAlgHom B (X ^ e)).mapMatrix.comp ρ).liftEquiv B R _ _
-  have H s (c : R) : (1 - c • f (1 ⊗ₜ s)).det = (ρ s).charpoly.reverse.aeval c.1 := by simp [f,
-    reverse_charpoly, charpolyRev, AlgHom.map_det, R.smul_def, map_sub, Matrix.map_smul', comp_def]
-  cases (Nat.decreasingInduction (fun j _ Q γ ↦ closure_induction (x := γ) (by simp) (by simp_all
-    [← add_assoc, -map_add]) (fun c x ⟨s, hs, e⟩ β h ↦ let ⟨_, b⟩ := (lifts_iff_coeff_lifts _).2 hs
-    sub_add_cancel (β + _) _ ▸ Q (β * c • x) _ (by
-    convert (det_mul ..).symm.subst (mul_mem h ((H s (t ^ j.succ * c)).substr
-      (by simp [reverse, ← b, reflect_map, -MulMemClass.coe_mul])))
-    simp [← e, mul_sub, sub_mul]; module)) ((hρ ▸ baseChange_span R _ :).le
-    (by simp))) (by simp [R.smul_def, t, ← mk_X, ← map_pow]) e.zero_le : ∀ γ β,
-    (1 - t • f β).det ∈ R → (1 - t • f (β + t ^ 0 • γ)).det ∈ R) (1 ⊗ₜ w) 0 (by simp)
-  simp_all [aeval_eq_of_algebra, t, X_pow_dvd_iff, coeff_reverse]
-  grind [revAt_invol]
-
-/-- For an n × n matrix M over a commutative ring and a scalar a, the coefficient of X^k in the
-characteristic polynomial of aM is a^(n−k) times that for M, with n − k truncated at 0. -/
-lemma charpoly_smul_coeff a (M : Matrix n n A) k :
-    (a • M).charpoly.coeff k = a ^ (card n - k) * M.charpoly.coeff k := by
-  by_cases! h : card n < k
-  nontriviality; simp [*, coeff_eq_zero_of_natDegree_lt]
-  rw [← Nat.sub_sub_self h]
-  simp [charpoly_coeff_eq_sum_minors, Finset.mul_sum, submatrix_smul]
-  grind [Finset.sum_congr]
-
 variable (A G W : Type*) [Group G] [CommSemiring A] [AddCommMonoid W] [Module A W]
 
 /-- A Hermitian form that is not negative semidefinite on a subspace `S` represents `1` on `S`. -/
@@ -73,10 +28,6 @@ lemma herm_represents_one {m} [Fintype m] {β : Matrix m m ℂ} (h : β.IsHermit
   obtain ⟨⟨v, k, n⟩, _⟩ := not_forall₂.1 n, h.im_star_dotProduct_mulVec_self
   exists _, S.smul_mem (√(star v ⬝ᵥ β *ᵥ v).re)⁻¹ k
   simp_all [Complex.le_def, Complex.ext_iff]; grind
-
-/-- The exponent D is a sum of k exponents α_b with r ≤ ∏_b N(α_b). -/
-def HasLargeSplit {X : Type} (N : (X →₀ ℕ) → NNReal) k D (r : ℝ) := ∃ α :
-    Fin k → _, ∑ b, α b = D ∧ r ≤ ∏ b, N (α b)
 
 attribute [simp↓ low] finsum_eq_sum_of_fintype
 
@@ -97,10 +48,6 @@ def levelSpace (χ : K →* A := 1) : Submodule A W := by
 /-- For a function f on G, the operator ∑ f(g)π(g), summed over chosen representatives g of G/K
 (zero if infinitely many terms are nonzero): the action of f for vol K = 1. -/
 noncomputable def heckeFun (f : G → A) : Module.End A W := ∑ᶠ q : G ⧸ K, f q.out • π q.out
-
-/-- The Hecke operator of the double coset KgK: the sum of π(h) over chosen representatives h of
-the cosets hK in KgK. -/
-noncomputable def heckeCoset g := heckeFun π K ((doubleCoset g K K).indicator 1)
 
 /-- The subgroup Γ ∩ gKg⁻¹, the stabiliser in Γ of the coset gK. -/
 def classAut g := Γ ⊓ K'.comap (MulAut.conj g⁻¹).toMonoidHom

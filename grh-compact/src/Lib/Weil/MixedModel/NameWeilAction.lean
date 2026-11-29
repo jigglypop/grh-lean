@@ -189,14 +189,3 @@ lemma Space.omega_name g f : let u := V.ω g (V.name S (boxIndicator n S <| g.2 
     e ▸ by simp [*, name_schrodingerAct_boxIndicator]).1 (V.map_projOn_eq_const 1 fun y h ↦ by
     simpa [A] using! congr(T $(schrodingerAct_boxIndicator hS (integralBox_compl_inter.ge h).2)))
 
-/-- Let S be disjoint from its conjugate and Ψ Schwartz–Bruhat on S. For a finite unitary g
-supported on S ∪ S̄, ω(g)(Ψ⊗f) = υ(det g_S)⁻¹ |det g_S|^(−1/2) Ψ(g⁻¹·)⊗f. -/
-lemma Space.ω_name_on {g} (hg : g ∈ Gf.supportedOn n S) f : V.ω g (V.name S Ψ f) = starRingEnd ℂ
-    (chiAdelic (detOn S g.1)) • V.name S (Ψ <| ↑g⁻¹ *ᵥ ·) f :=
-  (V.omega_name hS (Ψ := Ψ) g f).rec fun h _ ↦ by
-  obtain _ := finMultiplier_ne_zero g,
-    V.eq_zero_of_dataInner_self (by rw [← dataInner_projOn, map_sub _ _ ((_ : ℂ) • _), ←
-    name_boxIndicator, dataInner_name hS (Ψ' := (boxIndicator n S <| g *ᵥ ·)),
-    localInner_boxIndicator_mulVec, name_boxIndicator] <;> aesop), (V.projOn_ω (inv_mem hg) h).symm
-  simp_all [finMultiplier_eq_of_supportedOn hS, rep_apply_apply, chiFin, detOn, mul_comm, mul_smul,
-    inv_smul_eq_iff₀]

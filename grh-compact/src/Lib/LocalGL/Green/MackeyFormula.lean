@@ -1,4 +1,4 @@
-import Lib.General.Groups.IrreducibleCharacters
+import Lib.General.Groups.CentralProjections
 
 /-! Part of: Green's characters of GL_n(F_q) and the parabolic-induction ring (known result; see
 Lib.LocalGL.Green.LabelDegree).
@@ -235,15 +235,6 @@ characteristic polynomial, counted with multiplicity. -/
 /-- The class function C_η = (β_η·μ) ∗ 𝟙: the pointwise product of the eigenvalue sum β_η with
 the inverse μ of 𝟙, multiplied in the induction product by the constant function 𝟙. -/
 def Hall.greenCuspidal := (brauerLift k η).mulMu * constOne
-
-/-- If e is a central self-adjoint idempotent in the complex group algebra of a finite group G,
-then g ↦ |G|·e(g), with e(g) the coefficient of g, is the character of a finite-dimensional
-representation of G. -/
-lemma IsCentralProj.isChar {G} [Group G] [Finite G] {e : ℂ[G]} (h : IsCentralProj e) :
-    IsChar (Nat.card G * e.coeff ·) := isChar_of_mem_virtualChars
-  ((irreducible_criteria_of_isClassFunction _ (by simp [h.2])).2.1 fun _ ↦ (·.star.imp' _ fun ρ e ↦
-  .trans (by simp [classInner, finMean, ← congrFun e, asAlgebraHom_eq_sum, FDRep.character,
-  Finset.sum_div, mul_rotate']) (h.1.map (Representation.asAlgebraHom ρ.ρ)).isProj_range.trace))
 
 attribute [local simp] Hall.blockAverage LinearMap.toMatrix_apply SetLike.ext_iff
 

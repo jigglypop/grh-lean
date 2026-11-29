@@ -120,9 +120,6 @@ grade(i) ≤ grade(k). -/
 
 lemma inclX_mem_besselGroup a : Y.inclX a ∈ Y.besselGroup := by simp [reindex_equiv Y.indexEquiv]
 
-omit [Fintype X] in
-lemma unipotent_le_besselGroup : Y.unipotent ≤ Y.besselGroup := by aesop_cat
-
 instance instIsClosedGCoeSubgroupRg : IsClosed (SetLike.coe Y.besselGroup) :=
   isClosed_of_closure_subset fun _ h i k e ↦ closure_singleton.le
   (map_mem_closure (f := (V.ratCoordMatrix · i k)) (by fun_prop) h fun _ ↦ (· i k e))

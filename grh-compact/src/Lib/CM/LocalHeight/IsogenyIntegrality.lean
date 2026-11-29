@@ -128,10 +128,6 @@ lemma congruencePart_eq_sum {m} [M : NeZero m] {ζ : ℂ_[d']} (hζ : IsPrimitiv
     ← hζ.eq_orderOf ▸ (hζ.isOfFinOrder M.1).pow_eq_pow_iff_modEq]
   split <;> simp [*, ↓geom_sum_eq, hζ.1, mul_pow, pow_right_comm, field, hζ.ne_zero M.1]
 
-lemma eq_sum_pow_of_sub_pow_eq {R} [CommRing R] [CharP R d'] {x s : R} {e} (h : s - s ^ d' ^ e =
-  x) B : s = ∑ l ∈ range B, x ^ d' ^ (e * l) + s ^ d' ^ (e * B) := by simp [← h, sub_pow_char_pow,
-  ← pow_mul', ← pow_add, ← mul_add_one, sum_range_sub', -sum_sub_distrib]
-
 /-- Let 0 ≠ δ ∈ 𝓞_K with δδ̄ = N and δy ∈ Λ. Then, read in ℂ_p, the series (U_yθ)(δ̄z) lies in
 θ^N·𝔬[[φ]].
 

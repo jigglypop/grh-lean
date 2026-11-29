@@ -26,11 +26,6 @@ instance [IsPrecomplete I S] [Module.Finite S M] : IsPrecomplete I M :=
   of_surjective_iff.1 (by simpa using (ofTensorProduct_surjective_of_finite I M).comp (
     TensorProduct.mk_surjective _ M _ (of_surjective I S)) ·)
 
-lemma isHausdorff_of_injective_pi [IsHausdorff I F] {ι} (f : M →ₗ[S] ι → F) (h :
-  Injective f := by simp) : IsHausdorff
-  I M := of_injective_iff.1 fun _ _ e ↦ h <| funext fun i ↦ of_inj.1 <|
-  (map_of ..).symm.trans <| (congrArg (AdicCompletion.map I (.proj i ∘ₗ f)) e).trans (map_of ..)
-
 /-- Let C be I-adically complete, β: F → M have I-adically dense image, and g: F → C satisfy
 g(f) ∈ I^n C whenever β(f) ∈ I^{2n} M. Then g = G ∘ β for some S-linear G: M → C. -/
 lemma exists_adic_extension (g : F →ₗ[S] C) (h₁ : Surjective (mkQ (I • ⊤) ∘ₗ β)) (h₂ : ∀ n,
@@ -84,18 +79,6 @@ lemma nsmulRange.map_mem (f : X →ₗ[S] Y) {n x} : x ∈ nsmulRange n X →
 
 end
 
-/-- Let S be complete for a maximal ideal (p, z), and M a (p, z)-adically separated module with
-p zero or injective on M, z injective on M/pM, and linearly independent families of bounded
-size. Then M is free of finite rank. -/
-lemma free_finite_of_rank_le {S M : Type} [CommRing S] [Nontrivial S] [AddCommGroup M] [Module S M]
-    {I : Ideal S} {p z} (hI : I = .span {p, z}) [I.IsMaximal] [IsAdicComplete I S] (H : IsHausdorff
-    I M) (hz : ∀ x y : M, z • x = p • y → ∃ w, x = p • w) (d : ℕ) (hd : Module.rank S M ≤ d)
-    (hp : ∀ x : M, p • x = 0 → p = 0 ∨ x = 0 := by simp) : Module.Free S M ∧ Module.Finite S M :=
-  let ⟨c, _⟩ := Lift.exists_adicBasis hI hz
-  have li := linearIndependent_iff.2 (by simp_all [Finsupp.ext_iff, ← c.5])
-  have := Cardinal.mk_lt_aleph0_iff.1 (by grw [li.cardinal_le_rank, hd]; simp)
-  (fun e ↦ ⟨.of_equiv e, .equiv e⟩) (.ofBijective _ ⟨li, surjective_of_mkQ_comp_surjective c.4⟩)
-
 namespace Lift.AdicBasis
 
 open Finsupp Submodule AdicCompletion
@@ -115,14 +98,6 @@ lemma eventually_sub_sum_mem y n : ∀ᶠ F in .atTop, y - ∑ i ∈ F,
   (of I A y)).imp' (· n |>.1) fun f e F hF ↦ have hf := SModEq.sub_mem.1 congr($e.1 n).symm
   (sub_mem_iff_right _ hf).1 (by simp [linearCombination_apply_of_mem_supported _ hF, sum_mem,
       ← F.sum_sub_distrib, ← sub_smul, smul_mem_smul, c.coord_sub_mem_pow hf]))
-
-/-- If an S-submodule P of A contains I^n A and all terms λ_i(y) b_i, then it contains y. -/
-lemma mem_of_coord {P : Submodule S A} {n y} (hP : I ^ n • ⊤ ≤ P) (h : ∀ i,
-  c.coord i y • c.b i ∈ P) : y ∈ P := by grind [sum_mem, sub_mem_iff_left,
-  hP (c.eventually_sub_sum_mem y n).exists.choose_spec]
-
-lemma eq_zero_of_coord [H : IsHausdorff I A] {y} (h : ∀ i, c.coord i y = 0) :
-    y = 0 := H.1 _ (by simp_all [SModEq, c.mem_of_coord le_rfl])
 
 end Lift.AdicBasis
 

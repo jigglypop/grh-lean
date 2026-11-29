@@ -30,10 +30,6 @@ lemma smul_re_im (a : ℂ) (z : V) : a • z = a.re • z + a.im • Complex.I �
 
 include h
 
-omit h in
-lemma IsPeriodMap.finrank_eq_abelianDim (_ : IsPeriodMap ℓ Q) : finrank ℂ V = abelianDim E n := by
-  simpa [abelianDim, ↓finrank_real_of_complex] using Q.symm.finrank_eq
-
 lemma IsPeriodMap.ratConj_eq {J R} (p : IsPeriodMap J R) {z : GL n E} (F : V →ₗ[ℂ] V') (k : ∀ w,
   F (Q w) = R (realVecAction z w)) : ratConj z ℓ = J :=
   (z.map _).mul_inv_eq_iff_eq_mul.2 (ext_iff_mulVec.2 fun u

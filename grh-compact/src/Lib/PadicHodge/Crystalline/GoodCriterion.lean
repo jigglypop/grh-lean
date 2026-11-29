@@ -35,13 +35,6 @@ lemma IsPotCrys.isCrystalline_of_inertia_fixes {p} [ThePrime p] {Γ R T} [Group 
 
 variable {ℓ E m A} [ThePrime ℓ] [Field E] [EmbeddedNumberField E] [Fintype m] {r : GalRep ℓ E m}
 
-/-- Let A be a place not above ℓ, r finite on inertia at A, and s an inertia element killed by
-P. Then p(r(s)) = 0 for every polynomial p vanishing at all roots of P. -/
-lemma IsFiniteTypeAt.aeval_eq_zero_of_roots (h : IsFiniteTypeAt r A) (hA : A ℓ = 1) {s} (hs :
-  s ∈ inertiaGroup _ A) {P} (hP : PolyKillsAt r A s P) p : (∀ x, P.IsRoot x → p.IsRoot x) →
-  Polynomial.aeval (r s).1 p = 0 := map_eq_zero_of_roots _ (by simpa [pow_mem hs, Units.ext_iff]
-  using! ((mapClusterPt_one_atTop_pow s).frequently (h.1 hA)).forall_exists_of_atTop 1) (hP.1 hA)
-
 lemma PolyKillsAt.of_dvd {s P Q} : PolyKillsAt r A s P → P ∣ Q → PolyKillsAt r A s Q := by
   grind -linarith [PolyKillsAt, IsKilledBy, Polynomial.eval₂_mul_noncomm,
     commute_coefEnd_linearFrob, dvd_def]

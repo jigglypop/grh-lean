@@ -80,13 +80,6 @@ lemma factorsThrough_mkQ_of_mem_sizes : φ ∈ B.sizes v → Function.FactorsThr
     simp [thetaShift_of_mem T, valuation_eq_one_of_pow_eq_one o, c, LatticeForm.sizeAt,
       SModEq.sub_mem.1 h]
 
-lemma mul_shift_mem_sizes : φ ∈ B.sizes v → ψ ∈ B'.sizes v → ∀ w, (fun x ↦ φ x * ψ (x + w)) ∈ (B +
-  B').sizes v | ⟨⟨a, p, n, _⟩, b⟩, ⟨⟨c, q, m, _⟩, d⟩,
-  ⟨w, r, o⟩ => by simpa [← c.sizeAt_thetaShift] using! LatticeForm.sizes.of_mem_thetaSpace ⟨a.add
-  (.shift w), by simp_all [pr_iff, add_pos], n * m * r, by aesop,
-  fun l h ↦ by simpa [mul_pow, pow_mul, pow_right_comm _ n, ← exp_nsmul, *, mul_assoc] using
-  (c.exp_riemannForm_pow_eq_one (nsmul_mem h (n * m)) o.2)⟩ (mul b (c.thetaShift_mem d w))
-
 variable [IsFullRankLattice L]
 
 lemma finite_range_nsmul_torsion {α} {p : torsionPoints L → α} (hn : n ≠ 0) (h : p.FactorsThrough
@@ -94,25 +87,6 @@ lemma finite_range_nsmul_torsion {α} {p : torsionPoints L → α} (hn : n ≠ 0
   (.image _ (finite_of_fg_torsion (L.map (L.mkQ ∘ₗ ((n⁻¹ : ℂ) • 1))) fun ⟨_, l, k, rfl⟩ ↦
   ⟨⟨n, by simpa⟩, by simpa [← Quotient.mk_smul, ← smul_assoc, *]⟩)) (range_subset_iff.2
   (⟨_, ⟨_, ·.2, by simp [← Nat.cast_smul_eq_nsmul ℂ, *]⟩, h.extend_apply (p ∘ 0) _⟩))
-
-/-- A lattice L of full rank in V is cocompact. -/
-lemma isCocompact_of_isFullRankLattice : L.toAddSubgroup.Cocpt :=
-  ⟨_, isCompact_closedBall 0 _, fun x ↦ ⟨_, ((finBasis
-  ..).ofZLatticeBasis_span ℝ).le (-floor ..).2, by simpa [neg_add_eq_sub] using! norm_fract_le ..⟩⟩
-
-/-- A continuous f on V is zero if there are complex-linear d arbitrarily close to 0, each with
-a left inverse c such that f vanishes on c⁻¹L: lattices of arbitrarily small mesh are dense. -/
-lemma eq_zero_of_small_mesh (hf : Continuous f) (h : ∃ᶠ d : V →L[ℂ] V in nhds 0, ∃ c : V →L[ℂ] V,
-  (∀ y, c (d y) = y) ∧ ∀ y, c y ∈ L → f y = 0) : f = 0 := isCocompact_of_isFullRankLattice (L :=
-  L).elim fun _ ⟨K, o⟩ ↦ funext fun z ↦ by_contra fun _ ↦ h ((K.eventually_forall_mem (f <|
-  z - · ·) {0}ᶜ (by aesop)).mono fun d k ⟨c, _⟩ ↦ (o (c z)).elim (by aesop))
-
-/-- For a full lattice L in a finite-dimensional complex vector space V, an entire function on V
-that vanishes at every vector of finite order modulo L is zero. -/
-lemma eq_zero_of_torsionPoints (hf : Differentiable ℂ f) (h : ∀ x : torsionPoints L, f x = 0) :
-    f = 0 := eq_zero_of_small_mesh hf.continuous
-    ((tendsto_algebraMap_inv_atTop_nhds_zero_nat (𝕜 := ℝ) _).frequently ((eventually_ne_atTop
-    0).frequently.mono fun n o ↦ ⟨n, by simp [← smul_assoc, o], (h ⟨·, n, o, ·⟩)⟩))
 
 /-- For a full lattice L in a finite-dimensional complex space V and an ℝ≥0-valued valuation v
 on ℂ, every size φ of degree B is bounded above on the torsion points of V/L. -/
@@ -137,16 +111,6 @@ lemma bddAbove_of_mem_sizes : φ ∈ B.sizes v → BddAbove (range φ) :=
     ← b (2 • (z + ⟨⟨_, N, p, K⟩, by simp [mul_nsmul, nsmul_mem K]⟩))]
   simp [LatticeForm.sizeAt, thetaShift, ↓two_smul, mul_pow, ← map_pow, ← exp_nsmul]; ring; rfl
 
-lemma size_le_iSup (h : φ ∈ B.sizes v) x : φ x ≤ iSup φ := le_ciSup (bddAbove_of_mem_sizes h) x
-
-omit [IsFullRankLattice L] in
-lemma IsAmpleType.nsmul (G : IsAmpleType B χ) (hn : n ≠ 0) : IsAmpleType (n • B) (χ ^ n) :=
-  ⟨G.1.nsmul n, G.2.nsmul hn, G.3.imp (by simp_all [pow_right_comm _ n])⟩
-
-lemma IsAmpleType.thetaNorm_pos (G : IsAmpleType B χ) (hf : f ∈ B.thetaSpace χ) (h :
-  f ≠ 0) : 0 < B.thetaNorm v f := by simpa [LatticeForm.sizeAt, thetaShift,
-  lt_ciSup_iff, bddAbove_of_mem_sizes ⟨G, hf⟩, v.pos_iff] using h ∘ eq_zero_of_torsionPoints hf.1
-
 variable {B : LatticeForm L} {χ : V → ℂ} [hB : IsAppellHumbert B χ] [hp : IsPosRiemann B]
 
 /-- Let B be positive, a_s (s ∈ T finite) dual lattice points that each dual translation
@@ -168,31 +132,3 @@ lemma IsAppellHumbert.sum_shift_mul_shift T [Fintype T] (a : T → B.dualLattice
   rcases finite_of_finrank_pos p, congr(($E g).1 w), congr(LinearMap.trace _ _ $E)
   simp_all [← r, -E, field]
 
-/-- Let B be positive, N·L^∨ ⊂ L with N and all c(a)c(−a) units of the valuation ring O. For
-finite non-zero theta families f_i, g_k and some γ ≠ 0, an O-module stable under the c(a)U_a
-(a ∈ L^∨) contains all g_k iff all γf_i. -/
-lemma IsAppellHumbert.exists_proportional_orbit_lattice {O} [CommRing O] [IsDomain O]
-  [ValuationRing O] [Algebra O ℂ] [IsFractionRing O ℂ] {ι κ : Type} [Finite ι] [Finite κ] (f : ι →
-  B.thetaSpace χ) (g : κ → B.thetaSpace χ) i k (c : V → ℂ) {N : ℕ} (n : IsUnit (N : O)) (t :
-  ∀ a ∈ B.dualLattice, N • a ∈ L) (f0 : f i ≠ 0) (g0 : g k ≠ 0) (hc : ∀ a ∈ B.dualLattice, ∃ e : Oˣ,
-  algebraMap O ℂ e = c a * c (-a)) : ∃ γ ≠ (0 : ℂ), ∀ M : Submodule O _, (∀ a ∈ B.dualLattice,
-  ∀ x ∈ M, c a • B.thetaShift a x ∈ M) → ((∀ k, (g k).1 ∈ M) ↔ ∀ i, γ • (f i).1 ∈ M) := by
-  let H := (L.submoduleOf B.dualLattice).toAddSubgroup
-  obtain ⟨⟨z, j⟩⟩ := Function.ne_iff.1 (Subtype.ext.mt f0),
-    H.fintypeOfIndexNeZero (by nlinarith! [hB.finrank_sq_eq_relIndex])
-  let A (s : _ ⧸ H) := c (-s.out) • hB.thetaShiftEnd (-s.out)
-  have P {ι k} [Finite ι] {g : ι → _} (h : g k ≠ 0) := let u (p : ι × _) := (A p.2 (g p.1)).1 z
-    (@Finite.exists_max _ _ _ ⟨k, 0⟩ _ (ValuationRing.valuation O ℂ <| u ·)).imp fun a v ↦
-    have o (M : Submodule O _) (x : thetaSpace ..) (s : ∀ r : _ ⧸ H, _ → c r.out • B.thetaShift
-      r.out (u a • x) ∈ M) j : x.1 z • (g j).1 ∈ M := (M.smul_mem_iff_of_isUnit (isUnit_of_dvd_unit
-      (card_dvd_exponent_nsmul_rank' (_ ⧸ H) (Quot.ind ((eq_zero_iff _).2 <| t _ ·.2))).natCast
-      (by simp [n.pow]))).1 (Eq.subst (by
-      ext; simp [← mul_assoc, A, u, @Algebra.smul_def O,
-      ← sum_shift_mul_shift (_ ⧸ H) (·.out) (⟨.addLeft ·, fun _ ↦ eq_iff_sub_mem (N :=
-      H).1 (by simp)⟩)]; congr!; grind [algebraMap.coe_eq_zero_iff, Units.ne_zero])
-      (nsmul_mem (M.sum_smul_mem (fun r ↦ (hc _ r.out.2).choose⁻¹ * (v (j, r)).choose) s) _))
-    And.intro (mt (fun _ : u a = 0 ↦ o ⊥ (f i) (by simp_all) k) (by simp_all)) o
-  obtain ⟨⟨a, q, Q⟩, b, p, P⟩ := P f0, P g0
-  exact ⟨_, by simpa using ⟨q, p⟩, fun M s ↦ ⟨fun h ↦ Q M _ ((smul_inv_smul₀ q _).substr
-    (by bound)), fun h ↦ by simpa [*, inv_mul_eq_div] using P M _ ((smul_inv_smul₀ p (A _
-    ((_ : ℂ) • _))).substr fun r _ ↦ s _ r.out.2 _ (s _ (-a.2.out).2 _ (h a.1)))⟩⟩

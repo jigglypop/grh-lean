@@ -175,6 +175,24 @@ lemma char_eq_zero_of_cyclicClass_eq_zero {χ} (h : ∀ w : Additive kˣ,
   isClassOfInv_classOfInv.1 ((((cyclicClass_spec χ).1 _).1 (resH2_classOfInv_eq_zero _ (by
     simpa using! (ker χ).pow_index_mem g))).choose_spec.trans (by simp [h]))
 
+/-- Let k be local, b : M × N → Ω^× equivariant, i·[Γ:U] act as the identity on M, and X, Y
+contain the coboundaries and a corestriction of each cocycle of X', Y'. If X' contains the
+cup product annihilator of Y' over U, then X contains that of Y. -/
+lemma DiscreteModule.HoldsCorestrictions.pairingAnnihilator_le {U X X' Y Y'} {i : ℤ} (g :
+  HoldsCorestrictions U X' X) (h : HoldsCorestrictions U Y' Y) (c : ∀ m : M, i • U.index • m =
+  m) {b} e (a : pairingAnnihilator (cupProduct (unitsModule _) _ _ b (e ·)).flip Y' ≤ X') :
+  pairingAnnihilator (cupProduct (unitsModule Γ) M N b e).flip Y ≤ X := fun z hz ↦ (g.2 ((pairMapZ1
+  _ .id) z) (a fun y hy ↦ (h.2 _ hy).rec fun F ⟨f, o⟩ ↦ (exists_resH2_classOfInv_eq U (shapiroH2 U
+  (cupProduct _ _ (N.funModule _) (.mk' (b · |>.compLeft _) (by bound)) (by simp [funext_iff, e]) z
+  F))).elim fun _ s ↦ (s.trans congr(⟦⟨fun _ ↦ b _ $(f ▸ funModule_apply_one ..), _⟩⟧)).symm.trans
+  (resH2_classOfInv_eq_zero U (isClassOfInv_classOfInv.1 (by
+    rw [map_zero, ← hz _ o, map_nsmul, ← mapH2_sum_eq_index_smul U _ _ s]
+    exact congr(⟦$(by simp [← (sum ..).isIntertwining]; simp [sum])⟧)))))).rec fun F ⟨f, o⟩ ↦ by
+  have ⟨n, e⟩ := shapiro_H1 U (F - (const ..).mapZ1 z) 0 (by simpa using! congr($f.1 ·))
+  convert zsmul_mem (sub_mem o (g.1 (M.sum _ n))) i
+  ext g; rw [← c (z.1 g), index_smul_eq_sum_const]
+  simpa [← (sum ..).isIntertwining] using! congr(i • M.sum _ (F.1 g - $(e g)))
+
 /-- Let k be local, #(O/l) = l^d, and M finite, killed by l^r and fixed by Q, every g having
 some g^(l^i) in Q. Then groups X ⊂ Z¹(Hom(M, Ω^×)) and W ⊂ Z¹(M), orthogonal under the cup
 product, have #X·#W ≤ (#M)^(2+d).
@@ -215,9 +233,6 @@ end
 variable {Γ K : Type} [Group Γ] [TopologicalSpace Γ] [Field K] {K' : Type} [Field K'] [t :
   IsTotallyComplex K'] (x : K') {c : Γ} [Algebra K Ω] [MulSemiringAction Γ Ω] [G :
   IsProGalois Γ K Ω]
-
-lemma isTotallyPositive_of_isTotallyComplex : IsTotallyPositive x :=
-  (absurd (by ext; simp) <| t.complexEmbedding_not_isReal <| ofRealHom.comp ·)
 
 lemma isReal_comp_algebraMap {j} (h : ∀ x, j (c • x) = star (j x)) :
     ComplexEmbedding.IsReal (.comp j (algebraMap K Ω)) := by ext; simp [← h, ← star_def]

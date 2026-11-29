@@ -12,10 +12,3 @@ attribute [-instance] IdemSemiring.toCanonicallyOrderedAdd IdemSemiring.toMulLef
 open ArithmeticFunction DirichletCharacter Complex Set Filter MeasureTheory LSeries Finset Real
   Topology vonMangoldt Chebyshev Polynomial ZMod MulChar
 
-/-- Let M > 0 be a multiple of 4 and A natural. For large W, all k ≥ 2 with M^k ≤ W^A and all U in
-[W, W^A], there is a prime p ≡ 1 mod M^k with U ≤ log p ≤ U + W.
-
-Known result: A prime in a long window (weak form of the Siegel-Walfisz theorem). -/
-axiom exists_prime_modEq_one_log_mem (M A : ℕ) [NeZero M] (hM : 4 ∣ M) : ∀ᶠ W : ℝ in atTop, ∀ k > 1,
-  M ^
-  k ≤ W ^ A → ∀ U ∈ Icc W (W ^ A), ∃ p, p.Prime ∧ p ≡ 1 [MOD M ^ k] ∧ .log p ∈ Icc U (U + W)

@@ -33,11 +33,6 @@ variable {E : Type} {n} {n'} {F : Type} [Field E] [CMType E] [WeilData E] [Finty
   (T : Space E n' s') {v} [SemilocalField F] {A : Set (FinPlace E)} {φ : Matrix n' n F → ℂ}
   {π : 𝔸f E →+* F} {U : Set (Matrix n' n F)} (r : ReadsAt A π) (𝔠 : SplitTameChar E μ)
 
-omit [WeilData E] in
-lemma atPlaces_star {P} (g : Gf E n) : (g.1.1.map ((evalPlaces P).comp (starRingEnd _)))ᵀ =
-  (atPlaces P g⁻¹).1 ∧ g.1.1.map (evalPlaces P) = (atPlaces P g).1 :=
-  ⟨congr(map $(_root_.U.inv_val_eq_conjTranspose g) (evalPlaces P)).symm, rfl⟩
-
 omit [WeilData E] [Fintype n] [Fintype n'] in
 lemma ReadsAt.isSchwartzBruhat : ReadsAt A π → φ ∈ schwartzBruhat U →
   IsSchwartzBruhat A (φ <| vecToMat · |>.map π) | ⟨_, _, _, σ, _, k, h⟩, hφ => ⟨by
@@ -53,12 +48,6 @@ noncomputable abbrev thetaLarge v Φ :=
 g, h: polynomial growth in g, uniformly in h. -/
 def IsTargetBounded f := ∃ B C, ∀ α β g h, ‖pairTheta S T α β f (g, h)‖ ≤ C * S.height g ^ B
 
-lemma exists_linear_thetaIntegral α β : ∃ Λ : _ →ₗ[ℂ] _, ∀ {f}, IsTargetBounded S T f → Λ f =
-  thetaIntegral S T α β f := (LinearMap.exists_extend (K := ℂ) (p := ⟨⟨⟨(Integrable (ε := ℂ) · _),
-  .add⟩, integrable_zero ..⟩, .smul⟩) ⟨⟨(integral _ ·.1), (integral_add ·.2 ·.2)⟩,
-  (integral_smul · ·.1)⟩).imp' (.pi fun g ↦ · ∘ₗ .pi (θ _ ∘L pairWeil S T α β ⟨g, ·⟩)) fun _ h _ ⟨_,
-  _, b⟩ ↦ funext (DFunLike.congr_fun h ⟨_, .of_bound (by fun_prop) _ <| .of_forall <| b _ _ ·⟩)
-
 instance : Nontrivial (LocProd 𝔠.S) := Pi.nontrivial_at 𝔠.nonempty.coe_sort.some
 
 variable {S} {T} {α : AutChar E} {β : AutChar E} {f : 𝒮 (S.hom T)} {g : Gf E n} {h : Gf E n'}
@@ -67,10 +56,6 @@ lemma ReadsAt.pairWeil_localDatum_of_mem_Kf (hφ : φ ∈ schwartzBruhat U) (hg 
   (hh : h ∈ _root_.Kf ..) : pairWeil S T α β (g, h) (localDatum S T v φ r) = (α.1 (detFin s' h) *
   (β.1 (detFin s g))⁻¹).1 • localDatum S T v (φ <| h⁻¹.1.1.map π * · * g.1.1.map π) r := by simp_all
   [pairWeil_name_of_mem r.1 (hΨ := r.isSchwartzBruhat hφ), pairWeil_eq_smul_of_projOn_eq ⊤]
-
-lemma thetaIntegral_pairWeil p g : thetaIntegral S T α β (pairWeil S T α β p f) g =
-  thetaIntegral S T α β f (g * p.1) :=
-  by simpa [lift] using! ((pairThetaKer ..).swap.lift_equivariant (isAutomorphic_const _ 1) ..).symm
 
 lemma IsTargetBounded.isAutFunction_thetaIntegral : IsTargetBounded S T f → _root_.IsAutFunction S
   (thetaIntegral S T α β f) | ⟨_, C, h⟩ => ⟨isCoherentWith.continuous_iff.2 fun _ a ↦

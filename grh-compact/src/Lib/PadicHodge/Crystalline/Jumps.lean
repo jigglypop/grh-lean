@@ -40,25 +40,11 @@ variable {p : ℕ} {Γ R R' T T' : Type _} {c : Γ → T} [ThePrime p] [Group Γ
   [IsScalarTower ℤ_[p] R T] [AddCommGroup T'] [Module R' T'] [Module ℤ_[p] T']
   [IsScalarTower ℤ_[p] R' T'] [OverGp Γ p] {ρ : Representation R Γ T} {σ : Representation R' Γ T'}
 
-lemma crysCocycles.map (h : c ∈ crysCocycles ρ) (f : T →ₗ[ℤ_[p]] _) (e : ∀ g x, f (ρ g x) =
-  σ g (f x)) : f ∘ c ∈ crysCocycles σ := h.imp' (f.baseChange _) (by grind
-  [tensorAction_periodTensorMap, =_ f.baseChange_tmul, baseChange_eq_periodTensorMap])
-
-/-- Coboundaries are crystalline: for every x in T, the map g ↦ gx − x lies in Z_f(T). -/
-lemma crysCocycles.coboundary_mem x : (ρ · x - x) ∈ crysCocycles ρ :=
-  ⟨1 ⊗ₜ x, by simp [tensorAction, TensorProduct.tmul_sub]⟩
-
 /-- If T is free over Z_p, every c in Z_f(T) is a cocycle: c(gh) = c(g) + g·c(h) for all g, h. -/
 lemma crysCocycles.apply_mul [Module.Free ℤ_[p] T] : c ∈ crysCocycles ρ → ∀ g h, c (g * h) = c g + ρ
   g (c h) | ⟨_, e⟩, _, _ => Module.Flat.tensorProduct_mk_injective ℤ_[p] _ Bcris (by simp [e,
   TensorProduct.tmul_add, ← tensorAction_tensorAction, ← sub_eq_iff_eq_add', ← map_sub]; simp [↓← e,
   tensorAction])
-
-/-- Saturation of Z_f(T): if a is a non-zero element of Z_p and a·c lies in Z_f(T), then c lies
-in Z_f(T). -/
-lemma crysCocycles.of_smul {a : ℤ_[p]} (ha : a ≠ 0) : a • c ∈ crysCocycles ρ → c ∈ crysCocycles ρ :=
-  .imp' (algebraMap _ Bcris a.1⁻¹
-  • ·) (by simp_all [↓tensorAction_smul, ← smul_sub, eq_inv_smul_iff₀, ← algebraMap_smul ℚ_[p] a])
 
 open LinearEquiv Filter Module Submodule LinearMap Finset Classical hodgeTateMaps Algebra
   RingHomClass Fintype Finite IsAlgebraic Matrix
@@ -189,10 +175,6 @@ lemma linearIndependent_emb_coords (hi : ∀ x, (∀ i, f i x = 0) → x = 0) :
     ..).forall_coord_eq_zero_iff.1 fun _ ↦ (faithfulSMul_tower_top ℤ_[p] ..).algebraMap_injective _
     _ (by simpa [smul_def'] using! congrFun g ⟨(_, _), _⟩ : γ _ = γ _)) ·).1))
 
-/-- For Z_p-linear maps f_i: T' → S_i and a pair (i, γ), the map f_i regarded as semilinear
-along the structure map Z_p → R; it does not depend on γ. -/
-def asSemilinear (i : ι × κ) : T' →ₛₗ[algebraMap ℤ_[p] R] S i.1 := ⟨f i.1, by simp⟩
-
 instance : RingHomCompTriple (algebraMap ..) (toRingHom γ) (toRingHom (ofId ℤ_[p] _)) := ⟨by simp⟩
 
 variable [Module.Finite ℤ_[p] R]
@@ -205,23 +187,3 @@ instance : Fintype (R →ₐ[ℤ_[p]] ℂ_[p]) := ofFinite _
 
 attribute [-simp] toRingHom_ofId
 
-/-- For j of open image, R a domain finite free over Z_p, T finite free over R and potentially
-crystalline: jump multiplicities over Z_p are Σ_γ jump_γ(u), and weight-u maps f with f(ζt)
-= w f(t) span a C_p-space of dimension at most Σ_{γ(ζ)=w} jump_γ(u). -/
-lemma IsPotCrys.sum_jump_eq_jump_overZp (h : IsPotCrys ρ) : (∀ u, ∑ γ, jump ρ γ u =
-  jump (overZp ρ) (ofId ..) u) ∧ ∀ ζ w u F, (∀ f ∈ F, f ∈ hodgeTateMaps (overZp ρ) (ofId ..) u ∧
-  ∀ t, f (ζ • t) = w * f t) → finrank ℂ_[p] (span ℂ_[p] F) ≤ ∑ γ with γ ζ = w, jump ρ γ u := by
-  let e := (finBasis ℤ_[p] R).smulTower (finBasis _ T); let := of_basis e
-  choose _ k _ J b hb _ using h.exists_isHodgeTateFrame (finBasis ..); let B :=
-    basisOfTopLeSpanOfCardEqFinrank _
-    (top_le_span_pullback e (asSemilinear ![.id]) (linearIndependent_emb_coords (R :=
-    R) ![_] e (by simp)) (b ·.2)) (by simp [(evalOnBasis e).finrank_eq])
-  have M y :
-    B y ∈ hodgeTateMaps (overZp ρ) _ (k y.1.2 y.2) := by simpa [B, asSemilinear] using! hb _ _
-  use ?_, fun ζ w u _ H ↦ ((finrank_span_le_card (B '' {y | _ ∧ _})).trans' (finrank_mono (span_le.2
-    fun f m ↦ B.mem_span_image.2 fun y hy ↦ ⟨by simpa [mul_comm w, by simpa using hy] using
-    (B.ext_elem_iff.1 (ext fun t ↦ by simpa [B, asSemilinear, *] using congr($(B.sum_repr f) (ζ •
-    t)) : ∑ z, B.1 f z • z.1.2 ζ • B z = w • f) y), B.mem_span_image.1 ((span_subset_span ..)
-    (mem_span_same_weight M (H f m).1 (by simp))) hy⟩))).trans ?_ <;> simp [J _ _, B.injective,
-    card_image_of_injective, ↓Multiset.count_map, ← filter_val, eq_comm, hasJumps_of_basis M _,
-    card_filter, sum_prod_type, Fintype.sum_sigma, sum_filter, ite_and, -sum_boole]

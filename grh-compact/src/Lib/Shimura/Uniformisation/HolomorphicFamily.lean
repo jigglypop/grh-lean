@@ -123,55 +123,7 @@ namespace HasGermAt
 lemma comp_hom (h : HasGermAt Q φ w₀) (f : X ⟶ Y) : HasGermAt Q (φ · ≫ f) w₀ := fun _ _ a ↦
   h (a.pull f)
 
-lemma exists_isHomogCoords (h : HasGermAt Q φ w₀) (hN : N.IsLinearSystem) : ∃ p : T → ι → ℂ,
-  (∀ i, Q (p · i)) ∧ ∀ᶠ w in 𝓝 w₀, N.IsHomogCoords (φ w) (p w) := have ⟨i, a⟩ := N.exists_landsIn _
-  ⟨_, fun j ↦ (h (hN.1 i j).1 a).2, (h (isRegularOn_ofSection 0) a).1.mono fun _ ↦ hN.2⟩
-
 variable [hQ : GermClass Q w₀] [Finite ι] {R} {p : T → ι → _}
-
-/-- Let Q be a class of germs at w₀ and U an affine open containing φ(w) for w near w₀. If s∘φ
-has Q for every section s over U, then `HasGermAt` holds for Q, φ, w₀. -/
-lemma of_affine (hU : IsAffineOpen U) (h : ∀ᶠ w in 𝓝 w₀, LandsIn (φ w) U)
-    (k : ∀ s, Q (@PointFn.ofSection X U s _ <| φ ·)) : HasGermAt Q φ w₀ := fun V f hf hV ↦ by
-  have ⟨H, l, m⟩ := hU.exists_basicOpen_le ⟨_, hV ⟨⟩⟩ (landsIn_iff_mem.1 h.self_of_nhds)
-  cases (hf.mono l).exists_ofSection; have ⟨n, G, e⟩ :=
-    exists_eq_pow_mul_of_isAffineOpen _ _ hU _ ‹_›
-  simp [← (landsIn_iff_mem), h.self_of_nhds] at m
-  have c := hQ.1 (k <| ![G, H] ·)
-  refine .imp_right (c.2 (((proj 0).analyticAt _).div (((proj 1).analyticAt _).pow n) (by aesop)))
-    (eventually_and.1 ((h.and ((c.1.apply_nhds 1).eventually_ne m)).mono fun w _ ↦ ?_))
-  have := congr(PointFn.ofSection $e.symm _ (φ w))
-  erw [ofSection_eq, map_mul, map_pow, ← ofSection_eq, ofSection_map, ofSection_map,
-    ← ofSection_eq] at this <;> simp_all [LandsIn.mono _ l, field]
-
-/-- Let N embed X in projective space over Spec R, all φ(w) lie over one point b, and p(w) be
-homogeneous coordinates of φ(w) near w₀, each coordinate function in the germ class Q. Then
-regular functions near φ(w₀) pull back into Q. -/
-lemma of_isHomogCoords {s b} (hN : @IsProjEmbedding X (Spec R) ι N s) (hp : ∀ i,
-  Q (p · i)) (h : ∀ᶠ w in 𝓝 w₀, N.IsHomogCoords
-  (φ w) (p w)) (hb : ∀ w, φ w ≫ s = b := by intro; apply Over.w) : HasGermAt Q φ w₀ :=
-  h.self_of_nhds.ne_zero.elim fun i a ↦ have ⟨u, _, s, V⟩ := hN.exists_affine_chart i
-  have E := (((hQ.1 hp).1.apply_nhds i).eventually_ne a).and h
-  of_affine u (E.mono (by aesop)) (s.forall.2 fun F ↦ (hQ.1 hp).2 (.aeval_mvPolynomial (proj ·
-  |>.analyticAt _ |>.div ((proj i).analyticAt _) a) (F.map (preimage b).1)) (E.mono (by aesop)))
-
-/-- Let W be proper over R with finitely many jointly monomorphic maps π_l to projective
-R-schemes, and φ a family of complex points over one point b. If each π_l∘φ pulls regular
-functions into the germ class Q at w₀, so does φ. -/
-lemma of_jointly_mono {W : Over (Spec R)} [p : IsProper W.hom] {Z : ι → _} (π : ∀ l, W ⟶ Z l) [e :
-  ∀ l, HasProjEmbedding (Z l).hom] (H : ∀ {T} {x y : T ⟶ W}, (∀ l, x ≫ π l = y ≫ π l) → x =
-  y) {φ b} (h : ∀ l, HasGermAt Q (φ · ≫ (π l).left) w₀) (o : ∀ w, φ w ≫ W.hom =
-  b := by intro; apply Over.w) : HasGermAt Q φ w₀ := by
-  choose ν N _ hN using ((hasProjEmbedding_iff _).1 <| e ·)
-  choose p hp k using (h · |>.exists_isHomogCoords (hN _).1)
-  exact of_isHomogCoords (isProjEmbedding_pi π hN H) (fun i ↦ (hQ.1 (hp · (i _))).2
-    (g := (∏ l, · l)) (ContDiffAt.analyticAt (by fun_prop)) .rfl) (.mono (.all k) (by
-    simp_all [landsIn_iInf, Finset.prod_eq_zero_iff])) o
-
-lemma lift {A N} (e : @IsProjEmbedding _ _ ι N A.hom) {φ ψ : _ → ComplexPoint A} (h :
-  HasGermAt Q (φ · |>.left) w₀) (h' : HasGermAt Q (ψ · |>.left) w₀) : HasGermAt Q
-  (fun w ↦ (CartesianMonoidalCategory.lift (φ w) (ψ w)).left) w₀ := of_jointly_mono (p := e.2.rec
-  (by simp; tauto)) ![fst A A, snd A A] (e := fun _ ↦ ⟨e⟩) (by aesop) (by simp [↓← comp_left, *])
 
 end HasGermAt
 
@@ -199,9 +151,6 @@ lemma comp_base_eq (e : ∀ w, φ w ≫ s = b) : τ ≫ s = specMap (algebraMap 
   (h.comp_hom s).unique (by simp_all [isRegularOn_ofSection _ _])
 
 end IsJet
-
-lemma HolomorphicAt.comp (h : HolomorphicAt φ (g v₀)) (hg : AnalyticAt ℂ g v₀) :
-  HolomorphicAt (φ <| g ·) v₀ := (.imp (hg.continuousAt ·) (·.comp hg) ∘ @h · · ·)
 
 /-- A family φ of complex points holomorphic at w₀ has a first-order jet τ at w₀ read through ℓ,
 for every ℂ-linear map ℓ from the continuous dual of the parameter space P to M. -/

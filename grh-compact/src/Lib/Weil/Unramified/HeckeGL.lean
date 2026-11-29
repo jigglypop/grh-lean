@@ -47,16 +47,6 @@ lemma eventually_localCongruence_subset {s} : s ∈ nhds 1 → ∀ᶠ m in .atTo
   Filter.mem_atTop_sets.2 ((exists_exp_neg_natCast_lt (by simp)).imp fun _ hm _ _ _ x ↦
   v.restrict_lt_iff_lt_embedding.2 ((x.trans (by grind [exp_le_exp])).trans_lt hm)))
 
-/-- Lifting the exponent in GL_n(E_w): if the natural number q lies in the prime 𝔭 of w and g ≡
-1 mod 𝔭, then g^(q^k) ≡ 1 mod 𝔭^(k+1). -/
-lemma pow_pow_mem_localCongruence {q : ℕ} (hq : ↑q ∈ w.1) (h : g ∈ localCongruence n w 0) k :
-    g ^ q ^ k ∈ localCongruence n w k := k.rec (by simpa) fun k ih ↦ ⟨pow_mem h.1 _, by
-  erw [pow_mul, ← mul_geom_sum]
-  use v_matrix_mul_le (d := exp (-1)) ih.2
-    (by simpa using! (v.leSubmodule _).matrix.add_mem (sum_mem (t := range q) fun _ _ ↦
-    (pow_mem (pow_mem h _) _).2) (y := q) (by erw [diagonal_mem_matrix_iff] <;> simp_all
-    [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]))⟩
-
 /-- The map from E_w to the residue field at w that reduces integral elements and sends all
 others to 0. -/
 def residueOrZero (x : LocField w) : ResField w := if h : v x ≤ 1 then residue _ ⟨x, h⟩ else 0
@@ -146,9 +136,6 @@ lemma basicDoubleCoset_eq : basicDoubleCoset n w j = doubleCoset g (Kw n w) (Kw 
   .trans ⟨(exists_residueKer_mul_eq _
   · (by grind [finrank_residueKer]) |>.elim fun l ⟨a, d, e⟩ ↦ ⟨_, (mul_inv_mem_Kw_iff a hg).2
   d, _, e, by simp⟩), by simp_all [mul_mul_mem_basicDoubleCoset]⟩ mem_doubleCoset.symm
-
-lemma le_card_of_mem_basicDoubleCoset : j ≤
-  Fintype.card n := by simp [← finrank_residueKer hg, ← card_sub_rank]
 
 omit hg
 

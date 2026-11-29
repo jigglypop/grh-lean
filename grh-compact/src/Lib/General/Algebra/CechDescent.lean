@@ -1,4 +1,4 @@
-import Lib.General.Analysis.ZpowSum
+import Lib.General.Algebra.TangentNakayama
 import Lib.Cohomology.Hodge.WitnessCocycles
 
 /-! General lemmas of commutative and general algebra (textbook or folklore).

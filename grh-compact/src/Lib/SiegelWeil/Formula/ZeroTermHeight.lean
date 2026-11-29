@@ -117,5 +117,4 @@ end
 
 seal CStarMatrix
 
-attribute [local simp ←] ext_iff Matrix.mul_assoc map_mul
 

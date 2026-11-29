@@ -38,12 +38,6 @@ lemma exists_root_of_coeffs_subset_range : ↑P.coeffs ⊆ Set.range f → P.Mon
 lemma exists_pow_eq n [q : NeZero n] a : ∃ x : A, x ^ n = a := by
   nontriviality A; simpa [q.pos] using h.1 _ (monic_X_pow_sub_C a q.1)
 
-/-- In a nonzero absolutely integrally closed ring A, for n > 1 and any c, b in A, the equation
-x^n − cx = b has a solution x in A. -/
-lemma exists_pow_sub_mul_eq [Nontrivial A] n [q : Fact (1 < n)] c b : ∃ x : A, x ^ n - c * x = b :=
-  have H := (isMonicOfDegree_X_pow ..).sub (natDegree_linear_le.trans_lt q.1)
-  by simpa [← sub_sub] using h.1 _ H.2 (H.1 ▸ q.1.le :)
-
 lemma of_surjective (s : (⇑f).Surjective) : IsAIC B :=
   ⟨fun _ ↦ h.exists_root_of_coeffs_subset_range fun x _ ↦ s x⟩
 

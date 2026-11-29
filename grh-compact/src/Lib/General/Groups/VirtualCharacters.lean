@@ -19,11 +19,6 @@ spanned over S by the characters of G. -/
 def virtualChars := (span S {f | @IsChar G _ f}).toSubalgebra (subset_span (isChar_monoidHom 1))
   (BilinMap.apply_apply_mem_of_mem_span _ _ _ (.mul ..) fun _ a _ b ↦ subset_span (a.mul b))
 
-/-- A function on a group G in the ℕ-span of the characters of G is itself a character. -/
-lemma isChar_of_mem_virtualChars (h : f ∈ virtualChars ℕ G) : IsChar f := (span_nat_eq ⟨⟨IsChar,
-  fun ⟨ρ, a⟩ ⟨σ, b⟩ ↦ ⟨.of (.prod ρ.ρ σ.ρ), a ▸ b ▸ by ext; apply trace_prodMap'⟩⟩,
-  ⟨default, 1⟩, by ext; apply map_zero⟩).le h
-
 variable [Finite G] (h : IsChar χ) (v : f ∈ _root_.virtualChars S G) {H} [Group H]
 include h
 
@@ -32,11 +27,6 @@ section
 omit [Finite G]
 
 lemma IsChar.comp (p : H →* G) : IsChar (χ ∘ p) := h.imp' (.of <| ·.ρ.comp p) (by aesop)
-
-/-- Every character of a group G lies in the S-span `virtualChars S G` of the characters of G. -/
-lemma IsChar.mem_virtualChars : χ ∈ _root_.virtualChars S G := subset_span h
-
-lemma IsChar.isClassFunction : IsClassFunction χ := h.rec (by aesop)
 
 end
 
@@ -52,10 +42,6 @@ lemma IsChar.exists_sum_addChar_zpowers (g : G) : ∃ m : AddChar (Additive (zpo
 lemma IsChar.apply_inv g : χ g⁻¹ = conj (χ g) := by
   simp [← (h.exists_sum_addChar_zpowers g).choose_spec, ← map_neg_eq_conj]; rfl
 
-lemma IsChar.isIntegral g : IsIntegral ℤ (χ g) :=
-  (h.exists_sum_addChar_zpowers g).choose_spec g (by simp) ▸ .sum _
-  fun l _ ↦ .nsmul (.of_pow (orderOf_pos l) (by simp [← pow_apply, isIntegral_one])) _
-
 lemma IsChar.star : IsChar (conj <| χ ·) :=
   h.imp' (.of <| .dual ·.ρ) (by aesop (add simp apply_inv))
 
@@ -69,10 +55,3 @@ lemma IsChar.exists_classInner_eq : ∃ m, classInner χ f =
 
 omit h
 
-omit [Finite G] in
-lemma comp_mem_virtualChars [Finite H] (p : H →* G) : f ∘ p ∈ virtualChars S H :=
-  mapsTo_span (f := funLeft ..) (fun _ ↦ (·.comp p)) v
-
-omit [Finite G] in
-lemma isClassFunction_of_mem_virtualChars : IsClassFunction f := by induction v using
-  span_induction <;> simp_all [IsChar.isClassFunction]

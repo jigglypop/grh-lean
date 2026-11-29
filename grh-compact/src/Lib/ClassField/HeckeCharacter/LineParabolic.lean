@@ -136,9 +136,6 @@ variable {E : Type} [Field E] [CMType E] {n b m : Type}
   [Fintype n] [Fintype m] {s : n → ℤˣ} {r : m → _} {μ : NumberField.InfinitePlace E → ℤ}
   (𝔠 : SplitTameChar E μ) (x : Matrix n b (𝔸 E))
 
-/-- The ring map sending an adele to its components at the ramified places S of 𝔠. -/
-def componentsAt := (evalPlaces 𝔠.S).comp (.snd .. : 𝔸 E →+* _)
-
 /-- The homomorphism G_f → GL_n(∏_{w∈P} E_w) sending an element to its components at P. -/
 def atPlaces {E : Type} [Field E] [NumberField E] [IsCMField E] {n : Type} [Fintype n]
     P : Gf E n →* GL n (@LocProd E _ _ P) :=

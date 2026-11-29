@@ -113,13 +113,7 @@ lemma exists_hecke_stable_matching {μ} (hσ : σ ≠ 1) [hμ : IsStep E' μ] {S
 
 open NumberField ComplexEmbedding ComplexConjugate Finset Fin Equiv Function
 
-attribute [local implicit_reducible] stdSpace
 
 variable {E E' n : _} [Field E] [Field E'] [Algebra E E'] [IsGalois E E'] [Fintype n] {σ :
   Gal(E'/E)}
-
-/-- Base change of a weight κ from E to E': its column numbers and determinant exponent at an
-infinite place are those of κ at the place of E below. -/
-noncomputable def Weight.baseChange (κ : Weight E) : Weight E' :=
-  ((κ.1 <| ·.comap (algebraMap ..)), (κ.2 <| ·.comap (algebraMap ..)))
 

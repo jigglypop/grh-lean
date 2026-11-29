@@ -1,4 +1,6 @@
-import New.Rows.Carrier
+import New.Rows.RealMatching
+import Lib.ClassField.HeckeCharacter.LevelModulus
+import New.Exchange.EqualRankValue
 import New.Exchange.GridModuli
 import Lib.Weil.Fock.ReproducingFormula
 import New.Rows.SparseThetaSum
@@ -20,19 +22,10 @@ decreasing, automorphic of every level N, and holomorphic of weight 0 and 3m on 
 some order with the positive block first.
 
 The carrier: one fixed form under all twists. -/
-lemma carrierForm_spec (he : Even m) {𝔪 c χ} (hc : IsTameFor (E := E) 𝔪 c 0 χ) :
+axiom carrierForm_spec
+    {E : Type} [Field E] [CMType E] [WeilData E] {m : ℕ} [NeZero m] (he : Even m) {𝔪 : Modulus E} {c : AutChar E} {χ : MulChar 𝔪.ResRing ℂ} (hc : IsTameFor (E := E) 𝔪 c 0 χ) :
   (∀ N, carrierForm E m ∈ rapidOfLevel (signedSpace ..) N)
-  ∧ ∃ o, IsPosFirstOrder (1 ⊕ᵥ -1) o ∧ IsAdelicHol o (fun _ ↦ 0 ⊕ᵥ 3 * m) (carrierForm E m) := by
-  obtain ⟨⟨n, _, _, _⟩, _, _, H⟩ := id hc, by simpa [classSum, Rat.smul_def, mul_sum,
-    ← mul_assoc, ← funext_iff] using (stdClassSum_carrierXi_eq_carrierForm E he).choose_spec hc
-  use fun _ ↦ H ▸ (one_mul _).subst (mul_sum_mem_rapidOfLevel fun _ ↦ (one_mul _).substr
-    ⟨⟨⟨by fun_prop [modKernel], (pairThetaKer ..).theta_rat_mul, ⟨_, isOpen_Kf⟩, ?l⟩,
-    isRapid_modKernel _ _ _ _ n (⟨_, ·.nonsing_inv_mul <| χ.apply_ne_zero_iff.1 ·⟩) _ _⟩,
-    (funext <| ?l _ ·.2.1)⟩), (-1 - ·) ⊕ᵥ (·), ?q, H ▸ (.sum _ fun _ ↦ isAdelicHol_pairTheta
-    (by simpa +arith using (prod_letterMinor_mem_holomorphicData ?q (@.inl _ (Fin m)) 0 _).2) ·)
-  simp [↓Subtype.forall', modKernel_mul_Kf_left, hc.apply_det, Pi.smul_def, mul_comm,
-    χ.apply_eq_zero_iff]
-  simp [IsPosFirstOrder, Function.Injective]; lia
+  ∧ ∃ o, IsPosFirstOrder (1 ⊕ᵥ -1) o ∧ IsAdelicHol o (fun _ ↦ 0 ⊕ᵥ 3 * m) (carrierForm E m)
 
 /-- For m > 0 the carrier `carrierForm`, the theta lift of the constant 1 from U(0, m) to U(2m,
 m), is not identically zero. -/

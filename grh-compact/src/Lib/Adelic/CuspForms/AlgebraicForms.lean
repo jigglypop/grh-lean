@@ -1,4 +1,4 @@
-import Lib.Adelic.CuspForms.HeckePolyEval
+import Lib.Weil.Unramified.SphericalHecke
 import Lib.Adelic.CuspForms.WeightParameter
 
 /-! Part of: Cusp forms: rapid decay, finite dimension, Poincaré series; algebraic modular forms

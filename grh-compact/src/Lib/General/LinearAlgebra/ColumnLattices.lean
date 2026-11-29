@@ -62,11 +62,6 @@ variable {u} [StarRing A] {J : Matrix n n A} {T : 𝔰.Form A} {x}
 lemma IsIntMatrix.isInt_conjTranspose [i : IsStarStable R] : IsIntMatrix R M → IsIntMatrix R Mᴴ :=
   i.rec (by tauto)
 
-/-- The integral points of U(J) normalise the principal congruence subgroup of U(J) of level u. -/
-lemma unitaryLevel_one_le_normalizer {y} : y ∈ unitaryLevel R 1 J → x ∈ unitaryLevel R u J →
-  y * x * y⁻¹ ∈ unitaryLevel R u J
-  | ⟨h, _⟩ => .imp (by aesop) (by simpa using h.isIntMatrix.mul · |>.mul h.isIntMatrix_inv)
-
 lemma mem_besselU : x ∈ T.besselU ↔ ∀ i j, FI.level j ≤ FI.level i → x.1 i j =
   (1 : Matrix ..) i j := .rfl
 
@@ -185,4 +180,3 @@ lemma liftIntegralFn_mul {B} [CommRing B] (π : R →+* B) [Fintype m] f (a : GL
 omit [Fintype n] in
 lemma single_mem_intVectors j : Pi.single j 1 ∈ intVectors R n := by aesop_cat
 
-lemma col_mem_colLattice j : M.col j ∈ colLattice R M := ⟨_, single_mem_intVectors j, by simp⟩

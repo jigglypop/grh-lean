@@ -45,10 +45,6 @@ lemma weylGauge_le_one_iff ξ (hk : k ∈ integralAbove n p) : weylGauge κ e k 
   ∀ i, ‖ιₚ (ξ i)‖ ≤ 1 := by
   rw [← one_mul k, weylGauge_mul _ hk]; simp [weylGauge, weylRep, pi_norm_le_iff_of_nonneg]
 
-lemma weylGauge_sum_le : 0 ≤ C → (∀ a ∈ s, weylGauge κ e g (f a) ≤ C) →
-  weylGauge κ e g (∑ a ∈ s, f a) ≤ C := by
-  simp_all [weylGauge, comp_def, ← s.sum_fn, mulVec_sum, norm_sum_le_of_forall_le_of_nonneg]
-
 /-- The bound c for the form φ read at d: the gauge of φ(g) at gd and ι is at most c for every
 g. -/
 def GaugeLe := ∀ g, weylGauge κ e (g * d) (φ.1 g) ≤ c
@@ -64,11 +60,6 @@ noncomputable def integralFormsAt (S : Submodule ℂ (AlgForm n κ e)) d := S.re
   mul_le_one₀ a.2 ?_ <| · ·) <;> simp_all [GaugeLe, weylGauge, (norm_add_le_max ..).trans]
 
 lemma Kf_le_localLevel {S} : Kf E n ≤ localLevel n S := fun _ h w _ ↦ mem_Kf_iff.1 h w
-
-lemma weylGauge_le_one_of_integralAbove (h : ∀ g ∈ integralAbove n p, ∀ i, ‖ιₚ (φ.1 g i)‖ ≤ 1) g :
-  weylGauge κ e g (φ.1 g) ≤ 1 :=
-  by cases exists_mul_mem_integralAbove p g 1; rw [← weylGauge_embFin, ← φ.2.2,
-  weylGauge_le_one_iff] <;> tauto
 
 variable {T} {n : _} [Fintype T] [Fintype n] {κ : T → _} (σ : ℂ ≃+* ℂ)
 
@@ -92,35 +83,7 @@ variable {E n : Type} [Field E] [CMType E] [Fintype n]
 its rational points on the left and K on the right. -/
 abbrev StdClasses (K : Subgroup (Gf E n)) := DoubleCosets (stdSpace ..).Γf K
 
-lemma exists_reps_integralAbove (p : ℕ) [Fact p.Prime] : ∃ r : StdClasses K → _,
-    (∀ c, DoubleCoset.mk _ _
-  (r c) = c) ∧ ∀ c, r c ∈ integralAbove n p := ⟨_, (·.eq_mk_iff_out.2 (DoubleCoset.rel_iff.2
-  ⟨_, ⟨_, rfl⟩, 1, by aesop⟩) |>.symm), (exists_mul_mem_integralAbove p ·.out 1 |>.choose_spec.1)⟩
-
 variable [HasFiniteType stdRatPoints K] {κ e : _} {χ : K →* ℂ} [Fact (χ =ᶠ[nhds 1] 1)]
 
 noncomputable instance : Fintype (StdClasses K) := @.ofFinite _ HasFiniteType.finite_classes
 
-/-- For K inside the stabiliser of the standard lattice and χ with values of finite order, the
-delta form attached to χ, x, v has, at every point g, gauge at ι at most the gauge of v at
-x. -/
-lemma weylGauge_deltaForm_le [hK : IsLevel K] (hχ : ∀ k,
-  IsOfFinOrder (χ k)) {p} [Fact p.Prime] [PadicPlace p] {x v g} : weylGauge κ e g
-  ((deltaForm stdEmbFin (Space.weightRep κ e _) χ x v).1.1 g) ≤ weylGauge κ e x v := by
-  simp [deltaForm]; apply weylGauge_sum_le <;> intros; swap; split
-  simp [weylGauge_smul, ← weylGauge_embFin x ‹_›⁻¹,
-    ← weylGauge_mul (_ * x) (Kf_le_localLevel (hK.1 ‹_›)), mul_assoc]
-  erw [(ιₚ.isOfFinOrder (hχ _)).norm_eq_one]
-  repeat simp [weylGauge]
-
-/-- For a level K with a character χ whose values have finite order and σ ∈ Aut ℂ, the value at
-any g of the delta form δ_x(v) on U(I_n) satisfies ‖σ δ_x(v)(g)‖² ≤ |Aut(x)|²·‖σ v‖² in the
-Gram norm. -/
-lemma weylNormSq_deltaForm_le (hχ : ∀ k, IsOfFinOrder (χ k)) (σ : ℂ ≃+* ℂ) x v g :
-  weylNormSq (σ ∘ (deltaForm stdEmbFin (Space.weightRep κ e _) χ x v).1.1 g) ≤
-  Nat.card (classAut stdEmbFin.range K x) ^ 2 * weylNormSq (σ ∘ v) := by
-  rw [← Real.sqrt_le_sqrt_iff (by bound)]; simp [deltaForm]
-  grw [sqrt_weylNormSq_sum_le, Finset.sum_le_card_nsmul]; simp; gcongr
-  grind
-  intros; split; erw [weylNormSq_comp_smul, weylNormSq, ← gramForm_apply, gramForm_map_weightRep σ,
-    (σ.toMonoidHom.isOfFinOrder (hχ _)).norm_eq_one]; repeat simp [weylNormSq, gramForm_apply]

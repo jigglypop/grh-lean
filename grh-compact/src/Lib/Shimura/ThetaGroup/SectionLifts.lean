@@ -137,12 +137,6 @@ lemma exists_isSectionLift : N.picClass = L.picClass.pull F.1 → ∃ Φ : _ →
 
 attribute [local simp] IsFrame IsSection IsRegularOn
 
-lemma IsSectionLift.pull_eq_of_coordSection {L'} h' {Φ a} : IsSectionLift L' L f Φ →
-  (∀ j, Φ (_root_.coordSection h j) = (a : R') • _root_.coordSection h' j) → L.pull f =
-  L' | ⟨_, _, H⟩, e => h'.ext_of_transition_eq_mul (h.pull f) (by
-         have := (e · ▸ H _); simp [_root_.coordSection,
-           isUnit_iff_exists_inv] at *; grind [transition_self])
-
 /-- Let L be a linear system, F : Y → X an R-morphism, and s_j sections of N, locally one of them a
 unit, proportional to the coordinates of F^*L. Then some R-linear lift Φ : H⁰(L) → H⁰(N) of F sends
 the j-th coordinate to s_j. -/

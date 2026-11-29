@@ -59,23 +59,3 @@ lemma InClass.tensor : InClass F ⊥ (fun g ↦ .image₂ (· + ·) (U g) (U' g)
       e ..) * $(inv_mul_apply_of_isHodgeTateFrame f ..))))).1]
   simp_all [J _, I _, -Fin.univ_val_map]; grind, nofun⟩
 
-/-- Let j(s) lie in inertia, Y and L be potentially crystalline, and monic q, r in Z_p[X] kill (s,0)
-on Y and L. Then a monic e in Z_p[X] of degree ≤ deg q · deg r kills (s⁻¹,0) on Hom(Y ⊗ L, O(1)). -/
-lemma exists_isKilledBy_tateDual_tensor {s q r} (hs : IsWeilPair (toGp s) 0) (m : Monic q) (m' :
-  Monic r) (k : K s (q.map (algebraMap ℤ_[p] _))) (k' : K' s (r.map (algebraMap ℤ_[p] _))) : ∃ e,
-  Monic e ∧ e.natDegree ≤ q.natDegree * r.natDegree ∧
-  IsKilledBy (tateDual (Y.tensor L)).ρ s⁻¹ 0 (e.map (algebraMap ℤ_[p] _)) := by
-  obtain ⟨⟨u⟩, ⟨v⟩, ⟨a, b, -⟩, t, f⟩ := h.2.2 _ _ k hs, h'.2.2 _ _ k' hs, h.tensor h',
-    (h.tensor h').isPotCrys, algEquivMatrix ((powerBasisAux' m).tensorProduct (powerBasisAux' m'))
-  let B := (mk O Y L).restrictScalars₁₂ ℤ_[p] ℤ_[p]
-  let A := f (.mulLeft _ (root q ⊗ₜ root r))
-  refine ⟨_, A.charpoly_monic, by simp, (InClass.dual ⟨a, b, fun _ _ a _ ↦
-    a⟩).2.2 _ _ ⟨t, ?_⟩ hs.inv⟩
-  let c {Y : GalLattice O Γ} {q} m a := (aeval (linearFrob Y.ρ s 0)).toLinearMap.flip (1 ⊗ₜ a) ∘ₗ
-    @modByMonicHom ℤ_[p] _ q m
-  obtain _ := fun n ↦ linearFrob_baseChangePairing v (hs.pow n) u B (by tauto) t,
-    fun a b ↦ congr(lift ((baseChangePairing
-    B).restrictScalars₁₂ ..) (map (c m a) (c m' b) (f.symm $A.aeval_self_charpoly 1)))
-  ext z; exact z.inductionOn (by simp_all [coefEnd, A, B, c, baseChangePairing,
-    aeval_eq_sum_range, ↓aeval_modByMonic_eq_self_of_root, eval₂_map, ← mk_X, ← aeval_def,
-    ← map_pow, DFunLike.ext_iff, ← linearFrob_pow]) (by grind [tmul_add])

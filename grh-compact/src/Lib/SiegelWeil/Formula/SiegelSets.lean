@@ -25,5 +25,4 @@ attribute [local simp] radicalElt_mul_kAdelic levi_mul_kAdelic Matrix.mul_assoc 
 @[local simp] lemma radicalElt_eq_conj_levi a b : P.radicalElt 0 (a.1 * (b * a.1ᴴ)) =
     MulAut.conj (P.levi (a, 1)) (P.radicalElt 0 b) := by simp [↓P.levi_conj_radicalElt]
 
-attribute [local simp↓ ←] radicalElt_zero_mul Matrix.map_mul
 

@@ -74,9 +74,6 @@ lemma lift_equivariant (hy : S.IsAutomorphic y) φ k l h : lift K φ y (h * l) =
   lift K (K.ω (k, l) φ) (y <| · * k) h
   := by cases hy; simpa using (integral_comp_mul_right k (by grind [theta_rat_mul])).1.symm
 
-lemma lift_omega_left (hy : S.IsAutomorphic y) k : lift K (K.ω (k, 1) φ) y =
-  lift K φ (y <| · * k⁻¹) := funext (by simpa using K.lift_equivariant hy (K.ω (k, 1) φ) k⁻¹ 1)
-
 end
 
 include hr

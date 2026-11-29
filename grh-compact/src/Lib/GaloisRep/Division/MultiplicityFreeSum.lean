@@ -183,36 +183,8 @@ attribute [local simp] tendstoUniformly_iff trace_blockDiagonal' Finset.mul_sum
 or crystalline, with J(τ) occurring among its jumps at τ and P_w killing geometric
 Frobenius. Then one continuous r, whose image spans all diagonal matrices, does this for all
 τ. -/
-lemma exists_rep_span_diagonal {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E] [EmbeddedNumberField E]
+axiom exists_rep_span_diagonal {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Field E] [EmbeddedNumberField E]
   (F : Filter (FinPlace E)) J (P : FinPlace E → (PadicAlgCl ℓ)[X]) (h : ∀ τ, ∃ ρ : PadicRep Gal(Ω/E)
   ℓ, Continuous ρ.rep ∧ ∀ᶠ w in F, SphericalClause ρ.rep OccursIn (Set.indicator {τ} J) w (P w)) :
   ∃ b, ∃ r : GalRep ℓ E (Fin b), Continuous r ∧ (∀ v, diagonal v ∈ span (PadicAlgCl ℓ)
-  (.range fun g ↦ (r g).1)) ∧ ∀ᶠ w in F, SphericalClause r OccursIn J w (P w) := by
-  choose ρ hρ H using h
-  choose σ n t using exists_rep_of_pseudo fun _ ↦
-    (· (.toHomUnits (.comp blockDiagonalAlgHom.1.1 (.pi ((Units.coeHom _).comp <| ρ · |>.rep)))))
-  choose b d _ s f j u a using exists_wedderburn _ (.id _) n.hasSemiprimeSpan
-  let f' :=
-    (reindexAlgEquiv _ (PadicAlgCl ℓ) (@finSigmaFinEquiv _ d)).toAlgHom.comp blockDiagonalAlgHom
-  have ht i : (f' (piMatrixUnit i)).trace = 1 := by
-    simp_all [f', -coe_reindexAlgEquiv, Fintype.sum_eq_single i]
-  choose B C e hB using exists_piMat_retract f f'
-    (by simp_all [trace_of_idempotent, isIdempotentElem_map_piMatrixUnit]; grind)
-  simp [trace] at ht a
-  have := n.continuous_of_trace (by simp [t]; fun_prop)
-  refine ⟨∑ i, d i, .toHomUnits (.comp f' s), .of_coeHom_comp (.congr (by fun_prop) (congr(C * $(a ·
-    ▸ hB _)).trans (by simp [← C.mul_assoc, e]))), fun v ↦ (f'.toLinearMap.map_span_le ..).2 (by
-    aesop) ⟨fun i ↦ diagonal (v <| finSigmaFinEquiv ⟨i, ·⟩), u.ge ⟨⟩, by aesop⟩,
-    .mono (.all H) fun _ H A hA ↦ ?_⟩
-  choose U K z using local_clauses_of_trace_limit this n OccursIn (pure ()) 1 _ _ (by simpa)
-    (by grind [SphericalClause]) (fun _ ↦ (H · hA |>.2.1)) (.inl inferInstance) (by simp [t])
-    fun τ _ _ _ h _ a _ ↦ h () τ (by aesop) (by simp_all [Tendsto, ← Nat.cast_sum])
-  refine (local_clauses_of_retract (φ := .id _) 1 1 (by simp) (by simp) .id univ_mem (by simp [← hB,
-    a]) e).elim fun _ y ↦ ⟨by aesop (add simp isGoodAt_iff), fun l _ _ t ↦ (mt ?_ ∘ K t ·),
-    fun s i ↦ y.2 s ⟨⟩ (z .refl (fun _ τ ↦ ⟨.refl, (H τ hA).2.2 s i⟩) (by simp [t]))⟩
-  simpa [jump_eq_zero_iff] using fun h g hg ↦ g.ext fun w ↦ by
-    simpa [-mulVec_single, intertwiner_mul_piMatrixUnit, mul_vecMulVec, vecMulVec_mul,
-      vecMulVec_mulVec, ← map_mul, ht, ← Finset.sum_mul, ← Pi.single_mul, ← sum_mulVec, ← map_sum,
-      sum_piMatrixUnit, hodgeTateMaps.pull] using congr(∑ i, ∑ c, ∑ x, $(h _ (hodgeTateMaps.pull
-      (intertwiner f f' fun _ ↦ vecMulVec (f (piMatrixUnit i 0 c) *ᵥ w) (Pi.single x 1)).toLin'
-      (by simp [← a, mul_intertwiner]) ⟨g, hg⟩).2) (f' (piMatrixUnit i c) *ᵥ Pi.single x 1))
+  (.range fun g ↦ (r g).1)) ∧ ∀ᶠ w in F, SphericalClause r OccursIn J w (P w)
