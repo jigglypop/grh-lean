@@ -1,4 +1,5 @@
 import New.Heights.Heights
+import Gear.GramSchur
 
 /-! Few translates nearly span; height of one Gram determinant. If translates of a linear map spread
 modulo every subspace, a logarithm times the least possible number of them nearly span the target,
@@ -20,7 +21,7 @@ variable {G H k n m} [Group G] [Fintype G] [NormedAddCommGroup H] [InnerProductS
   [Fintype n] [Fintype m] (b : OrthonormalBasis m ℂ H) {u v : G → H}
 
 lemma inner_sum_sum_eq_card_mul f (h : ∀ a b, ⟪u a, v b⟫_ℂ = f (a⁻¹ * b)) : ⟪∑ a, u a, ∑ a, v a⟫_ℂ =
-  card G * univ.sum f := by simp [↓sum_inner, inner_sum, h, (Group.mulLeft_bijective _).sum_comp]
+  card G * univ.sum f := Gear.GramSchur.gearInner_sum_sum_eq_card_mul f h
 
 /-- Let π represent a finite group on 𝔽_q^n, π' be contragredient, A, A' n × m matrices, Θ ≥ 0
 of positive type. If the fixers of Av, A'v (v ≠ 0) have Θ-mass ≤ Y, then q·Θ{det A'ᵀπ(s)A =
@@ -54,61 +55,39 @@ lemma card_mul_sum_det_le [Fintype k] (π : G →* GL n k) (A : _ → Matrix n m
     add_assoc, ← sum_div, neg_add_eq_sub, ← sub_dotProduct, sum_addChar_dotProduct, Units.smul_def]
 
 /-- For a finite family of vectors v_x in H, the tensor ∑_x v̄_x ⊗ v_x, where v̄_x is the vector
-of conjugated coordinates of v_x in the orthonormal basis b. -/
-noncomputable def dyadSum (v : n → H) := ∑ x, toLp 2 (⟪v x, b ·⟫_ℂ) ⊗ₜ[ℂ] v x
+of conjugated coordinates of v_x in the orthonormal basis b.
+(Unified with `Gear.GramSchur.gearDyadSum`.) -/
+noncomputable def dyadSum (v : n → H) := Gear.GramSchur.gearDyadSum b v
 
 @[simp] lemma inner_dyadSum {l} [Fintype l] (v : n → H) (w : l → H) : ⟪dyadSum b v, dyadSum b w⟫_ℂ =
-  ∑ x, ∑ y, ‖⟪w y, v x⟫_ℂ‖ ^ 2 := by simp [dyadSum, ← mul_conj', inner, b.sum_inner_mul_inner,
-  @sum_comm n]
+  ∑ x, ∑ y, ‖⟪w y, v x⟫_ℂ‖ ^ 2 := by simpa [dyadSum] using Gear.GramSchur.inner_gearDyadSum b v w
 
 /-- Let P : ℂⁿ → H and R : H → H be linear, with Pv − RPv ∈ A for all v ∈ U. Then dim U − ∑_x
 ‖(P*P − 1)e_x‖ ≤ ‖p_A P‖² + ‖RP‖² in Hilbert–Schmidt norms, p_A the orthogonal projection to
-A (first norm written with `dyadSum`). -/
+A (first norm written with `dyadSum`).
+(Powered by `Gear.GramSchur.gearFinrank_sub_le_re_inner_dyadSum`.) -/
 lemma finrank_sub_le_re_inner_dyadSum [FiniteDimensional ℂ H] (P : EuclideanSpace ℂ n →ₗ[ℂ] H) (R :
   End ℂ H) (U A : Submodule ℂ _) {ε} (k : ∑ x, ‖(P.adjoint ∘ₗ P - 1) (.single x 1)‖ ≤ ε)
   (h : ∀ v ∈ U, P v - R (P v) ∈ A) : finrank ℂ U - ε - ∑ x, ‖R (P (.single x 1))‖ ^ 2 ≤
-  re ⟪dyadSum b (P <| .single · 1), dyadSum b (stdOrthonormalBasis ℂ A ·)⟫_ℂ := by
-  obtain u := stdOrthonormalBasis ℂ U, congrArg re (trace_comp_comm' U.subtype
-    (U.orthogonalProjectionOnto ∘ₗ (1 - P.adjoint ∘ₗ P))),
-    ((stdOrthonormalBasis ℂ A).sum_sq_norm_inner_right <| orthogonalProjectionOnto _ ·)
-  have B (T : End ℂ H) : ∑ i, ‖T (P (basisFun n ℂ i))‖ ^ 2 ≥ ∑ j, ‖T (P (u j))‖ ^ 2
-  simp_rw [← b.sum_sq_norm_inner_left, ← adjoint_inner_right, @sum_comm m, sum_sq_norm_inner_right]
-  grw [Orthonormal.sum_inner_products_le]; exact u.orthonormal
-  simp_all [trace_eq_sum_inner _ (basisFun ..), trace_eq_sum_inner _ u, ← ofReal_pow, norm_sub_rev,
-    norm_coe, inner_sub_right, inner_single_left, adjoint_inner_right, -map_sub, sub_eq_iff_eq_add']
-  grw (transparency := .all) [re_le_norm, PiLp.norm_apply_le, norm_starProjection_apply_le, ← B,
-    ← B A.starProjection, ← sum_add_distrib, ← Aᗮ.norm_starProjection_apply_le (R _)]
-  gcongr
-  erw [← Aᗮ.starProjection.sub_mem_ker_iff.1 (by aesop), ← norm_sq_eq_add_norm_sq_projection]
+  re ⟪dyadSum b (P <| .single · 1), dyadSum b (stdOrthonormalBasis ℂ A ·)⟫_ℂ :=
+  Gear.GramSchur.gearFinrank_sub_le_re_inner_dyadSum b P R U A k h
 
 open Real NormedField
 variable {Θ V W S : Type} [AddCommGroup V] [Module ℂ V] [NormedAddCommGroup W]
   [InnerProductSpace ℂ W] [Module.Finite ℂ V] [Module.Finite ℂ W]
 
 /-- For every subspace F of W some index s has dim (B s)⁻¹F ≤ ((1 + φ)/2 + η)·dim V, where φ =
-dim F / dim W. -/
+dim F / dim W. (Unified with `Gear.GramSchur.GearIsSpread`.) -/
 def IsSpread {W} [AddCommMonoid W] [Module ℂ W] (B : S → V →ₗ[ℂ] W) η :=
-  ∀ F : Submodule .., let φ : ℝ := finrank ℂ F / finrank ℂ W
-  ∃ s, finrank ℂ (comap (B s) F) ≤ ((1 + φ) / 2 + η) * finrank ℂ V
+  Gear.GramSchur.GearIsSpread B η
 
 /-- Few translates. If η > 0, V ≠ 0 and B is spread (`IsSpread` B η), some finite set t of indices
 has #t·dim V ≤ 5·dim W·log(1 + 1/η), and the images of the B s, s ∈ t, span dimension ≥ (1 − 4η)·dim
-W. -/
+W. (Powered by `Gear.GramSchur.gearExists_few_translates`.) -/
 lemma exists_few_translates {B : Θ → V →ₗ[ℂ] W} {η} (hη : 0 < η) (h : IsSpread B η) [Nontrivial V] :
     ∃ t, #t * finrank ℂ V ≤ 5 * finrank ℂ W * Real.log (1 + η⁻¹) ∧
-    (1 - 4 * η) * finrank ℂ W ≤ finrank ℂ ↥(⨆ s ∈ t, (B s).range) := by
-  let T (t : Finset Θ) := ⨆ s ∈ t, (B s).range
-  let ψ (F : Submodule ℂ W) := 5 * finrank ℂ W * Real.log (1 + finrank ℂ (W ⧸ F) / finrank ℂ W / η)
-  refine (exists_maximalFor_of_wellFoundedGT (fun t ↦ #t * finrank ℂ V + ψ (T t) ≤ _) T ⟨∅, by
-    simp [ψ]; grw [finrank_quotient_le, div_self_le_one]; simp⟩).imp fun t ⟨ht, m⟩ ↦
-    (h (T t)).rec fun s _ ↦ ⟨ht.trans' (by bound), ?_⟩; by_contra
-  obtain ⟨_ | _, m⟩ := em (finrank ℂ W = 0), @m (insert s t), (T t).finrank_quotient_add_finrank,
-    ((T t).mkQ ∘ₗ B s).index_eq_of_finiteDimensional <;> simp_all [T, index, t.iSup_insert]
-  grw [range_comp, ker_comp, ker_mkQ, card_insert_le] at *
-  have : ψ (T t ⊔ (B s).range) - ψ (T t) ≤ -finrank ℂ V
-  grw [← mul_sub, ← log_div, log_le_sub_one_of_pos] <;> try positivity
-  rify [field, (quotientQuotientEquivQuotientSup ..).finrank_eq] at *; nlinarith
-  simpa [T, m (by grind), finrank_pos.ne']
+    (1 - 4 * η) * finrank ℂ W ≤ finrank ℂ ↥(⨆ s ∈ t, (B s).range) :=
+  Gear.GramSchur.gearExists_few_translates hη h
 
 /-- In a finite-dimensional complex vector space V, a linearly independent family y of n vectors
 extends to a basis by adding finitely many members of a spanning set S. -/

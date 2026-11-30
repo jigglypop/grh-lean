@@ -1,5 +1,6 @@
 import New.Endgame.PrimeError
 import Lib.Analytic.QuadraticTwist.ZeroFreeTwist
+import Gear.LaplaceMellin
 
 /-! A good second scale in every long window. If E and E' are O(e^v) and their transforms
 ∫E(v)e^((1−s)v)dv continue with no pole in Re s ≥ 1, then for large t and any X in [0, e^t] some u
@@ -78,9 +79,10 @@ lemma IsPolar.exists_window_sub_mul_le {E r E' r'} (h : IsPolar E r) (h' :
   filter_upwards [c, d, mem_atTop (99 / (R.log - .log 3)), mem_atTop 9]
     with t ⟨c, _, a⟩ ⟨d, _, b⟩ u _ X ⟨_, _⟩
   let k := ⌈t ^ 2 / 9⌉₊
-  obtain ⟨w, I, K : t + t * X + 1 ≤ t.exp * t.exp⟩ := three_pos.trans p,
-    mod_cast fun R : ℝ ↦ (@laplace_pow R · k), by nlinarith [t.add_one_le_exp]
-  have J R o := Integrable.of_integral_ne_zero ((I R o).trans_ne (by simp; grind))
+  obtain ⟨w, K : t + t * X + 1 ≤ t.exp * t.exp⟩ := three_pos.trans p, by nlinarith [t.add_one_le_exp]
+  have I (R : ℝ) (o : 0 < R) := Gear.LaplaceMellin.gearLaplace_pow_real o k
+  have J (R : ℝ) (o : 0 < R) : Integrable (fun v : ℝ => v ^ k * (-R * v).exp)
+    (volume.restrict (Ioi 0)) := Gear.LaplaceMellin.integrableOn_pow_mul_exp_neg_mul o k
   by_contra! N
   -- `E - X E' - e^{-t}` plus two exponentials, which dominate outside the window, is `≥ 0`
   have : 0 ≤ ∫ v in Ioi 0, v ^ k * ((-R * v).exp * (7 * t).exp + (-1 * v).exp *

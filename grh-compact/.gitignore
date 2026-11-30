@@ -1,3 +1,9 @@
 /.lake/
 *.olean
 *.ilean
+verify_*.lean
+verify_*.py
+output.txt
+*.ltidx
+*.ndjson
+

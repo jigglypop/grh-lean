@@ -1,4 +1,5 @@
 import Lib.Analytic.Landau.PolarLandau
+import Gear.CyclicCalculus
 
 /-! The remainder `primeError` written as an exact finite prime sum. For an integer a and 0 < z ≤ a,
 the normalised error at z in the class 1 mod M equals the sum over ν ≤ a, ν ≡ 1, of
@@ -55,13 +56,14 @@ lemma re_logDerivMean_one : (logDerivMean d 1 1).re = -1 - chowlaSelbergConst d 
 
 variable [NeZero M] {d M}
 
-/-- For 0 < z ≤ A, `primeError d M z` in terms of the sum ∑_{ν ≤ A} λ(ν)(A/ν − A/z)⁺, where λ is
-`lambdaClass d M`. -/
+/-- For 0 < z ≤ A, `primeError d M z` in terms of ∑_{ν ≤ A} λ(ν)(A/ν − A/z)⁺ (`Gear.CyclicCalculus`). -/
 lemma primeError_eq_sum (A : ℕ) {z : ℝ} (u : 0 < z) (h : z ≤ A) : primeError d M z = ∑ ν ∈ Icc 1 A,
   lambdaClass d M ν * (A / ν - A / z)⁺ / A - z.log / φ M - re (logDerivMean d M 1) := by
-  have := u.trans_le h
-  simp [primeError, lambdaSum, sum_div, ← sum_sub_distrib]; apply sum_congr_of_eq_on_inter <;>
-    simp +contextual [le_floor_iff u.le, field] <;> rify <;> grind
+  rw [primeError, ← Gear.CyclicCalculus.gear_posPart_diff_sum (lambdaClass d M) A u h]
+  congr 3
+  · simp [lambdaSum]
+  · simp only [lambdaSum, pow_one]; congr 1
+    exact sum_congr rfl fun k hk ↦ div_mul_cancel₀ _ (by have := (mem_Icc.1 hk).1; positivity)
 
 /-- For d ≡ 7 mod 8 prime to M, v ↦ R_M(e^v) is polar (`IsPolar`) with residue at s equal to
 ∑_ξ (ord_s L̃(ξ) − ord_s L̃(ξ(·/d))) / (φ(M) s(1 − s)), ξ over the characters mod M, L̃ =

@@ -1,4 +1,5 @@
 import Lib.Analytic.PolyaVinogradov.PolyaVinogradov
+import Gear.LaplaceMellin
 
 /-! Known result: the transformation formula and the Mellin transform of the theta series of a
 Dirichlet character. The transformation is proved only in absolute value, so no root number appears,
@@ -7,10 +8,13 @@ character against itself. The Mellin formula holds for any bounded coefficients 
 and for such characters to the right of 0. Source: Davenport, Multiplicative Number Theory;
 Montgomery–Vaughan ch. 10.
 
+Replaced exponential-decay Mellin holomorphicity, Gaussian monomial majorant, and the `(qt)⁻¹`
+tail-inversion bound via `Gear.LaplaceMellin` (`Ch2_GaussianTail`, `Ch2_SeamInversion`).
+
 This file: Gaussian theta series of a character: Poisson symmetry, Mellin transform is Gamma times
 L. -/
 
-open Complex Filter HurwitzZeta MeasureTheory Real Set ZMod
+open Complex Filter HurwitzZeta MeasureTheory Real Set ZMod Gear.LaplaceMellin
 
 /-- The function g(x) = x^j e^{−πx²} of a real variable x. -/
 noncomputable def gaussianMonomial (j : Fin 2) x := x ^ j.1 * rexp (-π * x ^ 2)
@@ -29,23 +33,14 @@ noncomputable def gaussianMellin (j : Fin 2) : ℂ → ℂ := mellin (gaussianMo
 variable {j : Fin 2} {c : ℕ → ℂ} {q} {t : ℝ} {s : ℂ} [NeZero q] {χ : DirichletCharacter ℂ q}
 
 /-- If f is measurable and |f(t)| ≤ D e^{−t} for t > 0, then its Mellin transform is holomorphic
-in Re s > 0 and bounded on the strip 1/2 ≤ Re s ≤ 2. -/
+in Re s > 0 and bounded on the strip 1/2 ≤ Re s ≤ 2. (Replaced via `Gear.LaplaceMellin`.) -/
 lemma mellin_differentiableOn_and_bounded {D} {f : ℝ → ℂ} (b : ∀ {t}, 0 < t → ‖f t‖ ≤ D * rexp (-t))
     (m : AEStronglyMeasurable f := by fun_prop (disch := simp) [gaussianTheta, gaussianMonomial]) :
-  DifferentiableOn ℂ (mellin f) {z | 0 < z.re} ∧ ∃ G, ∀ z, re z ∈ Icc 2⁻¹ 2 → ‖mellin f z‖ ≤ G := by
-  refine (fun o p a ↦ have c s := mellinConvergent_of_isBigO_rpow_exp (s := s) one_pos a o p
-    ⟨fun _ ↦ (mellin_differentiableAt_of_isBigO_rpow_exp one_pos a o p · |>.differentiableWithinAt),
-    _, fun z _ ↦ norm_integral_le_of_norm_le ((c 2⁻¹ ?_).prodMk (c 2 ?_)).norm
-    (ae_restrict_of_forall_mem ?_ fun t ↦ ?_)⟩) ?_ ?_ fun _ _ ↦ (volume.finiteAt_nhdsWithin
-    ..).integrableAtFilter ⟨⊤, ?_⟩ ?_ <;> simp_all [Asymptotics.isBigO_iff]
-  use D, 1, by grind
-  iterate 2 exact ⟨_, mem_inf_of_right fun t k ↦ (b k).trans (by grw [le_abs_self D, ← k.out])⟩
-  bound [le_total t 1]
+  DifferentiableOn ℂ (mellin f) {z | 0 < z.re} ∧ ∃ G, ∀ z, re z ∈ Icc 2⁻¹ 2 → ‖mellin f z‖ ≤ G :=
+  gearMellin_holomorphic_and_bounded_of_exp_decay b m
 
-lemma norm_gaussianMonomial_le (h : 0 ≤ t) : ‖gaussianMonomial j t‖ ≤ 3 * rexp (-t) ^ 2 := by
-  grw [gaussianMonomial, norm_of_nonneg (by bound), show t ^ j.1 ≤ t + 1 by fin_cases j <;> grind,
-    add_one_le_exp, ← exp_one_lt_three, ← pi_gt_three]
-  simp [sq, ← Real.exp_add]; grind [sq_nonneg (t - 2⁻¹)]
+lemma norm_gaussianMonomial_le (h : 0 ≤ t) : ‖gaussianMonomial j t‖ ≤ 3 * rexp (-t) ^ 2 :=
+  gearGaussian_exp_bound j h
 
 /-- The trivial bound: for j ∈ {0, 1}, |c(n)| ≤ 1 and t > 0, the series ∑_{n ≥ 1} c(n) g(nt),
 g(x) = x^j e^{−πx²}, converges absolutely and has modulus at most 3e^{−t}/t. -/
@@ -164,15 +159,10 @@ lemma mellin_gaussianTheta_char (hs : 0 < s.re) : mellin (gaussianTheta j (χ ·
   (by simp_all [mellin_gaussianTheta, χ.LFunction_eq_LSeries])) hs
 
 /-- For j ≤ 1, primitive non-principal χ mod q with χ(−1) = (−1)^j, T > 0 and q ≤ T²: ∫_0^∞
-|θ(t)| dt/√t ≤ 2 ∫_{1/T}^∞ |θ(t)| dt/√t, where θ = `gaussianTheta` j χ. -/
+|θ(t)| dt/√t ≤ 2 ∫_{1/T}^∞ |θ(t)| dt/√t, where θ = `gaussianTheta` j χ.
+(Replaced via `Gear.LaplaceMellin.gearSeam_inv_scale_tail_le` — `Ch2_SeamInversion` involution.) -/
 lemma thetaTailIntegral_zero_le_two_mul (hχ : χ.IsPrimitive) {T : ℝ} (hT : 0 < T) (h : q ≤ T ^ 2) :
-    thetaTailIntegral j (χ ·) 0 ≤ 2 * thetaTailIntegral j (χ ·) T⁻¹ := by_cases (fun i ↦ by
-  grw [two_mul, ← sub_le_iff_le_add, ← setIntegral_sdiff _ i, Ioi_sdiff_Ioi, thetaTailIntegral,
-    ← show _ '' Ioo 0 T⁻¹ ⊆ Ioi T⁻¹ from forall_mem_image.2 fun t ⟨a, b⟩ ↦ inv_strictAnti₀
-    (b := q * t) ?_ (by grw [h, b]; simp [sq]), integral_image_eq_integral_abs_deriv_smul _
-    fun t k ↦ (hasDerivAt_const_mul _).hasDerivWithinAt.fun_inv (by simp [k.1.ne']),
-    integral_Ioc_eq_integral_Ioo, setIntegral_congr_fun]
-  any_goals simp +contextual [← norm_gaussianTheta_functional_equation, abs_div, field, EqOn,
-    le_of_lt, -mul_inv_rev, *]
-  exacts [.of_forall fun _ ↦ by positivity, i.mono_measure (by gcongr; bound)]) (integral_undef ·
-    |>.trans_le (by positivity))
+    thetaTailIntegral j (χ ·) 0 ≤ 2 * thetaTailIntegral j (χ ·) T⁻¹ :=
+  gearSeam_inv_scale_tail_le (by exact_mod_cast NeZero.pos q) hT h
+    (fun _ _ => norm_nonneg _)
+    (fun t ht => norm_gaussianTheta_functional_equation h1 hp hχ ht)

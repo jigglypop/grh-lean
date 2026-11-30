@@ -2,6 +2,7 @@ import New.Heights.OneDeterminant
 import New.Trace.BadShare
 import New.Filling.CrudeEnergy
 import New.Filling.FiniteSystem
+import Gear.GramSchur
 
 /-! Second moment of the Poincaré series with constant one. For the normalised Poincaré series P on
 columns, the mean over level translates s of the squared Hilbert–Schmidt norm of P*sP is at most
@@ -316,25 +317,45 @@ lemma Fits.exists_translate_finrank_comap_le [WeilData E] {g c} [Module.Finite �
     (hz.self_adjoint ρ 1 (innerₛₗ ℂ) hρ y _).trans congr(⟪y, $(hz.1.map ρ.asAlgebraHom) y⟫_ℂ)
   have hb' i := add_le_add (S.re_trace_besselS_le (o i) (hb i)) ((sum_norm_amplitudeSum_le i
     (o i)).trans' (sum_le_sum fun a _ ↦ (PiLp.norm_apply_le _ a).trans' (re_le_norm _)))
-  refine (exists_le_of_sum_le univ_nonempty (g := fun _ ↦ S.columnDim / 2 * (1 + 9 * (S.b ^ 4)⁻¹ +
-    φ)) ((sum_le_sum fun s _ ↦ finrank_sub_le_re_inner_dyadSum (stdOrthonormalBasis ..) (ρ s ∘ₗ P)
-    (ρ.asAlgebraHom (1 - piTensorElem g)) (F.comap (R.rangeRestrict ∘ₗ ρ s ∘ₗ Q)) (F.map
-    R.range.subtype) (Eq.trans_le ?_ (S.sum_norm_amplitudeSum_le 0 (.one_sub ⟨.zero, by simp⟩)))
-    fun _ ↦ (⟨_, F.smul_mem t ·, by simp [P, R]⟩)).trans ?_)).imp fun s h ↦ ?_
-  · congr! 2; ext; rw [← basisFun_inner]
-    simp [inner_sub_right, LinearMap.adjoint_inner_right, inner_single_left, hu,
-      amplitudeSum_besselS_one, ite_div, add_div, B, apply_ite, S.unipCovolume_pos.ne',
-      Finsupp.single_apply, MonoidAlgebra.one_def]; grind
-  · grw [← re_sum, ← sum_inner, re_le_norm, norm_inner_le_norm, ← sq_le_sq₀, mul_pow,
-      @norm_sq_eq_re_inner ℂ, inner_sum_sum_eq_card_mul (energy (S.amplitudeSum .univ) {·}) ?H]
-    simp [@norm_sq_eq_re_inner ℂ, ↓inner_dyadSum, apply_ite, ← Submodule.coe_inner, mul_pow,
-      ← show φ *
-      _ = _ from div_mul_cancel_of_imp (mod_cast by bound [F.finrank_le]), orthonormal_iff_ite.1]
-    grw [sum_le_of_positive_type (fun _ ↦ by unfold energy; positivity) _ ?H ∅ (fun _ ↦
-      ⟨⊤, 1, by simp⟩) _ nofun, hD, ← four_mul_le_sq_add]
-    simp [mainEnergy]; field_simp [mass_pos, besselDegree_pos, ne_of_gt]; any_goals positivity
-    repeat norm_num [energy, sum_filter, norm_sq_eq, sum_prod_type, sum_div, hu, div_pow,
-      @sum_comm S.Classes _ S.BesselCoord, @sum_comm S.GRes]
+  have hGram : ∀ a b,
+      ⟪Gear.GramSchur.gearDyadSum (stdOrthonormalBasis ℂ V) (fun x => (ρ a ∘ₗ P) (.single x 1)),
+       Gear.GramSchur.gearDyadSum (stdOrthonormalBasis ℂ V) (fun x => (ρ b ∘ₗ P) (.single x 1))⟫_ℂ =
+      (energy (S.amplitudeSum .univ) {a⁻¹ * b} : ℂ) := fun a b => by
+    simp [Gear.GramSchur.inner_gearDyadSum, energy, sum_filter, norm_sq_eq, sum_prod_type, sum_div,
+      hu, div_pow, @sum_comm S.Classes _ S.BesselCoord, abs_of_pos S.unipCovolume_pos]
+  have hsumE : ∑ s, energy (S.amplitudeSum .univ) {s} ≤ (1 + 9 / S.b ^ 4) * S.mainEnergy := by
+    simpa using S.sum_le_of_positive_type (fun _ => by unfold energy; positivity)
+      (fun a => Gear.GramSchur.gearDyadSum (stdOrthonormalBasis ℂ V)
+        (fun x => (ρ a ∘ₗ P) (.single x 1)))
+      hGram ∅ (fun _ => ⟨⊤, 1, by simp⟩)
+      (fun Ω => by simp [energy, sum_filter, @sum_comm S.GRes]) nofun
+  have hspread := Gear.GramSchur.gearExists_translate_spread_of_dyadSum
+    (stdOrthonormalBasis ℂ V) (fun s => ρ s ∘ₗ P) (ρ.asAlgebraHom (1 - piTensorElem g))
+    (fun s => F.comap (R.rangeRestrict ∘ₗ ρ s ∘ₗ Q)) (F.map R.range.subtype)
+    (x := S.columnDim * (1 + 9 * (S.b ^ 4)⁻¹)) (y := S.columnDim * φ)
+    (by positivity) (by positivity)
+    (fun s => Eq.trans_le (by
+      congr! 2; ext; rw [← basisFun_inner]
+      simp [inner_sub_right, LinearMap.adjoint_inner_right, inner_single_left, hu,
+        amplitudeSum_besselS_one, ite_div, add_div, B, apply_ite, S.unipCovolume_pos.ne',
+        Finsupp.single_apply, MonoidAlgebra.one_def]; grind)
+      (S.sum_norm_amplitudeSum_le 0 (.one_sub ⟨.zero, by simp⟩)))
+    (fun s _ hv => ⟨_, F.smul_mem t hv, by simp [P, R]⟩)
+    hGram hsumE (by
+      have hA : (finrank ℂ (F.map R.range.subtype) : ℝ) = φ * finrank ℂ R.range := by
+        rw [Submodule.finrank_map_subtype_eq]
+        exact (div_mul_cancel_of_imp (mod_cast by bound [F.finrank_le])).symm
+      rw [hA]
+      grw [hD]
+      simp only [mainEnergy, φ, div_eq_mul_inv]
+      have hdeg : S.besselDegree ≠ 0 := S.besselDegree_pos.ne'
+      have hmass : mass E 𝔰.r ≠ 0 := (mass_pos E 𝔰.r).ne'
+      have hcard : (Fintype.card S.GRes : ℝ) = (Nat.card S.GRes : ℝ) := by
+        rw [Fintype.card_eq_nat_card]
+      rw [hcard]
+      field_simp [hdeg, hmass]
+      exact le_rfl)
+  refine hspread.imp fun s h => ?_
   have k := univ.sum_nonneg' fun y ↦ pr (.piTensorElem o) (P (.single y 1)) ▸ inner_self_nonneg
   simp [add_div, show piTensorElem (1 - g ·) = ∑ i,
     piTensorElem (Pi.mulSingle i (1 - g i)) - (1 - piTensorElem g) by

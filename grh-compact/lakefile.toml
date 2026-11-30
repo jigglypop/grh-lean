@@ -2,6 +2,7 @@ name = "GRH"
 srcDir = "src"
 defaultTargets = ["Lib", "New", "Main"]
 moreLeanArgs = ["--tstack=400000"]
+weakLeanArgs = ["-j", "3"]
 
 [leanOptions]
 autoImplicit = false
@@ -14,6 +15,10 @@ maxHeartbeats = 4000000
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Gear"
+globs = ["Gear.+"]
 
 [[lean_lib]]
 name = "Lib"

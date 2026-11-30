@@ -1,5 +1,6 @@
 import New.Filling.AmplitudeSums
 import New.RealPlace.VolumeKernel
+import Gear.GramSchur
 
 /-! Part of: Incoherent and degenerate pairs are negligible (see New.Filling.CrudeEnergy).
 
@@ -34,8 +35,12 @@ lemma amplitudeSum_split [Side] : S.amplitudeSum T = S.amplitudeSum (T ∩ Uᶜ)
 omit [StablyUnram E] [S.IsAdmissible] in
 lemma energy_add_le (hε : 0 < ε) : energy (A + B) Ω ≤
   (1 + ε) * energy A Ω + (1 + ε⁻¹) * energy B Ω := by
-  simp [energy, mul_sum, ← sum_add_distrib]
-  gcongr; grw [norm_add_le, add_sq, two_mul_le_add_mul_sq hε]; grind
+  simp only [energy, Pi.add_apply, mul_sum, ← sum_add_distrib]
+  refine sum_le_sum fun c _ => sum_le_sum fun c' _ => ?_
+  simpa [mul_sum, ← sum_add_distrib] using
+    Gear.GramSchur.gearWeighted_norm_sq_add_le (univ.filter (· ∈ Ω))
+      (fun s => A c s c') (fun s => B c s c') (fun _ => S.unipCovolume ^ 2)
+      (fun _ _ => sq_nonneg _) hε
 
 /-- Under `Filling.IsAdmissible`, for any set U of rational terms and any Ω, the family A_U − A♭_U,
 the difference of the amplitude sums for the Bessel functions and for their cuts, has energy
@@ -130,9 +135,9 @@ lemma inCut_of_besselKernel_ne_zero {y} (h : S.besselKernel γ y ≠ 0) v : InCu
 
 lemma amplitudeAbs_sq_le [S.IsAdmissible] : S.amplitudeAbs c c' γ ^ 2 ≤
   S.schurIntegral c c' γ * S.schurIntegral c' c γ⁻¹ := by
-  rw [mul_comm, schurIntegral, ← lintegral_mul_left_eq_self _ (S.ratToInf γ⁻¹)]
-  apply sq_lintegral_le <;> try fun_prop
-  by_contra! ⟨_, n⟩; cases by simpa using n.ne_zero
+  refine Gear.GramSchur.gearSchur_test_lintegral_sq_le (S.ratToInf γ) (by fun_prop) (by fun_prop)
+    fun y => ?_
+  by_contra! n; cases by simpa using n.ne_zero
   simp_all [boxCutoff, classCutoff, boxedPoints, ↓inCut_of_besselKernel_ne_zero ‹_›,
     (isBoxPartition_epsilon c).2, ↓(isBoxPartition_epsilon c').2, enorm_besselKernel, schurWeight,
     sq]; ac_nf at n

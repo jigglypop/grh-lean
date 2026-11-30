@@ -1,4 +1,5 @@
 import Lib.Analytic.Primes.AuxiliaryPrimes
+import Gear.LaplaceMellin
 
 /-! Known result: Zero density for quadratic twists by mean values over real characters. This file
 only finds one prime in a given class whose quadratic twists have no zero up to a given height right
@@ -93,9 +94,7 @@ lemma sum_sq_gaussianTheta_jacobiSym_le (hη : 0 < η) : ∃ C, ∀ T > (0 : ℝ
     ‖gaussianTheta j (fun n ↦ c n * J(-v | n)) t‖ ^ 2 ≤ C * (T ^ 2 * t ^ (-1 - 2 * η)) := by
   have b v m : ‖(J(v | m) : ℂ)‖ ≤ 1 := mod_cast by grind [trichotomy]
   have R l (hl : 0 < l) : ∃ C > 0, ∀ x > 0, |gaussianMonomial j x| ≤ C * x ^ (-l : ℝ) :=
-    ⟨3 * l ^ l, by bound, fun x hx ↦ (norm_gaussianMonomial_le hx.le).trans (by
-    have := log_le_self (div_pos hx hl).le
-    simp (disch := positivity) [← log_le_log_iff, le_div_iff₀] at *; linarith)⟩
+    Gear.LaplaceMellin.gearGaussian_poly_decay j hl
   obtain ⟨⟨A, _, hA⟩, ⟨B, _, hB⟩, Z, w⟩ := R (1 / 2 + η) (by bound), R (3 / 2 + η) (by bound),
     summable_pnat_iff_summable_nat.2 (summable_nat_rpow.2 (by bound : -1 - η / 2 < _)).norm,
     (fun v ↦ v.mul_norm (v.mul_norm v)) (summable_nat_rpow.2 (by bound : 2 * -(1 / 2 + η) < _)).norm

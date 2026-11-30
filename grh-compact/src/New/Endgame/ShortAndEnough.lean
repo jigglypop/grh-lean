@@ -1,6 +1,7 @@
 import New.Columns.LocalStatement
 import New.Rows.RowVolume
 import New.Seesaw.SeesawTheorem
+import Gear.CyclicCalculus
 
 /-! Choice of the level prime. The level is a prime N, found in a short window, whose logarithm is
 within a small error of the total excess of the lifts' size over their expected divisibility, per
@@ -102,14 +103,13 @@ lemma Data.remainder_eq : D.remainder = D.a * (#D.thick *
       D.le_of_hasLogBound, primeError_eq_sum D.a D.logX.exp_pos D.le_of_hasLogBound, div_ite,
       sub_ite, apply_ite posPart, ← sum_div]
     field [(HasLogBound.pos D).ne']
-  -- `mainAsk` is the mean of the same main terms, as `f = #tops φ(N₀)`
+  -- `mainAsk` is the mean of the same main terms, as `f = #tops φ(N₀)`; cancel via `Gear.CyclicCalculus`
   have main : #D.tops * D.mainAsk = D.a * (#D.thick * ((D.logX - D.logX₁) / P.N₀.totient) +
       #D.tops * (D.logX₁ - 1 - chowlaSelbergConst P.d)) := by
     simp [mainAsk, nominalWeight, apply_ite, log_div, (HasLogBound.pos D).ne', sum_ite, filter_not,
       cast_card_sdiff, card_infinitePlace_E, show #D.tops = _ by apply card_placeClass_eq]
     field [(HasLogBound.pos D).ne']
-  simp [*, remainder]
-  ring
+  exact Gear.CyclicCalculus.sum_sub_const_eq_of_flush D.tops _ _ _ _ (by rw [asks, mul_add]) main
 
 /-- The map i_N from the ramified columns to the columns: the inclusion times the non-zero
 constant chosen from the seesaw identity `Data.seesaw`. -/

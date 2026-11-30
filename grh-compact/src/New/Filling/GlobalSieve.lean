@@ -1,6 +1,7 @@
 import Lib.Adelic.Adeles.FinitePlaceDensity
 import New.Filling.NearTerms
 import Lib.Adelic.CuspForms.RealConvolution
+import Gear.SieveOperator
 
 /-! Positive kernels and a sieve losing almost nothing. Systems of positive kernels, of one kind at
 real and finite places and with each kernel the integral of the next over a common last entry,
@@ -71,8 +72,8 @@ lemma sum_frequencies_le [WeilData E] [T.StarStable]
     ..), fun v ↦ (?_ : min 1 (‖c v‖⁻¹ * _) ^ 6 ≤ (1000 * B ^ 2 / (1 + ‖Φ v y‖ ^ 2)) ^ 3), (hx _).1]
   any_goals intros; positivity
   · gcongr 1; simp [field, prod_pow, div_pow, mul_pow, *]
-  · grw [pow_mul _ 2 3, (hx v).1, (hx v).2, min_def]; gcongr
-    clear * - w hB; split <;> simp [*, field] at * <;> nlinarith [norm_nonneg (Φ v y)]
+  · exact Gear.SieveOperator.gearDampedPower_inv_bound hB (inv_nonneg.mpr (norm_nonneg _))
+      ((hx v).1.trans (hx v).2) (norm_nonneg _)
   grw [← submoduleIndex_colLattice_div, div_nat_le_self_of_nonnneg (by simp), ← e, Nat.cast_le]
   exact Nat.le_of_dvd u ((relIndex_dvd_of_le_left _ fun z ↦ by simp_all [preimageLattice, mem_Ô_iff
     T, -e]).trans (dvd_of_eq ((inf_relIndex_right ..).trans ((relIndex_comap _ (.mk' (evalPlaces
@@ -145,23 +146,83 @@ lemma one_sided_poisson {n J En Λ β} (K :
     rw [← integral_const_mul]; congr with; simp [Set.indicator, U, m, add_mem_cancel_left, sub_mem,
       (mem_Ô_iff T).1 hr, mul_add, AddChar.map_add_eq_mul, div_eq_mul_inv, -frameScaleSq]
     simp_rw [adeleOfLocal_evalPlaces]; ring_nf!
-  grw [← re_eq_norm.2 (integral_nonneg N), e, hΓ, prod_range_succ_comm, mul_assoc]
-  gcongr; cases i <;> simp
-  grw [re_le_norm, K.norm_bot_le, mul_comm]
-  linear_combination (norm := ring_nf) ih _ .refl (by omega) A le_rfl + ε * hΓ _ hi
-  simp [↓sum_mul, reindex_equiv (Fin.snocEquiv _), sum_prod_type, Fin.snocEquiv, sq, ←
-    sum_add_distrib, ← A.sum_attach, show ∀ i p t, hd _ (Fin.snoc p t) 1 = hd i p t by
-    grind [padTuple, Fin.snoc, Fin.castLT]]
-  gcongr with t
-  grw [sum_eq_add_sum_sdiff_singleton_of_mem ‹_›, ← A.attach.sdiff_subset]; gcongr with v
-  let y := (S.g : E)⁻¹ * (t.1⁻¹ - v.1⁻¹)
-  have : y ≠ 0 := by simp [y]; grind
-  grw [re_le_norm, add_comm, K.off_diagonal, ← hP ‹_› S.g (by grw [← one_le_abs_kappa]; simp)
-    {y} (by grind [mul_mem, sub_mem])]
-  any_goals rw [show _ - _ = ratPoint T (S.g / S.frameScaleSq · ‹_›) y by
-    simp [hd, y, field, ↓map_sub, ↓map_mul, ↓map_units_inv]]
-  any_goals simp [*]
-  all_goals grind [Finset.sum_nonneg, mul_nonneg]
+  rw [← re_eq_norm.2 (integral_nonneg N), e]
+  cases i with
+  | zero =>
+    rw [Finset.prod_range_one]
+    have h0 : (∑ p : Fin 0 → A, ∑ q : Fin 0 → A, J 0 (hd 0 p 1) (hd 0 q 1)) =
+        J 0 (hd 0 default 1) (hd 0 default 1) := by
+      simp [univ_unique]
+    rw [h0]
+    simpa [Nat.cast_zero] using Gear.SieveOperator.gearOneSided_poisson_base c0 le_rfl
+      ((re_le_norm _).trans (K.norm_bot_le _ _))
+      (by
+        have h := mul_le_mul_of_nonneg_left (hΓ 0 hi) hε
+        simp only [Finset.range_zero, Finset.prod_empty, mul_one, univ_unique, Finset.sum_singleton] at h
+        linarith)
+  | succ k =>
+    rw [Finset.prod_range_succ_comm]
+    have hsnoc : ∀ (p : Fin k → A) (t : A), hd (k + 1) (Fin.snoc p t) 1 = hd k p t := by
+      intro p t; grind [padTuple, Fin.snoc, Fin.castLT]
+    let M (t v : A) : ℂ := ∑ p : Fin k → A, ∑ q : Fin k → A, J (k + 1) (hd k p t) (hd k q v)
+    let W (t : A) : ℝ := ∑ p : Fin k → A, Λ (k + 1) (hd k p t)
+    have hM_eq : (∑ p : Fin (k + 1) → A, ∑ q : Fin (k + 1) → A,
+        J (k + 1) (hd (k + 1) p 1) (hd (k + 1) q 1)) = ∑ t : A, ∑ v : A, M t v := by
+      simp [M, reindex_equiv (Fin.snocEquiv _), sum_prod_type, Fin.snocEquiv, hsnoc]
+      refine Finset.sum_congr rfl fun t _ => Finset.sum_comm
+    have hW_eq : (∑ p : Fin (k + 1) → A, Λ (k + 1) (hd (k + 1) p 1)) = ∑ t : A, W t := by
+      simp [W, reindex_equiv (Fin.snocEquiv _), sum_prod_type, Fin.snocEquiv, hsnoc]
+    have hsplit : (∑ t : A, ∑ v : A, M t v).re ≤
+        (∑ t : A, (M t t).re) + (∑ t : A, W t) ^ 2 * ε := by
+      refine Gear.SieveOperator.gearSum_diag_offDiag_le Finset.univ M W
+        (fun t _ => Finset.sum_nonneg fun p _ => hΛ (k + 1) _) hε fun t _ v _ hne => ?_
+      have hne' : t.1 ≠ v.1 := fun h => hne (Subtype.ext h)
+      let y := (S.g : E)⁻¹ * (t.1⁻¹ - v.1⁻¹)
+      have hy0 : y ≠ 0 := by simp [y]; grind
+      have hβ : β (ratPoint T (S.g / S.frameScaleSq · k) y) ≤ ε := by
+        simpa using hP k (fun _ => (S.g : ℂ)) (by intro w; grw [← one_le_abs_kappa]; simp)
+          {y} (by grind [mul_mem, sub_mem])
+      calc ‖M t v‖
+          ≤ ∑ p : Fin k → A, ∑ q : Fin k → A, ‖J (k + 1) (hd k p t) (hd k q v)‖ :=
+            (norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => norm_sum_le _ _)
+        _ ≤ ∑ p : Fin k → A, ∑ q : Fin k → A,
+              Λ (k + 1) (hd k p t) * Λ (k + 1) (hd k q v) * ε := by
+            refine Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ => ?_
+            have hdiff : Prod.map ((·⁻¹.1) ∘ ·) (ratToPlaces T S.g⁻¹ * ·⁻¹.1) (hd k p t k) -
+                Prod.map ((·⁻¹.1) ∘ ·) (ratToPlaces T S.g⁻¹ * ·⁻¹.1) (hd k q v k) =
+                ratPoint T (S.g / S.frameScaleSq · k) y := by
+              simp [hd, y, field, ↓map_sub, ↓map_mul, ↓map_units_inv]
+            have hunit : IsUnit (Prod.map ((·⁻¹.1) ∘ ·) (ratToPlaces T S.g⁻¹ * ·⁻¹.1) (hd k p t k) -
+                Prod.map ((·⁻¹.1) ∘ ·) (ratToPlaces T S.g⁻¹ * ·⁻¹.1) (hd k q v k)) := by
+              rw [hdiff]; simp [hy0]
+            have hoff := K.off_diagonal k (hd k p t) (hd k q v) (by omega) hunit
+            rw [hdiff] at hoff
+            have hΛp := hΛ (k + 1) (hd k p t)
+            have hΛq := hΛ (k + 1) (hd k q v)
+            exact hoff.trans (by
+              rw [mul_comm (Λ (k + 1) (hd k p t) * Λ (k + 1) (hd k q v)) ε]
+              exact mul_le_mul_of_nonneg_right hβ (mul_nonneg hΛp hΛq))
+        _ = W t * W v * ε := by
+            simp only [W, Finset.sum_mul, Finset.mul_sum]
+            rw [Finset.sum_comm]
+    have hdiag : (∑ t : A, (M t t).re) ≤
+        (∏ a ∈ range (k + 1), c a) * (En + (2 * (k : ℝ) + 1) * Γ * ε) := by
+      have hih := ih k (Nat.lt_succ_self k) (by omega) A le_rfl
+      simpa [M, Complex.re_sum, ← A.sum_attach] using hih
+    have herr : (∑ p : Fin (k + 1) → A, Λ (k + 1) (hd (k + 1) p 1)) ^ 2 * ε ≤
+        (∏ a ∈ range (k + 1), c a) * Γ * ε := by
+      have := mul_le_mul_of_nonneg_right (hΓ (k + 1) hi) hε
+      linarith
+    have hstep := Gear.SieveOperator.gearOneSided_poisson_step (k := k) c0
+      (show c (k + 1) * ((∑ p, ∑ q, J (k + 1) (hd (k + 1) p 1) (hd (k + 1) q 1)).re +
+          ε * (∑ p, Λ (k + 1) (hd (k + 1) p 1)) ^ 2) ≤
+        c (k + 1) * ((∑ t : A, (M t t).re) +
+          (∑ p, Λ (k + 1) (hd (k + 1) p 1)) ^ 2 * ε +
+          (∑ p, Λ (k + 1) (hd (k + 1) p 1)) ^ 2 * ε) by
+        rw [hM_eq]; rw [← hW_eq] at hsplit
+        exact mul_le_mul_of_nonneg_left (by linarith) c0)
+      hdiag herr herr
+    simpa [Nat.cast_add, Nat.cast_one] using hstep
 
 /-- The sieve, under `Filling.IsAdmissible`: for the forms J_v of the Bessel systems, a system J' at
 T (bounds e, `finHeadWeight`, `Filling.frequencyGain`), finite sets U ⊂ A of T-units, g⁻¹ a

@@ -1,6 +1,7 @@
 import Statements
 import New.Data.DataExist
 import New.Endgame.LongForms
+import Gear.CyclicCalculus
 
 /-! The inequality (⋆), an upper bound for weighted non-split primes. For admissible data with
 scales x and x₁, the product formula and height bounds for twisted volumes show that the normalised
@@ -139,9 +140,11 @@ lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.bu
       exact sub_nonneg.2 (mod_cast Fintype.card_fin n ▸ i.fintype_card_le_finrank : (n : ℝ) ≤
         D.rowDim)
     _ = _ := by rw [def_h]; field [exp_ne_zero]
-  -- divide by `d`; `h_main` cancels
+  -- divide by `d`; `h_main` cancels via `Gear.CyclicCalculus.cancel_mainTerm_of_mul_le`
   calc D.m * D.remainder ≤ 4 * L + 4 * D.x ^ 99 + 10 * log (1 + D.b ^ 2) * D.budget := by
-        linarith [le_of_mul_le_mul_left both d0]
+        linarith [Gear.CyclicCalculus.cancel_mainTerm_of_mul_le d0
+          (by convert both using 2; ring : d * (D.mainHeight - 3 * L) ≤ d * (D.mainHeight -
+            D.m * D.remainder + (L + 4 * D.x ^ 99 + 10 * log (1 + D.b ^ 2) * D.budget)))]
     _ ≤ _ := D.le_of_hasLogBound
 
 /-- One-sided bound: for parameters N₀, d as in `Parameters` and 0 < ε < 1/100, the remainder
