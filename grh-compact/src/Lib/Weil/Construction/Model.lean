@@ -1,5 +1,6 @@
 import Lib.Weil.Construction.SubmoduleNormedSpace
 import Lib.General.LinearAlgebra.HaarUnique
+import Gear.ThetaCalculus
 
 /-! Part of: Adelic Weil representation of a unitary group and the invariant theta functional (known
 result; see Lib.Weil.DualPair.PairSplitting).
@@ -109,11 +110,9 @@ X → Y, the bounded σ-semilinear map v ↦ (x ↦ ∫ σ(v(y)) K(y)x dμ(y)) o
 space. -/
 def kernelIntegral (σ : ℂ →+* ℂ) [RingHomIsometric σ] (K : W → X →L[ℂ] Y) (hK : ∀ x,
   Continuous (K · x)) (hC : ∀ y x, ‖K y x‖ ≤ ‖x‖) : Model H →SL[σ] X →L[ℂ] Y :=
-  have hi (v : Model H) x := (v.2.1.smul_const x).mono ((σ.isometry.continuous.comp'
-    (continuous v)).fun_smul (hK x)).aestronglyMeasurable (by simp_all)
-  mkContinuous₂ (by apply mk₂'ₛₗ _ _ fun v x ↦ ∫ y, σ (v y) • K y x ∂μ <;>
-    simp_all [add_smul, ← integral_smul, mul_comm]) 1
-    (id fun v ↦ by simp_all [norm_eq, ← integral_mul_const, v.2.1.norm.mul_const])
+  Gear.ThetaCalculus.gear_kernelIntegral σ
+    { toFun := fun v => (v : W → ℂ), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+    continuous (·.2.1) norm_eq K hK hC
 
 /-- The bounded sesquilinear form on the reproducing space sending (v, w) to ∫ conj(v) w dμ,
 conjugate-linear in the first argument. -/
@@ -182,8 +181,9 @@ omit [μ.IsAddHaarMeasure] in
 lemma Rep.map_integrated_eq_integral : T (R.integrated v f) = ∫ y, v y • T (R.ρ y f) ∂μ := by
   erw [← T.integral_comp_comm (v.2.1.smul_bdd ‖f‖ (by fun_prop) _)] <;> simp
 
-@[simp] lemma Rep.integrated_heisOp : R.integrated (he.heisOp x v) f = R.ρ x (R.integrated v f) :=
-  (integral_add_left_eq_self _ x).symm.trans (by simp [map_integrated_eq_integral, mul_comm])
+@[simp] lemma Rep.integrated_heisOp : R.integrated (he.heisOp x v) f = R.ρ x (R.integrated v f) := by
+  rw [Rep.integrated_apply]
+  exact (integral_add_left_eq_self _ x).symm.trans (by simp [map_integrated_eq_integral, mul_comm])
 
 omit [μ.IsAddHaarMeasure] in
 lemma Rep.map_integrated {R' : H.Rep Y} (hT : ∀ y f, T (R.ρ y f) = R'.ρ y (T f)) : T (R.integrated v

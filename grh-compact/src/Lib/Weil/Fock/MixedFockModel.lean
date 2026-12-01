@@ -1,4 +1,5 @@
 import Lib.Weil.Fock.FockTensor
+import Gear.ThetaCalculus
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
@@ -81,8 +82,8 @@ lemma lintegral_weightedNorm_smul_le {κ} [Fintype κ] {η} {F : _ → @fockSpac
 exp(N²) · t^N. -/
 lemma pow_mul_realVac_le {s t} {u : ι → ℂ} (h : s ≤ (‖u‖ + 1) * t) (hs : 0 ≤ s := by positivity)
     (ht : 0 ≤ t := by positivity) : s ^ N * ‖realVac u‖ ≤ .exp (N ^ 2) * t ^ N := by
-  grw [h, add_one_le_exp, mul_comm, mul_pow]
-  simp [realVac]; gcongr; nlinarith [norm_sq_le_re_star_dot u]
+  simpa [realVac, neg_div] using
+    Gear.ThetaCalculus.gear_pow_mul_gaussian_le N h (norm_sq_le_re_star_dot u) hs ht
 
 /-- If all weighted norms of v in 𝓕 are finite, there is one sequence of polynomials P_n such
 that mom_N(v − v_{P_n}) tends to 0 for every N. -/

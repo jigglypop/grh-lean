@@ -1,4 +1,5 @@
 import Lib.Shimura.GoodReduction.HermitianAction
+import Gear.ThetaCalculus
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -18,17 +19,16 @@ every lift x of z. Then the fourth power of the Gauss sum ∑ q(z) is real. -/
 lemma gauss_sum_pow_four_real [IsFullRankLattice L] [IsDomain R] [Module.Finite ℤ R]
     {κ r} [NeZero κ] (q : h.MulKernel κ → ℂ) (H : ∀ x : h.divLattice κ,
   q x = exp (B x (F r x))) : (∑ z, conj (q z)) ^ 4 = (∑ z, q z) ^ 4 := by
-  choose a b c d e using (card (h.MulKernel κ) ^ 2 - 1).sum_four_squares
-  let M := !![(a : ℤ), b, c, d; -b, a, -d, c; -c, d, a, -b; -d, -c, b, a]
-  have T : ∀ {z}, 1 = q z ^ card (h.MulKernel κ) ^ 2 := by simpa [forall_mk, H, ← mk_zero,
-          ← exp_nsmul, pow_mul, sq] using (H <| card (h.MulKernel κ) • ·)
-  simp [sum_pow, inv_eq_of_mul_eq_one_left (T ▸ pow_sub_one_mul ..), ← inv_eq_conj,
-    norm_eq_one_of_pow_eq_one T.symm]
-  refine Finset.sum_bijective (M • ·) (Finite.surjective_iff_bijective.1 fun p ↦ ⟨-Mᵀ • p, by
-    linear_combination (norm := (ext j; fin_cases j <;> simp [M, Fin.sum_univ_four, sq, sub_nsmul,
-    NeZero.one_le, mul_smul] <;> module)) -e • p⟩) (by simp) (mk_surjective.comp_left.forall.2 ?_)
-  simp [← mk_zsmul, ← mk_add, H, ← e, ← exp_nsmul, ← exp_sum, M, Fin.sum_univ_four]
-  grind
+  let Φ : h.divLattice κ →+ h.divLattice κ →+ ℂ :=
+    { toFun := fun x =>
+        { toFun := fun y => B x (F r y)
+          map_zero' := by simp
+          map_add' := fun y₁ y₂ => by simp }
+      map_zero' := by ext y; simp
+      map_add' := fun x₁ x₂ => by ext y; simp }
+  exact Gear.ThetaCalculus.gear_quat4_gaussSum_pow_four_real
+    (π := QuotientAddGroup.mk' (L.toAddSubgroup.addSubgroupOf (h.divLattice κ)))
+    QuotientAddGroup.mk_surjective Φ q (fun x => H x)
 
 include h
 

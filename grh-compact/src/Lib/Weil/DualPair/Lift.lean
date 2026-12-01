@@ -1,4 +1,5 @@
 import Lib.Adelic.CuspForms.Petersson
+import Gear.ThetaCalculus
 
 /-! Part of: Theta kernels of unitary dual pairs: functoriality, seesaw, growth, rapid decay (known
 result; see Lib.Weil.DualPair.KernelDecay).
@@ -90,16 +91,23 @@ lemma integrable_theta_mul φ h : Integrable (fun g ↦ K.θ (K.ω (g, h) φ) * 
 
 /-- The theta lift (φ, y) ↦ `Space.lift` K φ y as a ℂ-bilinear map from X and rapidly
 decaying automorphic functions for S to functions on the group of T. -/
-def liftBilin : X →ₗ[ℂ] S.rapidFunctions.1 →ₗ[ℂ] G E t → ℂ := by
-  refine' .mk₂ ℂ (lift K · ·) .. <;> simp [add_mul, funext_iff, mul_add, integral_add,
-    integrable_theta_mul]
-  ac_nf; simp
+def liftBilin : X →ₗ[ℂ] S.rapidFunctions.1 →ₗ[ℂ] G E t → ℂ :=
+  Gear.ThetaCalculus.gearBilinLift S.quotMeasure S.rapidFunctions.1
+    (fun φ g h => K.θ (K.ω (g, h) φ))
+    (fun φ₁ φ₂ g h => by simp)
+    (fun c φ g h => by simp)
+    (fun φ y h => K.integrable_theta_mul y.2 φ h)
 
 /-- For y automorphic of rapid decay for S and each h in the group of T, the value at h of the
 theta lift of y is a continuous linear functional of the datum φ. -/
-lemma exists_clm_lift : ∃ L : _ → X →L[ℂ] ℂ, ∀ φ h, lift K φ y h = L h φ := ⟨(strongIntegral
-  S.quotMeasure fun g ↦ y g • K.θ ∘L K.ω ⟨g, ·⟩), by simp [strongIntegral_apply, mul_comm (y _),
-  integrable_theta_mul, *]⟩
+lemma exists_clm_lift : ∃ L : _ → X →L[ℂ] ℂ, ∀ φ h, lift K φ y h = L h φ := by
+  obtain ⟨C, A, hC⟩ := K.exists_norm_theta_mul_le hr
+  exact Gear.ThetaCalculus.gearBilinLift_exists_clm S.quotMeasure
+    (fun φ g h => K.θ (K.ω (g, h) φ)) y (fun h => T.height h ^ A * |C|)
+    (fun φ₁ φ₂ g h => by simp)
+    (fun c φ g h => by simp)
+    (fun φ h => K.integrable_theta_mul hr φ h)
+    (fun φ g h => hC φ g h)
 
 /-- Let y and F be automorphic of rapid decay for S and U, and w = (M, j) a `Space.ModerateWeight`
 from U to T. Then (u, g) ↦ M(u)F(u)θ(ω(g, j u)φ)y(g) is integrable for the product of the
@@ -115,6 +123,7 @@ lemma integrable_prod_weightFn {m} [Fintype m] {u F} {U : Space E m u} (w : U.Mo
 for S, T, ∫_{[T]} y'·(lift of y by φ) = ∫_{[S]} y·(lift of y' by φ along the swapped
 kernel). -/
 lemma integral_lift_eq_integral_descent (hr' : y' ∈ T.rapidFunctions) :
-    ∫ h, y' h * lift K φ y h ∂T.quotMeasure = ∫ g, y g * lift K.swap φ y' g ∂S.quotMeasure := by
-  simp; rw [integral_integral_swap]; ac_rfl
-  simpa using! K.integrable_prod_weightFn hr ⟨1, .id _, ⟨1, 0, by simp⟩, 1, by simp⟩ hr' φ
+    ∫ h, y' h * lift K φ y h ∂T.quotMeasure = ∫ g, y g * lift K.swap φ y' g ∂S.quotMeasure :=
+  Gear.ThetaCalculus.gearBilinLift_seesaw_adjoint S.quotMeasure T.quotMeasure
+    (fun g h => K.θ (K.ω (g, h) φ)) y y'
+    (by simpa using! K.integrable_prod_weightFn hr ⟨1, .id _, ⟨1, 0, by simp⟩, 1, by simp⟩ hr' φ)

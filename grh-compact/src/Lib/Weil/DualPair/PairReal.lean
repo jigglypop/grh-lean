@@ -59,7 +59,7 @@ lemma realPairWeil_polyVector (hx : ∀ w, ↑(x w) ∈ blockDiagAlg s) (hy : �
   (x c.1)⁻¹.1.1 c.2.2 j) ((y c.1)⁻¹.1.1 c.2.1 i * (x c.1).1.1 j c.2.2) • X (c.1, i, j)) P) := by
   have e := maxCompactU.coe_inv ⟨pairHomInf (x, y), ?_⟩
   erw [_root_.smul_apply, weilRep_eq_integral, ← integrated_vacElem (polyVector _ (aeval _ P)),
-    smul_smul, congr(_ * $(realMultiplier_blockU _)), ← prod_mul_distrib]
+    Heisenberg.Rep.integrated_apply, smul_smul, congr(_ * $(realMultiplier_blockU _)), ← prod_mul_distrib]
   congrm (∏ w, ?_) • ∫ _, ?_ • _ ∂_
   rw [realMultiplier, ← U.principalMinor_coe_inv,
     ← div_eq_of_eq_mul _ (principalMinor_mul (b := y w ⊗ₖ 1) _)]

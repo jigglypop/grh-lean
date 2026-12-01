@@ -1,5 +1,5 @@
 import Lib.GLn.SchurModule.Nabla
-import Lib.DiscreteSeries.CuspKernel.CircleMean
+import Gear.ThetaCalculus
 import Lib.DiscreteSeries.Theta.OscillatorDefs
 import Lib.Weil.Fock.MixedFockModel
 
@@ -24,7 +24,8 @@ lemma exists_enorm_le_mul_weightedNorm_of_sub N : ∃ C : NNReal, ∀ t (ℓ : @
     (fun p ↦ ENNReal.ofNNReal (‖u p‖₊ * ((1 + (1 + ‖p.1‖₊) ^ (2 * N)) * (weightedNorm (2 * N)
     (vacVector : fockSpace ε)).toNNReal))) 0).eventually_lt_const (u := 2⁻¹ ^ 2) (by simp [u, sq]))
   refine ⟨‖(vacVector : fockSpace ε)‖₊ * n ^ N, fun t ℓ _ _ hL ↦ norm_le_weightedNorm N
-    (le_of_halving (by grw [ℓ.le_opNorm, Heisenberg.Rep.norm_map _ ·]; bound) (by bound) fun M hM h
+    (Gear.ThetaCalculus.gear_halving_bound
+      (by grw [ℓ.le_opNorm, Heisenberg.Rep.norm_map _ ·]; bound) (by bound) fun M hM h
     z ↦ (lt_or_ge t (n * (1 + ‖z‖))⁻¹).imp (fun l ↦ (div_le_iff₀ (by positivity)).2 (hL
     (l.trans_le (by bound)) _ _ fun y hy ↦ ?_)) (by grw [ℓ.le_opNorm, ← ·]; simp [field, mul_pow]))⟩
   convert ENNReal.toReal_mono (by finiteness) (le_mul_of_le_mul_left (norm_le_weightedNorm N h)
@@ -34,7 +35,8 @@ lemma exists_enorm_le_mul_weightedNorm_of_sub N : ∃ C : NNReal, ∀ t (ℓ : @
   simp [u, realHeis, ← exp_add, dotProduct, signMatrix, smul_smul, sq]; ac_nf; ring
   repeat simp [ENNReal.toReal_add, field, hM, isRapidDatum_vacVector _, ← enorm_eq_nnnorm, add_mul]
   grw [← weightedNorm_realHeisOp_le,
-    ← weightedNorm_zero]; erw [← MeasureTheory.lintegral_add_left]; apply sq_lintegral_le
+    ← weightedNorm_zero]; erw [← MeasureTheory.lintegral_add_left]
+  apply Gear.ThetaCalculus.gear_sq_lintegral_le
   any_goals fun_prop
   intro; simp [u, -neg_smul, sq]; nth_grw 1 [enorm_add_le]; simp [← ofReal_norm]; ring; rfl
 
@@ -91,12 +93,8 @@ noncomputable instance : Invertible (complexLinearPart u) :=
 
 lemma harmonic_induction {r : Rel ι ι} (S : Submodule ℂ (MvPolynomial ι ℂ)) (h1 : 1 ∈ S)
     (h : ∀ j, ∀ P ∈ S, (∀ i, r i j → pderiv i P = 0) → X j * P ∈ S) P (hP : ∀ i j, r i j → pderiv
-    i (pderiv j P) = 0) : P ∈ S := P.sum_homogeneousComponent ▸ sum_mem (by
-  rintro n -; induction' n with n i generalizing P; aesop
-  rw_mod_cast [← S.smul_mem_iff (NeZero.natCast_ne n.succ ℂ),
-    ← (homogeneousComponent_mem ..).sum_X_mul_pderiv]
-  convert sum_mem fun j _ ↦ h j _ (i (P.pderiv j) (by grind [_root_.pderiv_comm])) _ <;>
-    simp_all [MvPolynomial.ext_iff])
+    i (pderiv j P) = 0) : P ∈ S :=
+  Gear.ThetaCalculus.gear_euler_harmonic_induction S h1 h P hP
 
 attribute [local instance] Prop.linearOrder in
 /-- Let u in U(ε) be block diagonal for labels d, A = (`complexLinearPart` u)⁻¹. If ∂_iQ = 0 for

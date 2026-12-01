@@ -1,5 +1,6 @@
 import Lib.Weil.Fock.RealData
 import Lib.Weil.Construction.DataProduct
+import Gear.ThetaCalculus
 
 /-! Part of: Bargmann–Fock model of the harmonic (oscillator) representation of U(p,q) (known
 result; see Lib.Weil.Fock.OscillatorPair).
@@ -34,8 +35,11 @@ lemma Space.entireTheta_eq_integral (hs : s = 1) (h : V.projReal f = f) y : enti
 /-- For V with all signs positive and f a real vacuum, that is, fixed by inserting the Gaussian
 as real datum, the theta function Θ_f(y) = f(y)·exp(|y|²/2) on real vectors is entire. -/
 @[fun_prop] lemma Space.differentiable_entireTheta (hs : s = 1) (h : V.projReal f = f) :
-  Differentiable ℂ (entireTheta f) := funext (entireTheta_eq_integral hs h) ▸ fun _ ↦
-  (eventually_differentiableAt_integral ((integrable_exp_mul_realVac _).mul_const _)
-  (by fun_prop [realVac]) ((tendsto_norm.eventually_lt_const (lt_add_one _)).mono (⟨by fun_prop, by
-    grw [norm_mul, norm_exp_le_exp_norm, norm_sum_le, Finset.sum_mul]
-    simp [mul_assoc]; grw [norm_apply_le, norm_le_pi_norm ·, ·, norm_le_pi_norm ·]⟩))).self_of_nhds
+  Differentiable ℂ (entireTheta f) := by
+  rw [funext (entireTheta_eq_integral hs h)]
+  refine Gear.ThetaCalculus.gear_differentiable_exp_inner_integral (by fun_prop [realVac]) fun R =>
+    ((integrable_exp_mul_realVac R).mul_const (‖V.θ‖ * ‖f‖)).mono' (by fun_prop [realVac])
+      (Filter.Eventually.of_forall fun w => ?_)
+  rw [norm_mul, norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _),
+    Real.norm_of_nonneg (by positivity), mul_assoc]
+  grw [norm_apply_le]

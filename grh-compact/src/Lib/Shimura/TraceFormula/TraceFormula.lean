@@ -1,4 +1,5 @@
 import Lib.Shimura.HeckeTower.GroupRingOperators
+import Gear.ThetaCalculus
 
 /-! Part of: Simple trace formula: Hecke trace on a definite group; non-elliptic terms vanish (known
 result; see Lib.Shimura.TraceFormula.MarkedEqDefinite).
@@ -28,8 +29,12 @@ lemma trace_eq_weighted_sum {A G Γ W M I} [Group G] [Group Γ] {e : Γ →* G} 
     simp +contextual [J, smul_comm (w _), ← smul_assoc, ← sum_smul, ← c.1, ← hS,
       fun x h ↦ by simpa using congrFun (d ⟨g⁻¹ * x, h⟩) g]
     grind [one_smul, smul_zero])
-  have := Module.Finite.of_surjective (lsum A _ A J) (⟨(w · • _), by simpa using congr($hJ ·)⟩)
-  rw [← mul_one T, ← hJ]; simp [mul_sum, this]; congr!
-  erw [← trace_comp_cycle, show _ ∘ₗ _ = ∑ g ∈ _, a.coeff g • s * (S ..).sum ρ by aesop]
+  obtain ⟨hfin, htr⟩ :=
+    Gear.ThetaCalculus.gear_partition_finite_and_trace w J (fun i => proj (r i) ∘ₗ ι)
+      (by convert hJ using 1) T
+  refine ⟨hfin, htr.trans ?_⟩
+  refine Finset.sum_congr rfl fun i _ => ?_
+  congr 1
+  rw [show _ ∘ₗ _ = ∑ g ∈ _, a.coeff g • s * (S ..).sum ρ by aesop]
   simp [mul_sum, sum_sigma']; rw [← finsum_sum_filter (·.2)]
   simp [sum_filter, sum_sigma, mul_assoc, ← QuotientGroup.eq, ↓K.mem_comap, hσ ▸ hS]

@@ -46,7 +46,8 @@ lemma descentsVanish_hypSum u : DescentsVanish (hypSum N O.W) (stdSpace E n) (O.
   any_goals simp [↓isAutomorphic_star_algFormCoeff, algFormCoeff,
     funext_iff, ↓HasWeight.charUnramifiedAt, testValue, frobValue]
   simpa [algFormCoeff_apply, ← gramForm_conjWeylRep (e := O.detExp) x (highestVector _ _),
-    liftBilin, pairWeil_apply, realConv, lift, mul_left_comm _ _⁻¹, mul_assoc] using
+    liftBilin, Gear.ThetaCalculus.gearBilinLift, pairWeil_apply, realConv, lift,
+    mul_left_comm _ _⁻¹, mul_assoc] using
     congrFun (((pairThetaKer ..).swap.lift_omega_left (isAutomorphic_star_algFormCoeff _ Ξ)
     (x⁻¹, 1)).symm.trans (congr(lift _ $(p ..) _).trans (((hO.isEdge.2.lift_isForm_and_eq_realConv _
     (by simp [realPairWeil_polyVector, negCount])).choose_spec _ (by simp [p])

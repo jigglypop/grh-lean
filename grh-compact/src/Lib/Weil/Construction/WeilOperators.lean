@@ -37,7 +37,8 @@ lemma weilOp_triple : weilOp B (g * h)⁻¹ * weilOp B g * weilOp B h =
 
 omit [μ.IsAddHaarMeasure] in
 lemma norm_integrated_flip_le (R : H.Rep (Model H)) : ‖R.integrated.flip v‖ ≤ ‖v‖ := by
-  grw [le_opNorm, opNorm_flip, integrated, kernelIntegral, LinearMap.mkContinuous₂_norm_le] <;> simp
+  grw [le_opNorm, opNorm_flip, integrated, kernelIntegral, Gear.ThetaCalculus.gear_kernelIntegral,
+    LinearMap.mkContinuous₂_norm_le] <;> simp
 
 @[simp] lemma modelInner_vacElem : he.modelInner vacElem v =
   v 0 := by simp [← modelInner_heisOp_vacElem]
@@ -46,8 +47,8 @@ lemma weilOp_one : weilOp B 1 = 1 := hom_ext (by simp [weilOp, he.2])
 
 /-- Cocycle relation for the Weil operators ω attached to a vacuum e and an action with cocycle
 c: if c(g,1) = 1 for all g, then ω(g)ω(h) = c(g,h)·ω(gh). -/
-lemma weilOp_mul (h1 : ∀ g, c g 1 = 1) h : weilOp B g * weilOp B h = c g h • weilOp B (g * h) := by
-  grind [weilOp_triple B (g * h)⁻¹ 1, weilOp_triple, weilOp_one, =_ mul_smul_one, one_smul, inv_inv]
+lemma weilOp_mul (h1 : ∀ g, c g 1 = 1) h : weilOp B g * weilOp B h = c g h • weilOp B (g * h) :=
+  Gear.ThetaCalculus.gear_cocycle_mul_of_triple (weilOp B) c (weilOp_one B) h1 (weilOp_triple B) g h
 
 @[simp] lemma modelInner_weilOp (h1 : c g 1 = 1) : modelInner (weilOp B g v) (weilOp B g w) =
   modelInner v w := by
@@ -58,10 +59,11 @@ lemma weilOp_mul (h1 : ∀ g, c g 1 = 1) h : weilOp B g * weilOp B h = c g h •
 
 /-- For an action with cocycle c satisfying c(g,1)=1 for all g, the subgroup of those s in G
 with c(g,s)=1 for every g. -/
-def cocycleRadical (h1 : ∀ g, c g 1 = 1) : Subgroup G := by
-  have H g h k := congr(modelInner (weilOp B (g * h * k) vacElem)
-    ($(mul_assoc (weilOp B g) (weilOp B h) (weilOp B k)) vacElem))
-  simp_all [weilOp_mul, he.2]; use! {s | ∀ g, c g s = 1}, ?_, h1 <;> grind [inv_mul_cancel]
+def cocycleRadical (h1 : ∀ g, c g 1 = 1) : Subgroup G :=
+  Gear.ThetaCalculus.gear_cocycleRadical c h1 fun g h k => by
+    have H := congr(modelInner (weilOp B (g * h * k) vacElem)
+      ($(mul_assoc (weilOp B g) (weilOp B h) (weilOp B k)) vacElem))
+    simp_all [weilOp_mul, mul_assoc, he.2]
 
 /-- The Weil representation: for an action A with trivial cocycle, the homomorphism from G to
 bounded operators sending g to v ↦ Δ(g) ∫ v(y) ρ(gy)vac dμ(y). -/
@@ -81,9 +83,13 @@ lemma weilRep_eq_integral : weilRep A g v = A.Δ g • ∫ y, v (g⁻¹ • y) �
 lemma conj_delta_mul_weilRep_vacElem : starRingEnd _ (A.Δ g) * weilRep A g vacElem 0 = 1 := by
   simpa [integrated_moveBy_integrated, he.2] using! congr($(weilOp_triple A 1 g⁻¹) vacElem 0)
 
-@[fun_prop] lemma continuous_weilRep [FirstCountableTopology G] : Continuous ↿(weilRep A · ·) := by
-  refine A.4.fst'.smul (continuous_prod_of_continuous_lipschitzWith' _ _ (lipschitzWith_of_opNorm_le
-    <| norm_integrated_flip_le _ <| moveBy _ A ·) fun v ↦ continuous_of_dominated ?_ ?_
-    (v.2.1.smul_const he.vacElem).norm (.of_forall ?_)) <;> simp [norm_smul] <;> fun_prop
+@[fun_prop] lemma continuous_weilRep [FirstCountableTopology G] : Continuous ↿(weilRep A · ·) :=
+  Gear.ThetaCalculus.gear_continuous_smul_lipschitz_op A.Δ
+    (fun g => (heisRep.moveBy A g).integrated.flip vacElem) ‖(vacElem : Model H)‖₊ A.4
+    (fun g => norm_integrated_flip_le vacElem (heisRep.moveBy A g))
+    (fun v => by
+      simpa only [ContinuousLinearMap.flip_apply, Rep.integrated_apply] using
+        continuous_of_dominated (by fun_prop) (by simp [norm_smul])
+          (v.2.1.smul_const he.vacElem).norm (.of_forall (by fun_prop)))
 
 attribute [irreducible] weilRep
